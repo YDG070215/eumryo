@@ -99,6 +99,7 @@ export function home(w, list, css) {
 <div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만지는 체험에는 자바스크립트가 필요합니다. 아래 표와 제품별 페이지는 그대로 볼 수 있습니다.</p></noscript><p id="old" class="note" hidden></p></section>
 <section class="press" id="press"><h2>이름 없는 캔 ${rm.kinds}종 중 ${rm.nearKinds}종은 ‘맥주’가 찍히는 칸 수로 이름을 적을 수 있습니다.</h2>
 <p>맥주 캔에는 ${rm.fit}칸짜리 ‘맥주’가 이미 찍혀 있습니다. ${rm.fit}칸이면 AI가 ${w.span.weeks}주 동안 이 캔들을 권한 <a href="#proof">${rm.all.toLocaleString('ko')}번</a> 중 ${rm.near.toLocaleString('ko')}번이 이름으로 바뀝니다. 지금 찍힌 ‘탄산’은 ${cells('탄산').length}칸입니다. ‘사이다’는 오히려 ${cells('사이다').length}칸입니다. 빈 캔을 눌러 이름을 직접 찍어 보세요. <a href="https://www.genrank.com/ko-kr">GenRank</a> ${w.span.weeks}개 측정 주(${w.span.from}~${w.week}) 기준입니다.</p>
+<figure class="photo"><img src="/photo/terra.jpg" width="1000" height="1000" loading="lazy" alt="테라 500mL 캔 윗면. 왼쪽에 ‘테라’ 점자 4칸, 오른쪽에 ‘맥주’ 점자 5칸이 찍혀 있다."><figcaption>직접 찍은 테라 500mL 캔입니다. 한 뚜껑에 ‘테라’ ${cells('테라').length}칸과 ‘맥주’ ${cells('맥주').length}칸, 모두 ${cells('테라').length + cells('맥주').length}칸이 들어가 있습니다. (2027-01-01 촬영)</figcaption></figure>
 <div class="names" id="names" role="group" aria-label="찍을 이름">${names.map((p, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${esc(p.name)}<small>${p.n}칸</small></button>`).join('')}</div>
 <form id="own"><label for="ownname">다른 이름</label><input id="ownname" maxlength="6" autocomplete="off" placeholder="한글 6자까지"><button type="submit">이 이름으로</button></form>
 <div class="bench"><button type="button" class="lid" id="blank" aria-label="점자 한 칸 찍기">${lid('')}</button>

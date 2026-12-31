@@ -55,6 +55,16 @@
    "title": "한국경제, 생수병 점자 표기",
    "url": "https://www.hankyung.com/economy/article/202104077264g",
    "asof": "2021년 보도"
+  },
+  "terra27": {
+   "title": "직접 찍은 테라 500mL 캔",
+   "url": "/photo/terra.jpg",
+   "asof": "2027-01-01 촬영"
+  },
+  "pepsi27": {
+   "title": "직접 찍은 펩시 캔",
+   "url": "/photo/pepsi.jpg",
+   "asof": "2027-01-01 촬영"
   }
  },
  "products": [
@@ -74,11 +84,11 @@
    "label": "펩시",
    "kind": "can",
    "match": "펩시|pepsi",
-   "word": null,
+   "word": "탄산",
    "name": false,
    "level": "product",
-   "source": "smedaily",
-   "note": "보도는 ‘탄산’, 촬영 시기를 모르는 블로그 사진은 ‘음료’로 서로 다릅니다. 어느 쪽이든 제품 이름은 아닙니다.",
+   "source": "pepsi27",
+   "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다.",
    "short": "펩시"
   },
   {
@@ -230,8 +240,9 @@
    "word": "테라",
    "name": true,
    "level": "product",
-   "source": "mt24",
-   "short": "테라"
+   "source": "terra27",
+   "short": "테라",
+   "note": "500mL 캔을 직접 찍어 읽었습니다. 한쪽에 ‘테라’ 4칸, 다른 쪽에 ‘맥주’ 5칸이 있습니다."
   },
   {
    "id": "cass",
