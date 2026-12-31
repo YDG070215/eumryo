@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
-import { esc, facts, lid, room, byQuestion, swapFor } from './build.mjs';
+import { esc, facts, lid, room, byQuestion, swapFor, ending } from './build.mjs';
 import { cells, unicode } from './src/braille.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
 
@@ -48,4 +48,9 @@ test('대안은 같은 질문에서 AI가 함께 권한 제품에서만 고른�
   const x = (id, name, questions) => ({ id, label: id, name, questions }), t = x('t', false, { a: 1 });
   assert.equal(swapFor(t, [t, x('far', true, { b: 9 })]), null);
   assert.deepEqual(swapFor(t, [t, x('ok', true, { a: 2, b: 9 })]), { id: 'ok', n: 2, label: 'ok', pet: false });
+});
+test('결론은 AI 추천 횟수로 지금과 바꾼 뒤를 견준다', () => {
+  const p = (short, total, name = false, level = 'product') => ({ short, total, name, level, kind: 'can' });
+  const e = ending([p('테라', 10, true), p('펩시', 40), p('핫식스', 50), p('레드불', 99, null, 'unverified')]);
+  assert.deepEqual([e.all, e.now, e.after, e.todo.length, e.pct(e.now), e.pct(e.after)], [100, 10, 50, 1, 10, 50]);
 });

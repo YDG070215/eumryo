@@ -28,6 +28,13 @@ export function room(list) {
   const near = cans.filter((p) => cells(p.short).length <= fit), sum = (a) => a.reduce((n, p) => n + p.total, 0);
   return { fit, all: sum(cans), near: sum(near), kinds: cans.length, nearKinds: near.length };
 }
+// 결론: 점자를 확인한 캔을 AI가 권한 횟수 중 이름이 읽히는 몫. 지금과, 5칸 안에 들어가는 이름을 모두 바꾼 뒤.
+export function ending(list) {
+  const cans = list.filter((p) => p.kind === 'can' && p.level !== 'unverified' && p.total), sum = (a) => a.reduce((n, p) => n + p.total, 0);
+  const todo = cans.filter((p) => !p.name && p.short && cells(p.short).length <= cells('맥주').length).sort((a, b) => b.total - a.total);
+  const all = sum(cans), now = sum(cans.filter((p) => p.name)), after = now + sum(todo);
+  return { all, now, after, todo, pct: (n) => all ? Math.round((n / all) * 100) : 0 };
+}
 export const feel = (p) => p.level === 'unverified' ? '아직 확인 못 함'
   : p.none ? '점자 없음' : p.word ? `‘${p.word}’` : p.name ? '제품 이름' : p.kind === 'cup' ? '점자 없음' : '‘탄산’ 또는 ‘음료’';
 
@@ -81,9 +88,9 @@ export function home(w, list, css) {
   // 같은 점자를 가진 캔이 선반에 또 있는 제품만 찾을 대상으로 삼는다.
   const targets = shelf.filter((p) => shelf.some((o) => o !== p && o.word === p.word));
   const t = targets[0], qs = byQuestion(w, list);
-  const names = list.filter((p) => p.short && p.name === false).map((p) => ({ id: p.id, label: p.label, name: p.short, now: p.word, none: p.none, answers: p.total, n: cells(p.short).length })), rm = room(list), named = list.filter((p) => p.kind === 'can' && p.name && p.total), dim = list.filter((p) => p.level === 'unverified' && p.total);
+  const names = list.filter((p) => p.short && p.name === false).map((p) => ({ id: p.id, label: p.label, name: p.short, now: p.word, none: p.none, answers: p.total, n: cells(p.short).length })), rm = room(list), en = ending(list), named = list.filter((p) => p.kind === 'can' && p.name && p.total), dim = list.filter((p) => p.level === 'unverified' && p.total);
   names.sort((a, b) => (b.n <= rm.fit) - (a.n <= rm.fit) || b.answers - a.answers); // 5칸 안에 들어가는 이름부터
-  const state = { week: w.week, weeks: w.span.weeks, shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, total: p.total, swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
+  const state = { week: w.week, weeks: w.span.weeks, shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, total: p.total, swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, now: en.now, all: en.all, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
   const body = `<main><section class="fridge" id="fridge">
 <h1>AI가 추천한 음료, 눈&nbsp;감고 고를 수 있을까요?</h1>
 <p class="who">점자로 음료를 고르는 사람이 편의점 냉장고 앞에서 만지는 것을 그대로 옮겼습니다.</p>
@@ -99,6 +106,12 @@ export function home(w, list, css) {
 <div id="made" hidden><p id="letter" class="letter"></p><button type="button" class="main" id="copy">제조사에 보낼 글 복사</button><button type="button" class="plain" id="share">내가 찍은 캔 보내기</button><p id="copied" role="status"></p></div></div></div>
 <div id="kept" hidden><h3>내가 찍은 캔</h3><ul id="keptlist"></ul><button type="button" class="plain" id="forget">모두 지우기</button></div>
 <p class="note">‘사이다’와 ‘콜라’는 종류 이름이라 브랜드까지 가르지는 못합니다. 칸 수는 한국 점자 규정으로 계산했습니다. 실제 캔에 들어가는지는 제조 설비에 따라 다릅니다.</p></section>
+<section class="end" id="end"><h2>AI가 캔을 100번 권하면 이름이 읽히는 건 ${en.pct(en.now)}번. 이름 ${en.todo.length}개만 바꾸면 ${en.pct(en.after)}번입니다.</h2>
+<dl class="bars">${[['지금', en.now, ''], ['내가 찍은 이름까지', en.now, ' id="mine"'], [`이름 ${en.todo.length}개를 바꾸면`, en.after, '']].map(([t, n, id]) => `<div${id}><dt>${t}</dt><dd><i style="width:${en.pct(n)}%"></i><b>${en.pct(n)}%</b></dd></div>`).join('')}</dl>
+<p id="gain" aria-live="polite">위에서 이름을 찍으면 가운데 막대가 자랍니다.</p>
+<div class="who2"><div><h3>캔을 만드는 회사라면</h3><p>AI가 많이 권한 순서로 바꾸면 효과가 큽니다.</p><ol>${en.todo.map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> 캔에 ‘${esc(p.short)}’ ${cells(p.short).length}칸, ${p.total}번</li>`).join('')}</ol></div>
+<div><h3>오늘 음료를 고른다면</h3><p>지금도 이름으로 고를 수 있는 것들입니다.</p><ul>${list.filter((p) => (p.name || p.swap) && p.total).map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> ${p.name ? KIND[p.kind] : '500mL 페트병'}</li>`).join('')}</ul></div></div>
+<p class="note">점자를 확인한 캔 ${f.cans}종을 AI가 ${w.span.weeks}주 동안 권한 <a href="#proof">${en.all.toLocaleString('ko')}번</a>을 100으로 본 비율입니다. 이름이 읽혀도 맛이나 제로 여부까지는 알 수 없습니다.</p></section>
 <section class="ask2" id="questions"><h2>내가 물을 질문에서는 뭘 고를 수 있을까요?</h2><label for="q">AI에게 물을 말</label>
 <select id="q">${qs.map((q, i) => `<option value="${i}">${esc(q.text)}</option>`).join('')}</select><div id="picked" aria-live="polite">${pick(qs[0])}</div></section>
 <section class="fact"><h2>${w.span.weeks}주 동안 AI가 캔 ${f.cans}종을 ${f.canCalls.toLocaleString('ko')}번 권했습니다. 이름이 찍힌 캔은 ${f.canNamed ? `${named.map((p) => p.label).join(', ')} ${f.canNamed}종` : '없었'}입니다.</h2>

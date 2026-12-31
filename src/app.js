@@ -102,13 +102,20 @@ import { cells } from './braille.js';
     letter.textContent = cur.label
       ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’라'} 다른 음료와 구별할 수 없습니다. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸입니다. 이름을 넣어 주실 수 있을까요?`
       : `안녕하세요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸이면 적을 수 있습니다. 캔 윗면에 제품 이름을 점자로 넣어 주실 수 있을까요?`;
-    keep(cur.name); made.hidden = false; blank.disabled = true; $('#all').hidden = true; say(cur.name);
+    keep(cur.name); if (cur.answers) count.append(' ', el('a', '결론이 어떻게 바뀌는지 보기', 'next')), count.lastChild.href = '#end'; made.hidden = false; blank.disabled = true; $('#all').hidden = true; say(cur.name);
   }
   // 찍은 이름은 이 기기에만 남긴다. 저장값이 깨졌거나 저장이 막혀 있으면 빈 목록으로 시작한다.
   const KEY = 'eumryo:made', okName = (n) => typeof n === 'string' && /^[가-힣]{1,6}$/.test(n);
   let kept = []; try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) kept = v.filter(okName).slice(0, 12); } catch { /* 빈 목록 */ }
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* 이번 방문에만 보인다 */ } };
+  // 결론 막대: 내가 찍은 이름의 AI 추천 횟수를 지금 비율에 더한다
+  function grow() {
+    const mine = S.names.filter((p) => kept.includes(p.name)), sum = mine.reduce((n, p) => n + p.answers, 0), pct = (n) => Math.round((n / S.all) * 100), now = pct(S.now), v = pct(S.now + sum);
+    $('#mine i').style.width = `${v}%`; $('#mine b').textContent = `${v}%`;
+    $('#gain').textContent = mine.length ? `내가 찍은 ${mine.map((p) => `‘${p.name}’`).join(', ')}${jong(mine.at(-1).name, '으로', '로')} AI 추천 ${sum}번의 이름이 읽힙니다. ${now}%에서 ${v}%로 늘었습니다.` : '위에서 이름을 찍으면 가운데 막대가 자랍니다.';
+  }
   function drawKept() {
+    grow();
     $('#kept').hidden = !kept.length;
     $('#keptlist').replaceChildren(...kept.map((n) => { const li = el('li'), b = el('button', n); b.type = 'button'; b.append(el('small', `${cells(n).length}칸`)); b.addEventListener('click', () => choose(S.names.find((p) => p.name === n) ?? { name: n })); li.append(b); return li; }));
   }
