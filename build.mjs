@@ -132,6 +132,7 @@ async function main() {
   const read = (f) => readFile(new URL(f, import.meta.url), 'utf8');
   const w = JSON.parse(await read('data/week.json')), b = JSON.parse(await read('data/braille.json')), css = await read('src/style.css');
   const list = merge(w, b); list.sources = b.sources;
+  for (const p of list) if (p.quote) p.quote.text = p.quote.text.replace(/ +([,.])/g, '$1'); // 굵은 글씨 표시를 지운 자리의 빈칸
   const hist = JSON.parse(await read('data/history.json')); WEEKS = hist.length;
   for (const p of list) { p.trend = hist.map((h) => h.products[p.id] ?? 0); p.total = p.trend.reduce((a, n) => a + n, 0); }
   list.sort((a, b) => b.answers - a.answers || b.total - a.total);
