@@ -1,0 +1,387 @@
+{
+ "note": "name: 손끝으로 제품 이름을 알 수 있는가. level: product=제품을 지목한 보도, company=회사 전체를 말한 보도, unverified=아직 근거가 없어 집계에서 뺌",
+ "sources": {
+  "smedaily": {
+   "title": "중소기업신문, 식품업계 점자 표기",
+   "url": "https://www.smedaily.co.kr/news/articleView.html?idxno=271752",
+   "asof": "2023년 보도"
+  },
+  "ekorea": {
+   "title": "이코리아, 음료 점자 세분화",
+   "url": "http://www.ekoreanews.co.kr/news/articleView.html?idxno=62375",
+   "asof": "2022년 무렵 보도"
+  },
+  "newsis21": {
+   "title": "뉴시스, 칠성사이다 브랜드명 점자",
+   "url": "https://mobile.newsis.com/view.html?ar_id=NISX20210420_0001412564",
+   "asof": "2021년 보도"
+  },
+  "newsis22": {
+   "title": "뉴시스, 용기면 점자 표기",
+   "url": "https://mobile.newsis.com/view.html?ar_id=NISX20221104_0002074123",
+   "asof": "2022년 보도"
+  },
+  "khan21": {
+   "title": "경향신문, 컵라면 점자 표기",
+   "url": "https://www.khan.co.kr/article/202108312157005",
+   "asof": "2021년 보도"
+  },
+  "photo-monster": {
+   "title": "쇼핑몰 구매 후기 사진에서 읽음. 직접 찍은 사진으로 바꿀 예정",
+   "url": null,
+   "asof": "사진 판독, 재확인 예정"
+  },
+  "photo-demisoda": {
+   "title": "출처를 확인하지 못한 사진에서 읽음. 직접 찍은 사진으로 바꿀 예정",
+   "url": null,
+   "asof": "사진 판독, 재확인 예정"
+  },
+  "mt24": {
+   "title": "머니투데이, 시각장애인이 테라를 찾는 이유",
+   "url": "https://www.mt.co.kr/living/2024/10/15/2024101416134492138",
+   "asof": "2024년 보도"
+  },
+  "khan17": {
+   "title": "경향신문, 음료캔 위 점자",
+   "url": "https://www.khan.co.kr/article/201707031508001",
+   "asof": "2017년 보도"
+  },
+  "ntoday": {
+   "title": "투데이신문, 맥주 점자표기",
+   "url": "http://www.ntoday.co.kr/news/articleView.html?idxno=79751",
+   "asof": "2021년 무렵 보도"
+  },
+  "hk21": {
+   "title": "한국경제, 생수병 점자 표기",
+   "url": "https://www.hankyung.com/economy/article/202104077264g",
+   "asof": "2021년 보도"
+  }
+ },
+ "products": [
+  {
+   "id": "coca-cola",
+   "label": "코카콜라",
+   "kind": "can",
+   "match": "코카.?콜라|coca.?cola",
+   "word": "음료",
+   "name": false,
+   "level": "product",
+   "source": "ekorea",
+   "short": "콜라"
+  },
+  {
+   "id": "pepsi",
+   "label": "펩시",
+   "kind": "can",
+   "match": "펩시|pepsi",
+   "word": null,
+   "name": false,
+   "level": "product",
+   "source": "smedaily",
+   "note": "보도는 ‘탄산’, 촬영 시기를 모르는 블로그 사진은 ‘음료’로 서로 다릅니다. 어느 쪽이든 제품 이름은 아닙니다.",
+   "short": "펩시"
+  },
+  {
+   "id": "chilsung-cider",
+   "label": "칠성사이다",
+   "kind": "can",
+   "match": "칠성 ?사이다",
+   "word": "탄산",
+   "name": false,
+   "level": "product",
+   "source": "smedaily",
+   "swap": "500mL 페트병에는 ‘칠성사이다’라고 찍혀 있습니다.",
+   "swap_source": "newsis21",
+   "short": "사이다"
+  },
+  {
+   "id": "milkis",
+   "label": "밀키스",
+   "kind": "can",
+   "match": "밀키스|milkis",
+   "word": "탄산",
+   "name": false,
+   "level": "product",
+   "source": "smedaily",
+   "short": "밀키스"
+  },
+  {
+   "id": "hot6",
+   "label": "핫식스",
+   "kind": "can",
+   "match": "핫식스|hot ?6",
+   "word": null,
+   "name": false,
+   "level": "company",
+   "source": "ekorea",
+   "company": "롯데칠성음료 캔은 ‘탄산’ 아니면 ‘음료’ 둘 중 하나로 찍힌다는 보도",
+   "short": "핫식스"
+  },
+  {
+   "id": "buldak",
+   "label": "불닭볶음면",
+   "kind": "cup",
+   "match": "불닭볶음면|까르보불닭",
+   "word": "불닭",
+   "name": true,
+   "level": "product",
+   "source": "khan21"
+  },
+  {
+   "id": "samyang",
+   "label": "삼양라면",
+   "kind": "cup",
+   "match": "삼양라면",
+   "word": "삼양",
+   "name": true,
+   "level": "product",
+   "source": "khan21"
+  },
+  {
+   "id": "jin",
+   "label": "진라면",
+   "kind": "cup",
+   "match": "진라면",
+   "word": null,
+   "name": true,
+   "level": "company",
+   "source": "newsis22",
+   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도"
+  },
+  {
+   "id": "yeul",
+   "label": "열라면",
+   "kind": "cup",
+   "match": "(^|[^마])열라면",
+   "word": null,
+   "name": true,
+   "level": "company",
+   "source": "newsis22",
+   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도"
+  },
+  {
+   "id": "shin",
+   "label": "신라면",
+   "kind": "cup",
+   "match": "신라면",
+   "word": null,
+   "name": false,
+   "level": "company",
+   "source": "newsis22",
+   "company": "농심은 컵라면 점자를 ‘연구·개발 중’이라고 답했다는 보도"
+  },
+  {
+   "id": "monster",
+   "label": "몬스터 에너지",
+   "kind": "can",
+   "match": "몬스터|monster",
+   "word": "탄산",
+   "name": false,
+   "level": "product",
+   "source": "photo-monster",
+   "short": "몬스터"
+  },
+  {
+   "id": "narangd",
+   "label": "나랑드사이다",
+   "kind": "can",
+   "match": "나랑드",
+   "word": null,
+   "name": null,
+   "level": "unverified",
+   "short": "나랑드"
+  },
+  {
+   "id": "trevi",
+   "label": "트레비",
+   "kind": "can",
+   "match": "트레비",
+   "word": null,
+   "name": null,
+   "level": "unverified",
+   "short": "트레비"
+  },
+  {
+   "id": "welchs",
+   "label": "웰치스",
+   "kind": "can",
+   "match": "웰치스|welch",
+   "word": null,
+   "name": null,
+   "level": "unverified",
+   "short": "웰치스"
+  },
+  {
+   "id": "demisoda",
+   "label": "데미소다",
+   "kind": "can",
+   "match": "데미소다",
+   "word": "음료",
+   "name": false,
+   "level": "product",
+   "source": "photo-demisoda",
+   "short": "데미소다"
+  },
+  {
+   "id": "terra",
+   "label": "테라",
+   "kind": "can",
+   "match": "(^|\\s)테라(?!로|브루| ?제로)|\\bterra\\b(?! real)",
+   "word": "테라",
+   "name": true,
+   "level": "product",
+   "source": "mt24",
+   "short": "테라"
+  },
+  {
+   "id": "cass",
+   "label": "카스",
+   "kind": "can",
+   "match": "(^|\\s)카스|\\bcass\\b",
+   "word": "맥주",
+   "name": false,
+   "level": "product",
+   "source": "khan17",
+   "short": "카스"
+  },
+  {
+   "id": "hite",
+   "label": "하이트",
+   "kind": "can",
+   "match": "하이트(?!진로| ?제로)|\\bhite\\b",
+   "word": "맥주",
+   "name": false,
+   "level": "product",
+   "source": "khan17",
+   "short": "하이트"
+  },
+  {
+   "id": "kelly",
+   "label": "켈리",
+   "kind": "can",
+   "match": "켈리|\\bkelly\\b",
+   "word": "맥주",
+   "name": false,
+   "level": "product",
+   "source": "mt24",
+   "short": "켈리"
+  },
+  {
+   "id": "kloud",
+   "label": "클라우드",
+   "kind": "can",
+   "match": "클라우드|\\bkloud\\b",
+   "word": "맥주",
+   "name": false,
+   "level": "product",
+   "source": "khan17",
+   "short": "클라우드"
+  },
+  {
+   "id": "tsingtao",
+   "label": "칭따오",
+   "kind": "can",
+   "match": "칭따오|tsingtao",
+   "word": null,
+   "name": false,
+   "level": "product",
+   "source": "ntoday",
+   "none": true,
+   "short": "칭따오"
+  },
+  {
+   "id": "blanc",
+   "label": "1664 블랑",
+   "kind": "can",
+   "match": "블랑|blanc",
+   "word": null,
+   "name": false,
+   "level": "product",
+   "source": "ntoday",
+   "none": true,
+   "short": "블랑"
+  },
+  {
+   "id": "icis",
+   "label": "아이시스",
+   "kind": "pet",
+   "match": "아이시스|icis",
+   "word": "아이시스",
+   "name": true,
+   "level": "product",
+   "source": "hk21"
+  },
+  {
+   "id": "heineken",
+   "label": "하이네켄",
+   "kind": "can",
+   "match": "하이네켄|heineken",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "asahi",
+   "label": "아사히",
+   "kind": "can",
+   "match": "아사히|asahi",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "samdasoo",
+   "label": "제주삼다수",
+   "kind": "pet",
+   "match": "삼다수",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "pocari",
+   "label": "포카리스웨트",
+   "kind": "can",
+   "match": "포카리|pocari",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "hoegaarden",
+   "label": "호가든",
+   "kind": "can",
+   "match": "호가든|hoegaarden",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "kirin",
+   "label": "기린 이치방",
+   "kind": "can",
+   "match": "기린|kirin",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "redbull",
+   "label": "레드불",
+   "kind": "can",
+   "match": "레드불|red ?bull",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  },
+  {
+   "id": "baeksansoo",
+   "label": "백산수",
+   "kind": "pet",
+   "match": "백산수",
+   "word": null,
+   "name": null,
+   "level": "unverified"
+  }
+ ]
+}

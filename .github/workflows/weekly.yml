@@ -1,0 +1,20 @@
+# 측정은 일요일 밤(KST)에 끝난다. 월요일 아침에 새 주를 받아 자료만 커밋한다.
+name: weekly
+on:
+  schedule: [{ cron: '23 0 * * 1' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node collect.mjs
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+      - run: node --test && node build.mjs
+      - run: |
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add data && (git diff --cached --quiet || (git commit -m "주간 자료 갱신" && git push))
