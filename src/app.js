@@ -49,7 +49,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     const at = (x) => { const a = Math.min(last, x), z = Math.max(last, x); last = x; spots.forEach((c) => { const b = c.getBoundingClientRect(); if (z >= b.left - 3 && a <= b.right + 3) touch(c, word()); }); };
     lid.addEventListener('pointerdown', (e) => { down = true; dragged = false; clear(); lid.dataset.x = last = e.clientX; if (e.pointerType === 'mouse') lid.setPointerCapture(e.pointerId); });
     lid.addEventListener('pointermove', (e) => { if (!down) return; if (Math.abs(e.clientX - lid.dataset.x) > 8) dragged = true; if (dragged) at(e.clientX); });
-    const up = () => { if (down && dragged && spots.filter((c) => c.classList.contains('on')).length >= Math.max(3, spots.length - 1)) finish(li, true); down = false; };
+    const up = () => { if (down && dragged && spots.filter((c) => c.classList.contains('on')).length >= Math.max(3, spots.length - 1)) finish(li, true); down = false; setTimeout(() => { dragged = false; }); };
     lid.addEventListener('pointerup', up); lid.addEventListener('pointercancel', () => { down = false; });
     lid.addEventListener('click', (e) => { // 누르기와 키보드. 화면낭독기는 aria-live로 읽으므로 음성은 겹치지 않게 뺀다.
       if (dragged) { dragged = false; return; }
@@ -153,9 +153,9 @@ import { fetchJson, show, stop, trying } from './states.js';
     document.querySelectorAll('#names button').forEach((b) => b.setAttribute('aria-pressed', String(S.names[b.dataset.i] === p)));
     count.textContent = `빈 캔을 ${list.length}번 누르면 ‘${p.name}’${jong(p.name, '이', '가')} 찍혀요.`; drawBlank();
   }
-  function stamp(aloud) {
+  function stamp(aloud, quiet) {
     if (done >= list.length) return;
-    done++; tick(170, 0.11, PUNCH); drawBlank();
+    done++; if (!quiet) tick(170, 0.11, PUNCH); drawBlank();
     if (done < list.length) { count.textContent = `${done}칸 찍었어요. ${list.length - done}칸 남았어요.`; return; }
     const gap = cur.now && !cur.said ? list.length - cells(cur.now).length : 0;
     count.textContent = `‘${cur.name}’, 점자 ${list.length}칸이에요.${cur.none ? ' 지금 캔에는 점자가 아예 없어요.' : cur.said ? ' 지금 캔에는 일본 점자로 ‘술’이 찍혀 있어요.' : cur.now ? ` 지금 찍힌 ‘${cur.now}’${jong(cur.now, '과', '와')} ${gap === 0 ? '칸 수가 똑같아요.' : `비교하면 ${Math.abs(gap)}칸 ${gap < 0 ? '짧아요.' : '길어요.'}`}` : cur.label ? ' 지금 캔에는 ‘탄산’이나 ‘음료’만 찍혀 있어요.' : ''}${list.length <= 5 ? ' ‘맥주’가 찍히는 5칸 안에 들어가요.' : ''}`;
@@ -186,7 +186,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   const days = Math.floor((Date.now() - Date.parse(S.week)) / 864e5); if (days > 8 && $('#nextweek')) $('#nextweek').hidden = true; // 예정일이 지나면 예정 문구를 지운다
   if (days > 13) { $('#old').hidden = false; $('#old').textContent = `${S.week} 자료예요. ${days}일이 지나서 지금 AI 추천이랑 다를 수 있어요.`; }
   blank.addEventListener('click', (e) => stamp(e.detail > 0)); // 키보드와 화면낭독기에서는 음성이 겹치지 않게 한다
-  $('#all').addEventListener('click', (e) => { while (done < list.length) stamp(e.detail > 0); count.focus({ preventScroll: true }); });
+  $('#all').addEventListener('click', (e) => { while (done < list.length) stamp(e.detail > 0, done < list.length - 1); count.focus({ preventScroll: true }); });
   $('#names').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) choose(S.names[b.dataset.i]); });
   $('#own').addEventListener('submit', (e) => {
     e.preventDefault(); const name = $('#ownname').value.replace(/\s/g, '');
@@ -250,7 +250,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function setRead(id, read) { justOut = ''; const x = bag.find((o) => o.id === id); x.read = read; x.band = null; settle(); drawBag(); if (read !== null) sayCan(id); [...$('#bag').children].find((li) => li.dataset.id === id)?.querySelector('a, button')?.focus(); }
   function drawBag() {
     const p = marks(bag.map(full)), sum = $('#bagsum'), top = $('#mynote'), item = (c, n, ...kids) => { const li = el('li'), t = el('div'), a = el('span', c.label, 'mineof'); li.dataset.id = c.id; t.append(a, ' ', ...kids); li.append(canPic(n), t); return li; };
-    document.querySelectorAll('#cans button, #mine button').forEach((b) => b.setAttribute('aria-pressed', String(!sample && bag.some((x) => x.id === b.dataset.id))));
+    document.querySelectorAll('#cans button, #homecans button').forEach((b) => b.setAttribute('aria-pressed', String(!sample && bag.some((x) => x.id === b.dataset.id))));
     $('#bag').replaceChildren(...p.rows.map((r) => {
       const text = `${why(r)}${r.twins && r.read === '?' ? ', 같은 모양인지 몰라서 나눠 뒀어요' : r.twins ? (r.read === '' ? `, 점자 없는 캔 ${r.twins + 1}종` : `, 점자가 같은 캔 ${r.twins + 1}종`) : ', 점자가 같은 캔 없음'}${r.band && !r.twins ? '. 이미 감은 고무줄은 그대로 두세요' : ''}`;
       const li = item(r, r.band, el('b', r.band ? `고무줄 ${r.band}개` : '그대로 두기', r.band ? 'bandn' : ''), el('small', text));
@@ -294,7 +294,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   }
   function atHome() { // 꺼내 본 결과 바로 아래에서 집에 있는 캔으로 잇는다
     const box = el('div', '', 'athome'), row = el('div', '', 'names'), same = S.cans.filter((c) => c.read === target.word), list = [...same, ...S.cans.filter((c) => c.read !== target.word)].slice(0, 6), line = el('p', '', 'mineline'), hint = el('p'), more = el('button', '다른 캔도 담기', 'plain');
-    row.id = 'mine'; line.id = 'mineline'; hint.id = 'minewatch'; line.setAttribute('role', 'status'); more.type = 'button'; more.addEventListener('click', openBag);
+    row.id = 'homecans'; line.id = 'mineline'; hint.id = 'minewatch'; line.setAttribute('role', 'status'); more.type = 'button'; more.addEventListener('click', openBag);
     row.append(...list.map((c) => { const b = el('button', c.label.replace(' 에너지', '')); b.type = 'button'; b.dataset.id = c.id; b.addEventListener('click', () => put(c.id)); return b; }));
     box.append(el('h3', '집에도 이런 캔이 있나요?'), row, line, hint, more); queueMicrotask(drawBag); return box;
   }
