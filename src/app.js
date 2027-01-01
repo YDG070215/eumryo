@@ -133,7 +133,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     dots.replaceChildren(...list.map((c, i) => {
       const g = document.createElementNS(NS, 'g'); g.setAttribute('transform', `rotate(${(i - (list.length - 1) / 2) * 17} 100 100)`);
       for (let d = 1; d <= 6; d++) { const o = document.createElementNS(NS, 'circle');
-        o.setAttribute('cx', d > 3 ? 103.8 : 96.2); o.setAttribute('cy', 23 + ((d - 1) % 3) * 7.6); o.setAttribute('r', c.includes(d) && i < done ? 2.9 : 1);
+        o.setAttribute('cx', d > 3 ? 103.8 : 96.2); o.setAttribute('cy', 23 + ((d - 1) % 3) * 7.6); o.setAttribute('r', i < done ? (c.includes(d) ? 3.4 : 0) : 2.2);
         o.setAttribute('class', i < done ? (c.includes(d) ? 'up' : 'none') : 'wait'); g.append(o); }
       return g;
     }));
@@ -228,10 +228,9 @@ import { fetchJson, show, stop, trying } from './states.js';
   function sayCan(id) { const c = full(bag.find((x) => x.id === id)); tell(`${c.label} 담음. ${c.read === null ? '뚜껑의 점자를 골라 주세요.' : c.band ? `고무줄 ${c.band}개를 감으세요.` : '고무줄 없이 그대로 두세요.'}`); }
   function settle() { const a = assign(bag.map(full)); bag.forEach((x, i) => { x.band = a[i].band; }); saveBag(); }
   function canPic(n) { // 옆에서 본 캔과 감은 고무줄
-    const g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '0 0 44 72'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('class', 'canpic');
-    const r = (x, y, w, h, rx, c) => { const e = document.createElementNS(NS, 'rect'); for (const [k, v] of Object.entries({ x, y, width: w, height: h, rx, class: c })) e.setAttribute(k, v); g.append(e); };
-    r(8, 2, 28, 8, 3, 'top'); r(4, 7, 36, 60, 6, 'side'); r(8, 64, 28, 6, 3, 'top');
-    for (let i = 0; i < n; i++) r(2, 14 + i * 8, 40, 4, 2, 'band'); return g;
+    const g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', '0 0 40 68'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('class', 'canpic');
+    g.innerHTML = '<path class="side" d="M9 6h22l4 6v49l-4 4H9l-4-4V12z"/><rect class="top" x="8" y="3" width="24" height="3" rx="1"/><path class="top" d="M7 63h26l-2 2H9z"/>' + Array.from({ length: n }, (_, i) => `<rect class="band" x="3.5" y="${20 + i * 7}" width="33" height="3.5" rx="1.5"/>`).join('');
+    return g;
   }
   function dotPic(word) { // 점자를 모르는 사람도 뚜껑과 견줄 수 있게 점 모양을 그린다
     const list = cells(word), g = document.createElementNS(NS, 'svg'); g.setAttribute('viewBox', `0 0 ${list.length * 20} 26`); g.setAttribute('class', 'dotpic'); g.setAttribute('aria-hidden', 'true'); g.style.width = `${list.length * 20}px`;

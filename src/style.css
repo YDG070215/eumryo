@@ -115,3 +115,26 @@ button,select,summary{min-height:48px}.take{min-height:48px}::placeholder{color:
 .sheet{padding:20px max(20px,calc((100vw - 560px)/2)) calc(20px + env(safe-area-inset-bottom));border-top:2px solid var(--ink)}.sheet h2{font-size:25px}.sheet p{margin:8px 0 14px}.sheet .main{width:100%;min-height:56px}.sheet .plain{padding-left:0;margin-right:16px}
 /* 한 답에 같이 나온, 손끝으로는 같은 캔 */
 .pairs{list-style:none;margin:20px 0 34px;padding:0;border-top:2px solid var(--ink)}.pairs li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding:14px 0;border-bottom:1px solid #6d7f7c}.pairs p{margin:0}.duo{font-size:18px;font-weight:700}.duo a{color:inherit;display:inline-block;margin-right:10px;padding:4px 0}.both{text-align:right}.both b{font:400 25px/1.1 var(--can);display:block}.both .strip{fill:var(--ink);height:18px;width:auto;display:inline-block}.pairs .n{grid-column:1/-1;color:#46575a;font-size:15px}.fact h3{font-size:20px;line-height:1.4;margin:0 0 8px}
+
+/* 캔 뚜껑: 고리와 따는 곳을 실물처럼 세로로 놓고, 점자는 솟아 보이게 */
+.mouth{fill:#0000001f}.shelf .dots{filter:drop-shadow(0 1.5px 0 #0a1011)}.lit .dots{filter:none}
+/* ‘꺼내기’는 아래 줄 캔보다 자기 캔에 가깝게 */
+.shelf{row-gap:20px}.shelf .read{margin:2px 0 0}.take{display:flex;align-items:flex-start;justify-content:center;margin:auto;padding-top:2px}
+/* 글자 단추의 왼쪽 선을 본문과 맞춘다 */
+.plain{padding-left:0;margin-right:16px}
+/* AI가 부른 이름은 매끈한 글씨, 손끝에 읽힌 말만 굵은 캔 글씨 */
+.turn .ai{font:700 21px/1.35 "Eumryo Sans","Apple SD Gothic Neo",sans-serif;text-decoration-thickness:1px;text-underline-offset:4px}.turn .read-by-hand .ai{font-size:16px}.turn li{border-bottom-width:1.5px}
+.reading select{appearance:none;-webkit-appearance:none;padding-right:40px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%2313201f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center}
+/* 막대 뒤에 100%를 그어 둔다 */
+.bars div{display:grid;grid-template-columns:1fr auto;align-items:end;gap:6px 12px;margin-bottom:18px}.bars dt{grid-area:1/1}.bars dd{display:contents}.bars i{grid-area:2/1/3/3;height:14px;max-width:none;min-width:3px}.bars b{grid-area:1/2;line-height:1}.bars div::after{content:"";grid-area:2/1/3/3;height:14px;border:1px solid #6d7f7c}.bars div:last-child i{background:#dfe8e6}
+.end>h3{margin:36px 0 6px}.home+.press{border-top:1px solid var(--line)}
+/* 표: 제품 이름이 한 글자만 떨어지지 않게, 덜 중요한 링크는 점선 밑줄 */
+.all table,.sub table{table-layout:fixed}.all thead th:first-child,.sub thead th:first-child{width:36%}.all thead th:nth-child(2),.sub thead th:nth-child(2){width:25%}tbody th{font-size:16px;letter-spacing:-.02em;overflow-wrap:normal}td a,td small a{color:#445452;text-decoration:underline dotted 1px}
+/* 고른 것은 어디서나 바탕과 글자를 뒤집고 체크 */
+.quick button[aria-pressed=true]{background:#dfe8e6;border-color:#dfe8e6;color:#13201f}.home .quick button[aria-pressed=true],.lit .quick button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 접은 글 */
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px}summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px 0;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}details[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 0}details+details{border-top:1px solid var(--line)}.end details+details{border-color:#59686a}
+/* 이름 찍기: 찍을 자리가 보이게. 보내는 단추는 고르는 단추와 다르게 */
+.dots .wait{fill:none;stroke:#465857;stroke-width:1.2}.dots .up{fill:#13201f}.bench .lid{max-width:252px}#own button,.home form button{background:var(--ink);color:#fff;border:0;border-radius:0;font-weight:700;padding:0 18px}
+.canpic{width:40px;height:68px}.canpic .side{fill:#dce4e2;stroke:#758684;stroke-width:1.25}.canpic .top{fill:#b4c3c0;stroke:#758684}.canpic .band{stroke:#7a5900}.bag li{gap:14px}
+#clearbag,#share{margin-left:16px}

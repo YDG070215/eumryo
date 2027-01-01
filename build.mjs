@@ -58,8 +58,8 @@ export const feel = (p) => p.level === 'unverified' ? '아직 확인 못 함'
 
 export function lid(word) {
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="rim" cx="100" cy="100" r="97"/><circle class="well" cx="100" cy="100" r="86"/>
-<path class="panel" d="M36 112c0-32 26-46 64-46s64 14 64 46-26 58-64 58-64-26-64-58z"/><path class="mouth" d="M118 92c22-8 38 4 38 22s-16 32-38 24z"/>
-<path class="tab" d="M48 115c0-18 14-24 34-22l34 6c10 2 14 8 14 16s-4 14-14 16l-34 6c-20 2-34-4-34-22z"/><ellipse class="hole" cx="70" cy="115" rx="13" ry="12"/><circle class="rivet" cx="112" cy="115" r="8"/><g class="dots">${lidDots(word)}</g></svg>`;
+<g transform="translate(12 27) scale(.88)"><path class="panel" d="M64 76c0-17 15-27 36-27s36 10 36 27c0 17 10 26 10 46 0 27-20 46-46 46s-46-19-46-46c0-20 10-29 10-46z"/><ellipse class="mouth" cx="100" cy="135" rx="31" ry="25"/>
+<rect class="tab" x="79" y="55" width="42" height="66" rx="20"/><ellipse class="hole" cx="100" cy="75" rx="12" ry="11"/><circle class="rivet" cx="100" cy="106" r="7"/></g><g class="dots">${lidDots(word)}</g></svg>`;
 }
 
 // 공유 그림에 쓰는 컵라면과 페트병. 점자는 확인한 제품만 그린다.
