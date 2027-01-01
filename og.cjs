@@ -16,7 +16,7 @@ const { readFileSync, readdirSync, existsSync } = require('fs');
   const two = 'body{height:630px;display:grid;grid-template-columns:1fr 400px;gap:56px;align-items:center}h1{font-size:62px;margin:0 0 24px}p{font-size:30px;margin:0;color:#b4c2c0}svg{width:400px;display:block}';
   for (const [k, id] of some ? missing : jobs) {
     const t = read(`public/${k}/${id}/index.html`).match(/<h1>([\s\S]*?)<\/h1>/)[1], x = info[id], g = k === 'c' ? id : groupOf(id);
-    const sub = k === 'p' ? `음료: AI가 추천한 ${NAME[x.kind]}, 손끝으로 고를 수 있을까` : k === 'q' ? '이 질문에 AI가 부른 것 중 손끝으로 고를 수 있는 것' : '음료: AI가 권한 제품의 점자';
+    const sub = k === 'p' ? `음료: AI가 추천한 ${NAME[x.kind]}, 손끝으로 고를 수 있을까` : k === 'q' ? '이 질문에 AI가 부른 것 중 손끝으로 고를 수 있는 것' : '음료: AI가 추천한 제품의 점자';
     await shot(`og-${k}-${id}.png`, `<div><h1>${t}</h1><p>${sub}</p></div><div>${k === 'p' ? draw(x.kind, x.word ?? '') : draw(kindOf(g), WORD[g] ?? '')}</div>`, two);
   }
   await b.close();
