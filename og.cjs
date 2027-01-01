@@ -5,8 +5,8 @@ const { readFileSync, readdirSync, existsSync } = require('fs');
   const has = (k, id) => existsSync(`${__dirname}/static/og-${k}-${id}.png`), jobs = ['p', 'q', 'c'].flatMap((k) => readdirSync(`${__dirname}/public/${k}`).map((id) => [k, id])), missing = jobs.filter((j) => !has(...j));
   if (process.argv.includes('--list')) { missing.forEach((j) => console.log(j.join('/'))); return; }
   const some = process.argv.includes('--missing'), { chromium } = require('playwright');
-  const { lid, pack, groupOf } = await import('./build.mjs'), read = (f) => readFileSync(`${__dirname}/${f}`, 'utf8');
-  const h = read('public/index.html'), css = h.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/url\(\/font\/([^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(`${__dirname}/static/font/${f}`).toString('base64')})`), shelf = h.match(/<ul class="shelf"[\s\S]*?<\/ul>/)[0];
+  const { lid, pack } = await import('./pages/layout.mjs'), { groupOf } = await import('./pages/count.mjs'), read = (f) => readFileSync(`${__dirname}/${f}`, 'utf8');
+  const h = read('public/index.html'), css = read('src/style.css').replace(/url\(\/font\/([^)]+)\)/g, (_, f) => `url(data:font/woff2;base64,${readFileSync(`${__dirname}/static/font/${f}`).toString('base64')})`), shelf = h.match(/<ul class="shelf"[\s\S]*?<\/ul>/)[0];
   const info = Object.fromEntries(JSON.parse(read('data/braille.json')).products.map((p) => [p.id, p]));
   const NAME = { can: '캔', cup: '컵라면', pet: '생수' }, WORD = { beer: '맥주', soda: '탄산', energy: '음료' };
   const draw = (kind, word) => (kind === 'can' ? lid(word) : pack(kind, word)), kindOf = (g) => (g === 'noodle' ? 'cup' : g === 'water' ? 'pet' : 'can');
