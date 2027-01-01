@@ -259,12 +259,12 @@ import { fetchJson, show, stop, trying } from './states.js';
     sum.textContent = (sample ? '위 선반에 있던 캔으로 보여 드리는 예시예요. ' : '') + (!bag.length ? '아직 고른 캔이 없어요. 사 온 캔을 눌러 주세요.'
       : p.mixed ? `${p.mixed}종은 점자가 ${p.rows.some((x) => x.read === '?' && x.twins) ? '같거나, 같은지 알 수가 없어요' : p.kinds > 1 ? '같은 캔이 따로 있어요' : '똑같아요'}. 아래처럼 고무줄을 감아 두면 손끝으로 구별할 수 있어요.` : p.rows.length ? p.banded ? '지금은 점자가 같은 캔이 없어요. 이미 감은 고무줄은 그냥 두세요.' : p.rows.length > 1 ? `${p.rows.length}종 다 점자가 달라요. 그냥 넣으면 돼요.` : '아직 점자가 같은 캔은 없어요. 그냥 넣으면 돼요.' : '')
       + (p.todo.length ? ` ${p.todo.length}종은 뚜껑을 봐야 알 수 있어요.` : '');
-    const empty = !bag.length || sample, a = el('a', empty ? '다른 캔 고르기' : `내 냉장고 ${bag.length}종 보기`); a.href = '#home'; a.hidden = came;
+    const empty = !bag.length || sample, a = el('a', came ? '점자 찾기 체험으로 가기' : empty ? '다른 캔 고르기' : `내 냉장고 ${bag.length}종 보기`); a.href = came ? '#fridge' : '#home';
     const bands = p.rows.filter((r) => r.band).map((r) => `${r.label}에 고무줄 ${r.band}개`).join(', ');
     top.replaceChildren(el('span', empty ? '점자가 같은 캔에 고무줄을 몇 개 감을지 알려 드려요.'
       : blocked ? '이 기기에 저장을 못 했어요. 닫기 전에 메모를 복사해 두세요.'
       : news.length ? `점자 자료가 바뀌었어요. ${news.map((n) => `${n.label} ${n.before} → ${n.feel}`).join(', ')}. 고무줄을 다시 확인해 주세요.`
-        : came && !touched ? '지난번에 고른 그대로 있어요. 새로 산 캔만 더하면 돼요.'
+        : came && !touched ? `지난번에 담아 둔 캔 ${bag.length}종이에요. 새로 산 캔이 있으면 아래에서 더 눌러 주세요.`
           : p.todo.length ? `${p.todo.map((c) => c.label).join(', ')}${jong(p.todo.at(-1).label, '은', '는')} 뚜껑의 점자를 골라 주세요.`
             : bands ? `${bands}를 감으세요. 나머지는 그냥 넣으면 돼요.` : bag.length > 1 ? '점자가 다 달라서 고무줄은 안 감아도 돼요.' : '이것만 샀으면 그냥 넣으면 돼요. 같이 산 캔도 눌러 보세요.'), ' ', a);
   }

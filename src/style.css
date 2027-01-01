@@ -1,5 +1,6 @@
 @font-face{font-family:"Eumryo Sans";src:url(/font/eumryo-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}@font-face{font-family:"Eumryo Sans";src:url(/font/eumryo-sans-700.woff2) format("woff2");font-weight:700 900;font-display:swap}@font-face{font-family:"Eumryo Can";src:url(/font/eumryo-can.woff2) format("woff2");font-display:swap}
-:root{--dark:#0e1617;--ink:#13201f;--cold:#e6eeec;--line:#b9c8c5;--red:#b3261e;--ok:#0f6b46;--link:#0b5d73;--block:#f2b100;--can:"Eumryo Can","Eumryo Sans","Apple SD Gothic Neo",sans-serif}
+/* 휴대폰의 다크 모드가 노랑을 갈색으로 바꾸지 못하게 한다 */
+:root{color-scheme:only light;--dark:#0e1617;--ink:#13201f;--cold:#e6eeec;--line:#b9c8c5;--red:#b3261e;--ok:#0f6b46;--link:#0b5d73;--block:#f2b100;--can:"Eumryo Can","Eumryo Sans","Apple SD Gothic Neo",sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--cold);color:var(--ink);font:17px/1.65 "Eumryo Sans","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 a{color:var(--link);text-underline-offset:3px}h1,h2{line-height:1.28;letter-spacing:-.03em;text-wrap:balance;margin:0}
