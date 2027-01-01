@@ -6,6 +6,7 @@ export const TEXT = {
   offline: '인터넷이 끊겨 있습니다.',
   error: '자료를 불러오지 못했습니다.',
 };
+export const trying = ['slow', 'empty', 'error'].includes(new URLSearchParams(globalThis.location?.search ?? '').get('try'));
 const forced = new URLSearchParams(globalThis.location?.search ?? '').get('try');
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 
@@ -17,16 +18,20 @@ export async function fetchJson(url) {
   return res.json();
 }
 // work가 null을 돌려주면 빈 결과로 보고 empty 문구를 보여 준다.
-export async function show(box, work, { loading = TEXT.loading, empty, keep = '' }) {
-  const say = (kind, text, ...more) => { box.dataset.state = kind; box.replaceChildren(el('p', text), ...more); };
+// tell은 느림과 오류처럼 기다리는 사람이 바로 알아야 할 말을 화면낭독기에 전한다.
+const turn = new WeakMap(); // 뒤에 시작한 요청이 있으면 먼저 시작한 요청은 화면을 바꾸지 않는다
+export const stop = (box) => { turn.set(box, {}); box.replaceChildren(); };
+export async function show(box, work, { loading = TEXT.loading, empty, keep = '', tell }) {
+  const me = {}; turn.set(box, me); const stale = () => turn.get(box) !== me;
+  const say = (kind, text, ...more) => { if (stale()) return; if (kind !== 'loading') tell?.(text); box.dataset.state = kind; box.replaceChildren(el('p', text), ...more); };
   say('loading', loading);
   const slow = setTimeout(() => say('slow', TEXT.slow), 2500);
   try {
     const node = forced === 'empty' ? null : await work();
-    if (node) { box.dataset.state = 'ok'; box.replaceChildren(node); } else say('empty', typeof empty === 'function' ? empty() : empty);
+    if (stale()) return; if (node) { box.dataset.state = 'ok'; box.replaceChildren(node); } else say('empty', typeof empty === 'function' ? empty() : empty);
   } catch {
     const retry = el('button', '다시 시도', 'retry'); retry.type = 'button';
-    retry.addEventListener('click', () => show(box, work, { loading, empty, keep }));
+    retry.addEventListener('click', () => { box.tabIndex = -1; box.focus({ preventScroll: true }); show(box, work, { loading, empty, keep, tell }); });
     say('error', `${navigator.onLine === false ? TEXT.offline : TEXT.error} ${keep}`.trim(), retry);
   } finally { clearTimeout(slow); }
 }

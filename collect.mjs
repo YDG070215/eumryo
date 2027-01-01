@@ -47,11 +47,11 @@ export async function get(path, { key, fetchFn = fetch, wait = sleep, tries = 3 
   }
 }
 
-const clean = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+const clean = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]+/g, '').replace(/[#>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 const WHY = /추천|인기|맛있|무난|좋[은습아]|대표적|선호/; // 권한 이유가 담긴 문장을 먼저 고른다
-export function quoteFor(text, re) {
+export function quoteFor(text, re, not) {
   const hit = (text ?? '').split(/\n+|(?<=[.!?])\s+/).map((s) => clean(s).replace(/^[-•\d.]+\s+/, ''))
-    .filter((s) => re.test(s) && s.length >= 18 && s.length <= 110 && /[다요]\.?$/.test(s) && !/^\W*\(|\([^)]*$/.test(s));
+    .filter((s) => re.test(s) && !not?.test(s) && s.length >= 18 && s.length <= 110 && /[다요]\.?$/.test(s) && !/^\W*\(|\([^)]*$/.test(s) && !new RegExp(`(${re.source})[^,.]{0,12}(보다|비하면|비해)`, 'i').test(s)); // 다른 제품을 설명하려고 견준 문장은 뺀다
   return hit.find((s) => WHY.test(s)) ?? hit[0] ?? null;
 }
 
@@ -64,13 +64,13 @@ export function mentions(results, products, week) {
     if (!a.response_text) continue;
     answers++;
     products.forEach((p, i) => {
-      const re = new RegExp(p.match, 'i');
-      if (!(a.entities ?? []).some((e) => re.test(e.name))) return;
+      const re = new RegExp(p.match, 'i'), not = p.not && new RegExp(p.not, 'i'); // not: 이름은 같아도 다른 제품(무알코올 맥주 등)
+      if (!(a.entities ?? []).some((e) => re.test(e.name) && !not?.test(e.name))) return;
       const o = out[i];
       o.answers++;
       o.questions[r.question.slug] = (o.questions[r.question.slug] ?? 0) + 1;
       o.models[a.model_id] = (o.models[a.model_id] ?? 0) + 1;
-      if (!o.quote || !WHY.test(o.quote.text)) { const q = quoteFor(a.response_text, re); if (q && (!o.quote || WHY.test(q))) o.quote = { text: q, model: a.model_id, slug: r.question.slug }; }
+      if (!o.quote || !WHY.test(o.quote.text)) { const q = quoteFor(a.response_text, re, not); if (q && (!o.quote || WHY.test(q))) o.quote = { text: q, model: a.model_id, slug: r.question.slug }; }
     });
   }
   return { answers, braille_words: now.flatMap((r) => r.responses ?? []).filter((a) => /점자|시각장애/.test(a.response_text ?? '')).length,
@@ -101,6 +101,7 @@ async function main() {
   const hist = await readFile(histFile, 'utf8').then(JSON.parse, () => []);
   const put = (d) => { const i = hist.findIndex((h) => h.week === d.week); i < 0 ? hist.push(slim(d)) : hist.splice(i, 1, slim(d)); };
   put({ week, ...m });
+  await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1)))); // 지난 주를 받다가 멈춰도 이번 주는 남는다
   const back = Number(process.argv[process.argv.indexOf('--history') + 1]) || 0;
   for (let i = 1; process.argv.includes('--history') && i < back; i++) {
     const before = new Date(Date.parse(week) - i * 7 * 864e5).toISOString().slice(0, 10), got = [];
@@ -118,5 +119,5 @@ async function main() {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // 마지막 수집이 성공했는지 남긴다. 실패했으면 build.mjs가 첫 화면에 알린다.
   const note = (s) => writeFile(new URL('data/status.json', import.meta.url), JSON.stringify(s)).catch(() => {});
-  main().then(() => note({ ok: true }), async (e) => { console.error(`수집 실패: ${e.message}`); await note({ ok: false, at: new Date().toISOString(), code: e.code ?? e.status ?? 'ERROR' }); process.exitCode = 1; });
+  main().then(() => note({ ok: true }), async (e) => { console.error(`수집 실패: ${e.message}`); if (process.env.GENRANK_API_KEY) await note({ ok: false, at: new Date().toISOString(), code: e.status ? `${e.status} ${e.code ?? ''}`.trim() : null }); process.exitCode = 1; });
 }

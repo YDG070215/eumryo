@@ -26,11 +26,6 @@
    "url": "https://www.khan.co.kr/article/202108312157005",
    "asof": "2021년 보도"
   },
-  "photo-demisoda": {
-   "title": "출처를 확인하지 못한 사진에서 읽음. 직접 찍은 사진으로 바꿀 예정",
-   "url": null,
-   "asof": "사진 판독, 재확인 예정"
-  },
   "mt24": {
    "title": "머니투데이, 시각장애인이 테라를 찾는 이유",
    "url": "https://www.mt.co.kr/living/2024/10/15/2024101416134492138",
@@ -87,7 +82,10 @@
    "name": false,
    "level": "product",
    "source": "ekorea",
-   "short": "콜라"
+   "short": "코카",
+   "alias": "(?<!펩시 ?)콜라|코크",
+   "group": "soda",
+   "not": "미닛메이드"
   },
   {
    "id": "pepsi",
@@ -99,7 +97,9 @@
    "level": "product",
    "source": "pepsi27",
    "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다.",
-   "short": "펩시"
+   "short": "펩시",
+   "alias": "(?<!코카 ?)콜라",
+   "group": "soda"
   },
   {
    "id": "chilsung-cider",
@@ -112,7 +112,9 @@
    "source": "smedaily",
    "swap": "500mL 페트병에는 ‘칠성사이다’라고 찍혀 있습니다.",
    "swap_source": "newsis21",
-   "short": "사이다"
+   "short": "칠성",
+   "alias": "(?<!나랑드 ?)사이다|칠성",
+   "group": "soda"
   },
   {
    "id": "milkis",
@@ -123,7 +125,8 @@
    "name": false,
    "level": "product",
    "source": "smedaily",
-   "short": "밀키스"
+   "short": "밀키스",
+   "group": "soda"
   },
   {
    "id": "hot6",
@@ -135,7 +138,8 @@
    "level": "company",
    "source": "ekorea",
    "company": "롯데칠성음료 캔은 ‘탄산’ 아니면 ‘음료’ 둘 중 하나로 찍힌다는 보도",
-   "short": "핫식스"
+   "short": "핫식스",
+   "group": "energy"
   },
   {
    "id": "buldak",
@@ -145,7 +149,8 @@
    "word": "불닭",
    "name": true,
    "level": "product",
-   "source": "khan21"
+   "source": "khan21",
+   "group": "noodle"
   },
   {
    "id": "samyang",
@@ -155,7 +160,8 @@
    "word": "삼양",
    "name": true,
    "level": "product",
-   "source": "khan21"
+   "source": "khan21",
+   "group": "noodle"
   },
   {
    "id": "jin",
@@ -166,7 +172,8 @@
    "name": true,
    "level": "company",
    "source": "newsis22",
-   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도"
+   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도",
+   "group": "noodle"
   },
   {
    "id": "yeul",
@@ -177,7 +184,8 @@
    "name": true,
    "level": "company",
    "source": "newsis22",
-   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도"
+   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도",
+   "group": "noodle"
   },
   {
    "id": "shin",
@@ -188,19 +196,22 @@
    "name": false,
    "level": "company",
    "source": "newsis22",
-   "company": "농심은 컵라면 점자를 ‘연구·개발 중’이라고 답했다는 보도"
+   "company": "농심은 컵라면 점자를 ‘연구·개발 중’이라고 답했다는 보도",
+   "group": "noodle",
+   "said": "2022년 보도에서는 점자 없음"
   },
   {
    "id": "monster",
    "label": "몬스터 에너지",
    "kind": "can",
-   "match": "몬스터|monster",
+   "match": "(?<!아트 ?|진저 ?)몬스터|(?<!art ?)monster",
    "word": "탄산",
    "name": false,
    "level": "product",
    "source": "monster27",
    "short": "몬스터",
-   "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다."
+   "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다.",
+   "group": "energy"
   },
   {
    "id": "narangd",
@@ -210,17 +221,21 @@
    "word": null,
    "name": null,
    "level": "unverified",
-   "short": "나랑드"
+   "short": "나랑드",
+   "alias": "(?<!칠성 ?)사이다",
+   "group": "soda"
   },
   {
    "id": "trevi",
    "label": "트레비",
    "kind": "can",
-   "match": "트레비",
+   "match": "트레비(?!어|앙)|trevi",
    "word": null,
    "name": null,
    "level": "unverified",
-   "short": "트레비"
+   "short": "트레비",
+   "group": "soda",
+   "not": "칠성사이다"
   },
   {
    "id": "welchs",
@@ -230,42 +245,48 @@
    "word": null,
    "name": null,
    "level": "unverified",
-   "short": "웰치스"
+   "short": "웰치스",
+   "group": "soda"
   },
   {
    "id": "demisoda",
    "label": "데미소다",
    "kind": "can",
    "match": "데미소다",
-   "word": "음료",
-   "name": false,
-   "level": "product",
-   "source": "photo-demisoda",
-   "short": "데미소다"
+   "word": null,
+   "name": null,
+   "level": "unverified",
+   "source": null,
+   "short": "데미소다",
+   "group": "soda"
   },
   {
    "id": "terra",
    "label": "테라",
    "kind": "can",
-   "match": "(^|\\s)테라(?!로|브루| ?제로)|\\bterra\\b(?! real)",
+   "match": "(^|\\s)테라(?!로사|브루)|\\bterra\\b(?! real)",
    "word": "테라",
    "name": true,
    "level": "product",
    "source": "terra27",
    "short": "테라",
-   "note": "500mL 캔을 직접 찍어 읽었습니다. 한쪽에 ‘테라’ 4칸, 다른 쪽에 ‘맥주’ 5칸이 있습니다."
+   "note": "500mL 캔을 직접 찍어 읽었습니다. 한쪽에 ‘테라’ 4칸, 다른 쪽에 ‘맥주’ 5칸이 있습니다.",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "cass",
    "label": "카스",
    "kind": "can",
-   "match": "(^|\\s)카스|\\bcass\\b",
+   "match": "(^|\\s)카스(?!테라)|\\bcass\\b",
    "word": "맥주",
    "name": false,
    "level": "product",
    "source": "cass27",
    "short": "카스",
-   "note": "캔을 직접 찍어 읽었습니다. ‘맥주’ 5칸뿐이고 제품 이름은 없습니다."
+   "note": "캔을 직접 찍어 읽었습니다. ‘맥주’ 5칸뿐이고 제품 이름은 없습니다.",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "sapporo",
@@ -278,18 +299,22 @@
    "level": "product",
    "source": "sapporo27",
    "short": "삿포로",
-   "note": "캔을 직접 찍어 읽었습니다. 한글 점자가 아니라 일본 점자로 ‘おさけ(술)’ 3칸이 찍혀 있어, 한글 점자만 아는 사람은 뜻을 알 수 없습니다."
+   "note": "캔을 직접 찍어 읽었습니다. 한글 점자가 아니라 일본 점자로 ‘おさけ(술)’ 3칸이 찍혀 있어, 한글 점자만 아는 사람은 뜻을 알 수 없습니다.",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "hite",
    "label": "하이트",
    "kind": "can",
-   "match": "하이트(?!진로| ?제로)|\\bhite\\b",
+   "match": "하이트(?!진로)|\\bhite\\b",
    "word": "맥주",
    "name": false,
    "level": "product",
    "source": "khan17",
-   "short": "하이트"
+   "short": "하이트",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "kelly",
@@ -300,7 +325,9 @@
    "name": false,
    "level": "product",
    "source": "mt24",
-   "short": "켈리"
+   "short": "켈리",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "kloud",
@@ -311,7 +338,9 @@
    "name": false,
    "level": "product",
    "source": "khan17",
-   "short": "클라우드"
+   "short": "클라우드",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "tsingtao",
@@ -323,19 +352,23 @@
    "level": "product",
    "source": "ntoday",
    "none": true,
-   "short": "칭따오"
+   "short": "칭따오",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "blanc",
    "label": "1664 블랑",
    "kind": "can",
-   "match": "블랑|blanc",
+   "match": "1664|블랑(?!쉐)|blanc(?!he)",
    "word": null,
    "name": false,
    "level": "product",
    "source": "ntoday",
    "none": true,
-   "short": "블랑"
+   "short": "블랑",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "icis",
@@ -345,7 +378,8 @@
    "word": "아이시스",
    "name": true,
    "level": "product",
-   "source": "hk21"
+   "source": "hk21",
+   "group": "water"
   },
   {
    "id": "heineken",
@@ -354,7 +388,9 @@
    "match": "하이네켄|heineken",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "asahi",
@@ -363,7 +399,9 @@
    "match": "아사히|asahi",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "samdasoo",
@@ -372,16 +410,18 @@
    "match": "삼다수",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "water"
   },
   {
    "id": "pocari",
    "label": "포카리스웨트",
    "kind": "can",
-   "match": "포카리|pocari",
+   "match": "(?<!비타)포카리|pocari",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "energy"
   },
   {
    "id": "hoegaarden",
@@ -390,16 +430,20 @@
    "match": "호가든|hoegaarden",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "kirin",
    "label": "기린 이치방",
    "kind": "can",
-   "match": "기린|kirin",
+   "match": "(?<!혼)기린(?!아)|\\bkirin\\b",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "beer",
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
   {
    "id": "redbull",
@@ -408,7 +452,8 @@
    "match": "레드불|red ?bull",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "energy"
   },
   {
    "id": "baeksansoo",
@@ -417,7 +462,8 @@
    "match": "백산수",
    "word": null,
    "name": null,
-   "level": "unverified"
+   "level": "unverified",
+   "group": "water"
   }
  ]
 }

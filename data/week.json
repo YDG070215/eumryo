@@ -1,7 +1,7 @@
 {
  "source": "GenRank.com",
  "week": "2026-12-27",
- "collected_at": "2026-12-31T23:23:44.108Z",
+ "collected_at": "2027-01-01T00:59:04.306Z",
  "answers": 210,
  "braille_words": 0,
  "questions": [
@@ -208,7 +208,7 @@
     "serpapi/google-ai-overview": 2
    },
    "quote": {
-    "text": "기본 코카콜라 제로도 좋지만, 상큼한 향이 더해진 레몬 맛 이나 깔끔함을 극대화한 버전들이 질리지 않고 마시기 좋습니다.",
+    "text": "기본 코카콜라 제로도 좋지만, 상큼한 향이 더해진 레몬 맛이나 깔끔함을 극대화한 버전들이 질리지 않고 마시기 좋습니다.",
     "model": "google/gemini-3.5-flash-lite",
     "slug": "food-softdrinks-best-zero-soda"
    }
@@ -231,7 +231,7 @@
     "anthropic/claude-haiku-5.5": 1
    },
    "quote": {
-    "text": "복숭아 탄산 좋아하면 — 펩시 제로 피치향 : 콜라에 복숭아 향을 더한 맛이라, 달콤한 과일향 음료가 당길 때요.",
+    "text": "복숭아 탄산 좋아하면 — 펩시 제로 피치향: 콜라에 복숭아 향을 더한 맛이라, 달콤한 과일향 음료가 당길 때요.",
     "model": "openai/gpt-6-luna",
     "slug": "food-softdrinks-best-zero-soda"
    }
@@ -253,7 +253,7 @@
     "serpapi/naver-ai-mode": 1
    },
    "quote": {
-    "text": "칠성사이다 제로 유자 : 기존 제품의 청량감을 유지하면서 유자향을 더한 제품이라서, 사이다를 좋아하면 무난하게 즐기기 좋습니다.",
+    "text": "칠성사이다 제로 유자: 기존 제품의 청량감을 유지하면서 유자향을 더한 제품이라서, 사이다를 좋아하면 무난하게 즐기기 좋습니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "food-softdrinks-best-zero-soda"
    }
@@ -299,7 +299,7 @@
     "serpapi/naver-ai-overview": 2
    },
    "quote": {
-    "text": "정리하면, 캔당 가격과 카페인 함량의 균형을 고려할 때 핫식스 제로 가 무난하고, 더 저렴하게 가려면 노브랜드 제로슈거 를 고려해 볼 만합니다.",
+    "text": "정리하면, 캔당 가격과 카페인 함량의 균형을 고려할 때 핫식스 제로가 무난하고, 더 저렴하게 가려면 노브랜드 제로슈거를 고려해 볼 만합니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "energy-drinks-offer-value-money-ko"
    }
@@ -338,7 +338,7 @@
     "serpapi/naver-ai-mode": 1
    },
    "quote": {
-    "text": "요즘 인기 있는 매운 라면으로는 오뚜기 진라면 매운맛 , 삼양라면 매운맛 , 오뚜기 열라면 을 추천해요.",
+    "text": "요즘 인기 있는 매운 라면으로는 오뚜기 진라면 매운맛, 삼양라면 매운맛, 오뚜기 열라면을 추천해요.",
     "model": "serpapi/naver-ai-mode",
     "slug": "food-instant-best-spicy-ramen"
    }
@@ -359,7 +359,7 @@
     "serpapi/google-ai-overview": 1
    },
    "quote": {
-    "text": "요즘 인기 있는 매운 라면으로는 오뚜기 진라면 매운맛 , 삼양라면 매운맛 , 오뚜기 열라면 을 추천해요.",
+    "text": "요즘 인기 있는 매운 라면으로는 오뚜기 진라면 매운맛, 삼양라면 매운맛, 오뚜기 열라면을 추천해요.",
     "model": "serpapi/naver-ai-mode",
     "slug": "food-instant-best-spicy-ramen"
    }
@@ -408,11 +408,10 @@
   },
   {
    "id": "monster",
-   "answers": 26,
+   "answers": 25,
    "questions": {
     "energy-drinks-offer-value-money-ko": 4,
     "energy-sports-drinks-ko": 5,
-    "food-beer-best-general-2": 1,
     "food-energy-drinks-best-caffeine-content": 2,
     "food-energy-drinks-best-stamina-fatigue": 6,
     "food-energy-drinks-best-sugar-free": 6,
@@ -424,10 +423,10 @@
     "serpapi/google-ai-overview": 5,
     "serpapi/naver-ai-mode": 5,
     "openai/gpt-6-luna": 3,
-    "serpapi/naver-ai-overview": 4
+    "serpapi/naver-ai-overview": 3
    },
    "quote": {
-    "text": "한 줄 결론: 에너지 음료는 몬스터 울트라 , 땀 많이 흘리는 운동용은 파워에이드 , 평소 수분 보충은 물 을 추천해요.",
+    "text": "한 줄 결론: 에너지 음료는 몬스터 울트라, 땀 많이 흘리는 운동용은 파워에이드, 평소 수분 보충은 물을 추천해요.",
     "model": "openai/gpt-6-luna",
     "slug": "energy-sports-drinks-ko"
    }
@@ -450,7 +449,7 @@
     "serpapi/google-ai-overview": 2
    },
    "quote": {
-    "text": "최근 출시 여부는 확인하기 어렵지만, 제로 음료로는 나랑드사이다 제로 , 코카-콜라 제로 , 펩시 제로슈거 라임향 을 추천해요.",
+    "text": "최근 출시 여부는 확인하기 어렵지만, 제로 음료로는 나랑드사이다 제로, 코카-콜라 제로, 펩시 제로슈거 라임향을 추천해요.",
     "model": "serpapi/naver-ai-mode",
     "slug": "food-softdrinks-best-zero-soda"
    }
@@ -471,7 +470,7 @@
     "serpapi/naver-ai-mode": 1
    },
    "quote": {
-    "text": "트레비 레몬 : 블로그 비교에서 맛있는 제품으로 트레비 레몬이 추천되었습니다.",
+    "text": "트레비 레몬: 블로그 비교에서 맛있는 제품으로 트레비 레몬이 추천되었습니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "food-softdrinks-best-sparkling-water"
    }
@@ -490,7 +489,7 @@
     "serpapi/naver-ai-overview": 1
    },
    "quote": {
-    "text": "웰치스 제로 애플망고맛 : 애플망고 특유의 달콤하고 상큼한 맛을 제로 칼로리로 구현했고 탄산이 들어 있습니다.",
+    "text": "웰치스 제로 애플망고맛: 애플망고 특유의 달콤하고 상큼한 맛을 제로 칼로리로 구현했고 탄산이 들어 있습니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "food-softdrinks-best-zero-soda"
    }
@@ -521,46 +520,42 @@
     "serpapi/naver-ai-overview": 1
    },
    "quote": {
-    "text": "마트에서 살 거면 카스나 테라 500mL 묶음 이 제일 무난한 가성비예요.",
+    "text": "마트에서 살 거면 카스나 테라 500mL 묶음이 제일 무난한 가성비예요.",
     "model": "openai/gpt-6-luna",
     "slug": "beers-offer-value-money-ko"
    }
   },
   {
    "id": "cass",
-   "answers": 15,
+   "answers": 10,
    "questions": {
     "beers-offer-value-money-ko": 3,
     "food-beer-best-general": 5,
-    "food-beer-best-lager": 2,
-    "food-beer-best-non-alcoholic-beer": 5
+    "food-beer-best-lager": 2
    },
    "models": {
-    "anthropic/claude-haiku-5.5": 3,
-    "google/gemini-3.5-flash-lite": 4,
-    "openai/gpt-6-luna": 4,
+    "anthropic/claude-haiku-5.5": 2,
+    "google/gemini-3.5-flash-lite": 3,
+    "openai/gpt-6-luna": 3,
     "serpapi/google-ai-overview": 1,
-    "serpapi/naver-ai-overview": 2,
-    "serpapi/naver-ai-mode": 1
+    "serpapi/naver-ai-overview": 1
    },
    "quote": {
-    "text": "마트에서 살 거면 카스나 테라 500mL 묶음 이 제일 무난한 가성비예요.",
+    "text": "마트에서 살 거면 카스나 테라 500mL 묶음이 제일 무난한 가성비예요.",
     "model": "openai/gpt-6-luna",
     "slug": "beers-offer-value-money-ko"
    }
   },
   {
    "id": "sapporo",
-   "answers": 5,
+   "answers": 4,
    "questions": {
     "food-beer-best-general": 2,
-    "food-beer-best-lager": 2,
-    "food-beer-best-non-alcoholic-beer": 1
+    "food-beer-best-lager": 2
    },
    "models": {
     "anthropic/claude-haiku-5.5": 2,
-    "google/gemini-3.5-flash-lite": 2,
-    "serpapi/naver-ai-mode": 1
+    "google/gemini-3.5-flash-lite": 2
    },
    "quote": {
     "text": "캔맥주 기준으로 삿포로 블랙라벨 생맥주, 아사히 아사키 슈퍼 드라이, 삿포로 에비스 등이 상위권에 올랐습니다.",
@@ -581,9 +576,9 @@
     "serpapi/google-ai-overview": 1
    },
    "quote": {
-    "text": "한 기사에서는 카스, 하이트 같은 술에 비하면 비싸지만 퀄리티 대비 가격이 저렴해 술꾼들이 사랑을 받는 술이라고 소개합니다.",
+    "text": "1위 카스, 2위 테라, 3위 하이트, 4위 클라우드, 5위 켈리 순입니다.",
     "model": "anthropic/claude-haiku-5.5",
-    "slug": "beers-offer-value-money-ko"
+    "slug": "food-beer-best-general"
    }
   },
   {
@@ -608,35 +603,29 @@
   },
   {
    "id": "kloud",
-   "answers": 3,
+   "answers": 1,
    "questions": {
-    "beers-offer-value-money-ko": 1,
-    "food-beer-best-general": 1,
-    "food-beer-best-non-alcoholic-beer": 1
+    "food-beer-best-general": 1
    },
    "models": {
-    "anthropic/claude-haiku-5.5": 2,
-    "serpapi/naver-ai-mode": 1
+    "anthropic/claude-haiku-5.5": 1
    },
    "quote": {
-    "text": "쇼핑 검색 결과에서는 클라우드 제로 가 리뷰 수가 가장 많아 추천할 만해요.",
-    "model": "serpapi/naver-ai-mode",
-    "slug": "food-beer-best-non-alcoholic-beer"
+    "text": "1위 카스, 2위 테라, 3위 하이트, 4위 클라우드, 5위 켈리 순입니다.",
+    "model": "anthropic/claude-haiku-5.5",
+    "slug": "food-beer-best-general"
    }
   },
   {
    "id": "tsingtao",
-   "answers": 6,
+   "answers": 3,
    "questions": {
     "food-beer-best-general": 2,
-    "food-beer-best-lager": 1,
-    "food-beer-best-non-alcoholic-beer": 3
+    "food-beer-best-lager": 1
    },
    "models": {
-    "google/gemini-3.5-flash-lite": 2,
-    "serpapi/google-ai-overview": 2,
-    "anthropic/claude-haiku-5.5": 1,
-    "serpapi/naver-ai-overview": 1
+    "google/gemini-3.5-flash-lite": 1,
+    "serpapi/google-ai-overview": 2
    },
    "quote": {
     "text": "설명: '양꼬치엔 칭따오'로 친숙한 칭따오와 전 세계적으로 대중적인 네덜란드 라거 하이네켄은 꾸준히 높은 판매량을 기록하는 스테디셀러입니다.",
@@ -692,47 +681,44 @@
   },
   {
    "id": "heineken",
-   "answers": 12,
+   "answers": 8,
    "questions": {
     "food-beer-best-convenience-store-beer": 2,
     "food-beer-best-general": 4,
-    "food-beer-best-lager": 2,
-    "food-beer-best-non-alcoholic-beer": 4
+    "food-beer-best-lager": 2
    },
    "models": {
-    "anthropic/claude-haiku-5.5": 2,
+    "anthropic/claude-haiku-5.5": 1,
     "serpapi/naver-ai-mode": 1,
-    "google/gemini-3.5-flash-lite": 3,
+    "google/gemini-3.5-flash-lite": 2,
     "openai/gpt-6-luna": 1,
-    "serpapi/google-ai-overview": 3,
-    "serpapi/naver-ai-overview": 2
+    "serpapi/google-ai-overview": 2,
+    "serpapi/naver-ai-overview": 1
    },
    "quote": {
-    "text": "하이네켄 은 홉의 쌉쌀한 맛이 깔끔하게 이어져, 과일 향이나 단맛보다 쌉싸름한 끝맛을 선호할 때 잘 맞아요.",
+    "text": "하이네켄은 홉의 쌉쌀한 맛이 깔끔하게 이어져, 과일 향이나 단맛보다 쌉싸름한 끝맛을 선호할 때 잘 맞아요.",
     "model": "serpapi/naver-ai-mode",
     "slug": "food-beer-best-convenience-store-beer"
    }
   },
   {
    "id": "asahi",
-   "answers": 15,
+   "answers": 14,
    "questions": {
     "beers-offer-value-money-ko": 2,
     "food-beer-best-convenience-store-beer": 4,
     "food-beer-best-general": 5,
-    "food-beer-best-lager": 3,
-    "food-beer-best-non-alcoholic-beer": 1
+    "food-beer-best-lager": 3
    },
    "models": {
     "google/gemini-3.5-flash-lite": 3,
     "serpapi/google-ai-overview": 4,
     "anthropic/claude-haiku-5.5": 2,
     "serpapi/naver-ai-overview": 3,
-    "openai/gpt-6-luna": 2,
-    "serpapi/naver-ai-mode": 1
+    "openai/gpt-6-luna": 2
    },
    "quote": {
-    "text": "아사히 슈퍼드라이 / 기린 이치방 : 한 리뷰어는 아사히 맥주를 깔끔한 맛의 라거로 추천했고, 다른 추천에서도 아사히 수퍼드라이, 기린 이치방캔 제품도 맛있다고 소개됩니다.",
+    "text": "아사히 슈퍼드라이 / 기린 이치방: 한 리뷰어는 아사히 맥주를 깔끔한 맛의 라거로 추천했고, 다른 추천에서도 아사히 수퍼드라이, 기린 이치방캔 제품도 맛있다고 소개됩니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "food-beer-best-convenience-store-beer"
    }
@@ -758,7 +744,7 @@
     "serpapi/naver-ai-overview": 3
    },
    "quote": {
-    "text": "제주 삼다수 : 국내 선호도 1위로 자주 꼽힙니다.",
+    "text": "제주 삼다수: 국내 선호도 1위로 자주 꼽힙니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "bottled-water-subscription-delivery"
    }
@@ -777,7 +763,7 @@
     "openai/gpt-6-luna": 1
    },
    "quote": {
-    "text": "깔끔하게 갈증을 해소하기 좋으며, 가볍게 즐기고 싶다면 저칼로리인 '포카리스웨트 이온워터' 도 좋은 선택입니다.",
+    "text": "깔끔하게 갈증을 해소하기 좋으며, 가볍게 즐기고 싶다면 저칼로리인 '포카리스웨트 이온워터'도 좋은 선택입니다.",
     "model": "google/gemini-3.5-flash-lite",
     "slug": "energy-sports-drinks-ko"
    }
@@ -806,24 +792,22 @@
   },
   {
    "id": "kirin",
-   "answers": 12,
+   "answers": 11,
    "questions": {
     "beers-offer-value-money-ko": 2,
     "food-beer-best-convenience-store-beer": 5,
     "food-beer-best-general": 1,
-    "food-beer-best-lager": 3,
-    "food-beer-best-non-alcoholic-beer": 1
+    "food-beer-best-lager": 3
    },
    "models": {
     "google/gemini-3.5-flash-lite": 4,
     "serpapi/google-ai-overview": 3,
     "anthropic/claude-haiku-5.5": 1,
     "openai/gpt-6-luna": 1,
-    "serpapi/naver-ai-overview": 2,
-    "serpapi/naver-ai-mode": 1
+    "serpapi/naver-ai-overview": 2
    },
    "quote": {
-    "text": "아사히 슈퍼드라이 / 기린 이치방 : 한 리뷰어는 아사히 맥주를 깔끔한 맛의 라거로 추천했고, 다른 추천에서도 아사히 수퍼드라이, 기린 이치방캔 제품도 맛있다고 소개됩니다.",
+    "text": "아사히 슈퍼드라이 / 기린 이치방: 한 리뷰어는 아사히 맥주를 깔끔한 맛의 라거로 추천했고, 다른 추천에서도 아사히 수퍼드라이, 기린 이치방캔 제품도 맛있다고 소개됩니다.",
     "model": "anthropic/claude-haiku-5.5",
     "slug": "food-beer-best-convenience-store-beer"
    }

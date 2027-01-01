@@ -1,15 +1,25 @@
 // 산 캔들 가운데 점자가 같은 것을 찾아 고무줄 수로 가른다. 화면과 검사가 같이 쓴다.
-// read: 뚜껑에서 읽히는 말. 점자가 없으면 '', 아직 모르면 null
-export function marks(cans) {
-  const groups = new Map(), todo = cans.filter((c) => c.read === null);
-  for (const c of cans) if (c.read !== null) groups.set(c.read, [...(groups.get(c.read) ?? []), c]);
-  const rows = [];
-  // 많이 겹치는 묶음부터. 묶음 안에서는 고른 순서대로 0개, 1개, 2개를 감는다.
-  for (const [read, list] of [...groups].sort((a, b) => b[1].length - a[1].length)) list.forEach((c, i) => rows.push({ ...c, read, bands: i, twins: list.length - 1 }));
-  return { rows, todo, bands: rows.reduce((n, r) => n + r.bands, 0), mixed: rows.filter((r) => r.twins).length };
+// read: 뚜껑에서 읽히는 말. 점자가 없으면 '', 다른 말이면 '?', 아직 모르면 null
+const group = (c) => (c.read === '?' ? `?${c.id}` : c.read);
+// 고무줄 수는 캔을 담을 때 한 번 정하고 바꾸지 않는다. 다른 캔을 빼도 이미 감은 고무줄은 그대로여야 한다.
+export function assign(cans) {
+  const out = [];
+  for (const c of cans) {
+    if (c.read === null) { out.push({ ...c, band: null }); continue; }
+    const used = [...out, ...cans.slice(out.length + 1)].filter((o) => o.read !== null && group(o) === group(c) && Number.isInteger(o.band)).map((o) => o.band);
+    let band = c.band; if (!Number.isInteger(band)) for (band = 0; used.includes(band);) band++;
+    out.push({ ...c, band });
+  }
+  return out;
 }
+export function marks(cans) {
+  const known = cans.filter((c) => c.read !== null), todo = cans.filter((c) => c.read === null);
+  const rows = known.map((c) => ({ ...c, twins: known.filter((o) => group(o) === group(c)).length - 1 })).sort((a, b) => b.twins - a.twins || group(a).localeCompare(group(b)) || a.band - b.band);
+  return { rows, todo, banded: rows.filter((r) => r.band).length, mixed: rows.filter((r) => r.twins).length };
+}
+export const said = (c) => c.say ?? (c.read === '' ? '점자 없음' : c.read === '?' ? '다른 말' : `‘${c.read}’`);
 export const memo = ({ rows, todo }) => [
-  ...rows.map((r) => `${r.label}: ${r.bands ? `고무줄 ${r.bands}개` : '그대로'} (점자 ${r.read ? `‘${r.read}’` : '없음'})`),
+  ...rows.map((r) => `${r.label}: ${r.band ? `고무줄 ${r.band}개` : '고무줄 없음'} (점자 ${said(r).replace('점자 ', '')})`),
   ...todo.map((c) => `${c.label}: 뚜껑 점자 확인 필요`)].join('\n');
 // 지난번에 담을 때와 점자 자료가 달라진 캔
 export const changed = (saved, now) => saved.filter((s) => now[s.id] && s.feel && now[s.id].feel !== s.feel).map((s) => ({ ...now[s.id], before: s.feel }));
