@@ -58,27 +58,28 @@ export function quoteFor(text, re, not) {
 // 이름은 GenRank가 뽑은 entities에서만 찾는다. 본문 글자 일치로 세지 않는다.
 export function mentions(results, products, week) {
   const now = results.filter((r) => r.week_start === week);
-  const out = products.map((p) => ({ id: p.id, answers: 0, questions: {}, models: {}, quote: null }));
+  const out = products.map((p) => ({ id: p.id, answers: 0, questions: {}, models: {}, quote: null })), sets = {}; // sets: 한 답에서 함께 권한 제품 묶음과 그런 답의 수
   let answers = 0;
   for (const r of now) for (const a of r.responses ?? []) {
     if (!a.response_text) continue;
-    answers++;
+    answers++; const together = [];
     products.forEach((p, i) => {
       const re = new RegExp(p.match, 'i'), not = p.not && new RegExp(p.not, 'i'); // not: 이름은 같아도 다른 제품(무알코올 맥주 등)
       if (!(a.entities ?? []).some((e) => re.test(e.name) && !not?.test(e.name))) return;
       const o = out[i];
-      o.answers++;
+      o.answers++; together.push(p.id);
       o.questions[r.question.slug] = (o.questions[r.question.slug] ?? 0) + 1;
       o.models[a.model_id] = (o.models[a.model_id] ?? 0) + 1;
       if (!o.quote || !WHY.test(o.quote.text)) { const q = quoteFor(a.response_text, re, not); if (q && (!o.quote || WHY.test(q))) o.quote = { text: q, model: a.model_id, slug: r.question.slug }; }
     });
+    if (together.length > 1) { const k = together.sort().join(','); sets[k] = (sets[k] ?? 0) + 1; }
   }
   return { answers, braille_words: now.flatMap((r) => r.responses ?? []).filter((a) => /점자|시각\s?장애|시력|촉각|손끝|braille/i.test(a.response_text ?? '')).length,
     questions: now.map((r) => ({ slug: r.question.slug, text: r.question.text, answers: r.responses.length })),
-    models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out };
+    models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out, sets };
 }
 
-export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])), by: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.questions])) });
+export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])), by: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.questions])), sets: d.sets ?? {} });
 
 async function main() {
   const key = process.env.GENRANK_API_KEY;
@@ -95,7 +96,7 @@ async function main() {
   const m = mentions(body.results, products, week);
   if (!m.answers) throw new Error(`${week} 주의 답변이 비어 있습니다. 이전 자료를 그대로 둡니다.`);
   await mkdir(new URL('data/', import.meta.url), { recursive: true });
-  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m }, null, 1));
+  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m, sets: undefined }, null, 1));
   // 지난 주들은 제품별 횟수만 남긴다. 새 주는 뒤에 붙고, 같은 주는 덮어쓴다.
   let used = QUESTIONS.length + 1;
   const hist = await readFile(histFile, 'utf8').then(JSON.parse, () => []);

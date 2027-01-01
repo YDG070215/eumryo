@@ -1,5 +1,6 @@
 import { cells, lidDots } from './braille.js';
 import { assign, marks, memo, why, changed, noAlcohol, tidy } from './fridge.js';
+import { openDark } from './dark.js';
 import { fetchJson, show, stop, trying } from './states.js';
 (() => {
   const $ = (s, r = document) => r.querySelector(s), S = JSON.parse($('#state').textContent);
@@ -75,6 +76,8 @@ import { fetchJson, show, stop, trying } from './states.js';
       result.append(el('h2', `${same.length === 3 ? '세' : same.length + '개'} 캔 모두 ‘${target.word}’\u2060${jong(target.word, '이라고', '라고')} 적혀 있습니다.`));
     }
     result.append(el('p', same.map((p) => p.label).join(', '), 'same'));
+    const both = got !== target && S.pairs[[got.id, target.id].sort().join(',')];
+    if (both) result.append(el('p', `AI는 ${S.weeks}주 동안 이 둘을 답 ${both}편에서 함께 권했습니다.`));
     result.append(el('p', `‘${target.word}’만 읽어서는 이 중 ${target.label}${jong(target.label,'을','를')} 구별할 수 없습니다.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `직접 찍은 ${target.label} 캔. ‘${target.word}’만 찍혀 있습니다.`));
     const proof = fold('AI 추천 원문과 조사 근거', el('p', `${S.lead ? `점자를 확인한 캔 중 AI가 많이 권한 1위부터 ${S.lead}위까지 이름이 찍힌 것은 하나도 없습니다. ` : ''}캔을 100번 권하면 이름이 읽히는 것은 ${pct(S.now)}번입니다.`), basis());
@@ -105,7 +108,21 @@ import { fetchJson, show, stop, trying } from './states.js';
     if (named) ask.replaceChildren('네 캔에 모두 이름이 찍혔다고 보고 바꿨습니다. 다시 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 주세요.`);
     else ask.replaceChildren('캔 위 점자를 문질러 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요. `, note);
   }
-  [...shelf.children].forEach(bind); start(); shelf.addEventListener('pointerdown', () => shelf.classList.add('felt'), { once: true }); // 한 번 만지면 손가락 안내를 멈춘다
+  // 공유할 수 있으면 공유하고, 아니면 복사한다
+  async function send(text, note) {
+    const url = `${location.origin}/#blind`;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); note.textContent = '결과를 복사했습니다.'; } catch { note.textContent = `복사가 막혀 있습니다. 직접 복사해 주세요: ${text}`; }
+  }
+  function dark() {
+    if (fridge.classList.contains('lit')) { named = false; round++; }
+    start(); stopReads.forEach((f) => f());
+    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, josa: jong, tick, say, send,
+      lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
+      take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
+  }
+  if ('showModal' in HTMLDialogElement.prototype) { $('#blind').hidden = false; $('#blind').addEventListener('click', dark); }
+  [...shelf.children].forEach(bind); start(); if (location.hash === '#blind' && !$('#blind').hidden) dark(); shelf.addEventListener('pointerdown', () => shelf.classList.add('felt'), { once: true }); // 한 번 만지면 손가락 안내를 멈춘다
   document.querySelectorAll('a[href="#proof"]').forEach((a) => a.addEventListener('click', () => { $('#proof').open = true; }));
 
   // 이름 찍기: 누를 때마다 점자 한 칸

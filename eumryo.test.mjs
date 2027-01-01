@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
-import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict, hand, strip } from './build.mjs';
+import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict, hand, strip, overlap } from './build.mjs';
+import { columns, crossed } from './src/dark.js';
 import { cells, unicode } from './src/braille.js';
 import { assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
@@ -129,4 +130,14 @@ test('첫 질문 구역은 그 주 API 답의 제품과 손끝에 읽히는 말�
 test('손끝에 읽히는 말: 모르면 모름, 점자가 없으면 그림도 없다', () => {
   assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, said: '일본 점자 ‘술’' })], ['모름', '점자 없음', '탄산', '술, 일본 점자']);
   assert.equal(strip(undefined), ''); assert.equal(strip('탄산').match(/<circle/g).length, 10);
+});
+test('한 답에서 점자가 같은 캔이 함께 나온 비율을 센다', () => {
+  const can = (id, word, more) => ({ id, label: id, kind: 'can', level: 'product', word, name: false, total: 1, ...more });
+  const list = [can('a', '탄산'), can('b', '탄산'), can('c', '음료'), can('x', null, { none: true }), can('y', null, { none: true }), can('u', '탄산', { level: 'unverified' })];
+  const o = overlap([{ sets: { 'a,b': 2, 'a,c': 1, 'x,y': 1, 'a,u': 5 } }, { sets: { 'a,b,c': 1 } }, {}], list);
+  assert.deepEqual([o.two, o.same, o.pct, o.pairs.map((p) => [p.cans.map((c) => c.id).join(), p.n])], [5, 3, 60, [['a,b', 3]]]); // 점자 없는 캔끼리와 모르는 캔은 치지 않는다
+});
+test('화면을 끄고 문지를 때: 점이 있는 줄만, 지나간 만큼 빠짐없이 울린다', () => {
+  const c = columns('탄산'); assert.ok(c.length >= 4 && c.every((x, i) => x > 0 && x < 1 && (!i || x > c[i - 1])));
+  assert.equal(crossed(c, 0, 1).length, c.length); assert.equal(crossed(c, 1, 0).length, c.length); assert.deepEqual(crossed(c, c[0], c[0]), []);
 });
