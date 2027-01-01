@@ -44,8 +44,8 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
       const w = where(e); if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) down.moved = true;
       if (trail.at(-1).length < 1500) trail.at(-1).push([w.x, w.y]);
       if (w.zone !== zone) {
-        crossed(cols[zone], last, w.zone % 2 === zone % 2 ? w.in : w.zone % 2 ? 1 : 0).forEach((k) => seen.add(k)); if (seen.size === cols[zone].length) hear(zone, true); // 빨리 넘어가도 앞 캔의 마지막 줄을 빠뜨리지 않는다
-        const from = w.zone % 2 === zone % 2 ? w.in : w.zone % 2 ? 0 : 1, hit = crossed(cols[w.zone], from, w.in); if (w.in < from) hit.reverse(); zone = w.zone; last = w.in; seen = new Set(hit); tick(170, 0.09, EDGE); if (hit.length) setTimeout(() => bump(hit.map((k) => dots[w.zone][k])), 100); return; } // 다른 캔으로 넘어가면 낮은 소리
+        const rest = []; crossed(cols[zone], last, w.zone % 2 === zone % 2 ? w.in : w.zone % 2 ? 1 : 0).forEach((k) => { if (!seen.has(k)) rest.push(k); seen.add(k); }); const late = rest.length ? 100 : 0; if (late) bump((w.zone % 2 < zone % 2 ? rest.reverse() : rest).map((k) => dots[zone][k])); if (seen.size === cols[zone].length) hear(zone, true); // 빨리 넘어가도 앞 캔의 마지막 줄을 빠뜨리지 않는다
+        const from = w.zone % 2 === zone % 2 ? w.in : w.zone % 2 ? 0 : 1, hit = crossed(cols[w.zone], from, w.in); if (w.in < from) hit.reverse(); zone = w.zone; last = w.in; seen = new Set(hit); setTimeout(() => tick(170, 0.09, EDGE), late); if (hit.length) setTimeout(() => bump(hit.map((k) => dots[w.zone][k])), 100 + late); return; } // 다른 캔으로 넘어가면 낮은 소리
       const hit = crossed(cols[zone], last, w.in); if (w.in < last) hit.reverse();
       if (hit.length) { hit.forEach((k) => seen.add(k)); bump(hit.map((k) => dots[zone][k])); }
       last = w.in;

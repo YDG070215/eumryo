@@ -95,7 +95,7 @@ AI가 추천한 음료를 점자만으로 고를 수 있는지, 휴대폰의 까
 
 ```css
 :root{--dark:#0e1617;--block:#f2b100}              /* 불 꺼진 냉장고, 점자블록 */
-.shelf{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px}   /* 699px 이하는 줄 간격 12px */
 .shelf .lid{max-width:172px;touch-action:pan-y}    /* 옆은 점자, 위아래는 화면 이동 */
 .turn .ai{font:700 21px/1.35 "Eumryo Sans"}        /* AI가 부른 이름은 매끈하게 */
 .turn .read-by-hand .hand{font:400 29px/1.1 var(--can)}   /* 손끝에 읽힌 말이 그 자리를 차지한다 */

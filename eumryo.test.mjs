@@ -196,3 +196,13 @@ test('화면의 제품 횟수는 펼쳐지는 맛별 목록의 기간, 횟수와
   const links = [...h.matchAll(/data-sum="([^"]+)" data-k="([tw])"[^>]*>(\d+)[번편]</g)]; assert.ok(links.length > 10);
   for (const [, id, k, n] of links) { const p = d.products[id]; assert.equal(p.n[k], +n, id); assert.ok(p[k].length > 1, id); assert.ok(p[k].reduce((a, x) => a + x[2], 0) >= +n, id); }
 });
+
+test('제품 표의 10주 횟수와 결론의 합계는 캔마다 GenRank로 이어진다', async () => {
+  const h = readFileSync(new URL('public/index.html', import.meta.url), 'utf8');
+  assert.deepEqual([...h.matchAll(/<small>\d+주 [\d,]+번<\/small>/g)].map((m) => m[0]), []);
+  const box = h.slice(h.indexOf('id="each"')).split('</details>')[0], rows = [...box.matchAll(/<li>.*?<a href="https:\/\/www\.genrank\.com[^>]*>([\d,]+)번<\/a>(.*?)<\/li>/g)];
+  const sum = (a) => a.reduce((n, m) => n + +m[1].replace(',', ''), 0), all = +h.match(/추천한 ([\d,]+)번을 100으로/)[1].replace(',', '');
+  assert.equal(sum(rows), all);
+  const facts = [...h.matchAll(/<a href="#each">([\d,]+)번<\/a>/g)].map((m) => +m[1].replace(',', ''));
+  assert.deepEqual(facts, [sum(rows.filter((m) => !m[2].includes('지금 이름이'))), sum(rows.filter((m) => m[2].includes('찍을 수')))]);
+});

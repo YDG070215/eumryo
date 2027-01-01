@@ -168,3 +168,4 @@ summary{list-style:none;display:flex;align-items:center;justify-content:space-be
 html{overflow-anchor:none}.ask{text-wrap:pretty}.ask small span{white-space:nowrap}
 .sum{grid-column:1/-1;flex:1 0 100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;background:#fff;color:#13201f;border:1px solid #758684;font-size:16px;font-weight:400;line-height:1.5;text-align:left;outline-offset:2px}.sum p{margin:0 0 6px;font-size:15px;color:#13201f}.sum .sumhead{font-size:17px;font-weight:700}.sum ul{list-style:none;padding:0;margin:0}.sum li,.top .sum li,#watch .sum li{display:block;counter-increment:none;border:0;border-top:1px solid #d3dcda;padding:8px 0;margin:0;font-size:16px}.top .sum li::before{content:none}.sum a{color:#0f5b73;overflow-wrap:anywhere}.sum .plain{color:#13201f;min-height:44px}.sumrow td{padding:0;text-align:left}
 #watch li{flex-wrap:wrap}
+#wrong{margin-bottom:20px}

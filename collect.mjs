@@ -98,7 +98,6 @@ async function main() {
   const m = mentions(body.results, products, week);
   if (!m.answers) throw new Error(`${week} 주의 답변이 비어 있습니다. 이전 자료를 그대로 둡니다.`);
   await mkdir(new URL('data/', import.meta.url), { recursive: true });
-  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m, sets: undefined, setsBy: undefined, items: undefined, names: undefined }, null, 1));
   // 지난 주들은 제품별 횟수만 남긴다. 새 주는 뒤에 붙고, 같은 주는 덮어쓴다.
   let used = QUESTIONS.length + 1;
   const hist = await readFile(histFile, 'utf8').then(JSON.parse, () => []);
@@ -110,6 +109,8 @@ async function main() {
   const names = await readFile(nameFile, 'utf8').then(JSON.parse, () => ({})), keepNames = (o) => writeFile(nameFile, JSON.stringify(Object.assign(names, o), null, 1));
   await keepTexts(m.questions); await keepNames(m.names);
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1)))); // 지난 주를 받다가 멈춰도 이번 주는 남는다
+  // week.json은 맨 뒤에 쓴다. 앞에서 멈추면 다음 수집이 같은 주를 처음부터 다시 받는다.
+  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m, sets: undefined, setsBy: undefined, items: undefined, names: undefined }, null, 1));
   const back = Number(process.argv[process.argv.indexOf('--history') + 1]) || 0;
   for (let i = 1; process.argv.includes('--history') && i < back; i++) {
     const before = new Date(Date.parse(week) - i * 7 * 864e5).toISOString().slice(0, 10), got = [];
