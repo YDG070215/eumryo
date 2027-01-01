@@ -72,7 +72,7 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
       field.append(path); corner.remove(); live.textContent = '';
       const sent = el('p'); sent.setAttribute('role', 'status');
       if (why) sheet.append(el('p', why, 'why'));
-      if (both.n) { const p = el('p', `AI가 이 둘을 같이 추천한 답이 `), a = el('a', `${both.n}편`); a.href = both.url; p.append(a, `이나 돼요. (GenRank, ${both.span})`); sheet.append(p); }
+      if (both.n) { const p = el('p', `AI가 이 둘을 같이 추천한 답이 `), a = el('a', `${both.n}편`); a.href = both.url; p.append(a, `${both.n >= 50 ? '이나 돼요' : '이 있었어요'}. (GenRank, ${both.span})`); sheet.append(p); }
       sheet.prepend(h); sheet.append(el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`, 'small'), btn('사진이랑 근거 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
         btn('결과 보내기', 'plain', () => send(`${named ? '캔에 이름이 찍혔다고 치고, ' : ''}까만 화면에서 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
