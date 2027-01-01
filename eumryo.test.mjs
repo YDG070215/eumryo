@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
-import { esc, facts, lid, room, byQuestion, swapFor, ending, floor, verdict } from './build.mjs';
+import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict } from './build.mjs';
 import { cells, unicode } from './src/braille.js';
-import { assign, marks, memo, changed } from './src/fridge.js';
+import { assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
 
 test('분당 한도는 기다렸다가 다시 부른다', async () => {
@@ -85,10 +85,26 @@ test('제품, 종류, 질문 페이지마다 자기 공유 그림이 있다', as
   const fs = await import('node:fs'), at = (p) => new URL(p, import.meta.url);
   for (const k of ['p', 'c', 'q']) for (const id of fs.readdirSync(at(`public/${k}`))) {
     const img = fs.readFileSync(at(`public/${k}/${id}/index.html`), 'utf8').match(/og:image" content="([^"]+)"/)[1];
-    assert.ok(img.endsWith(`/og-${k}-${id}.png`) && fs.existsSync(at(`static/og-${k}-${id}.png`)), `${k}/${id}`);
+    const f = img.split('/').pop(); assert.ok(fs.existsSync(at(`static/${f}`)) && (f === `og-${k}-${id}.png` || (k === 'q' && f === `og-c-${groupOf(id)}.png`)), `${k}/${id}`);
   }
 });
 test('10주 합계는 질문별 횟수를 더한 값과 같다', async () => {
   const hist = JSON.parse((await import('node:fs')).readFileSync(new URL('data/history.json', import.meta.url), 'utf8'));
   for (const h of hist) for (const [id, n] of Object.entries(h.products)) assert.equal(Object.values(h.by[id]).reduce((a, b) => a + b, 0), n, `${h.week} ${id}`);
+});
+
+test('뚜껑을 보고 고른 점자로 묶고, 고른 그대로 적는다', () => {
+  const c = (id, read) => ({ id, label: id, read, band: null, feel: '일본 점자 ‘술’' }), m = marks(assign([c('아사히', 'おさけ'), c('기린', 'おさけ'), c('내 캔', '맥주')]));
+  assert.deepEqual(m.rows.map((x) => [x.id, x.band]), [['아사히', 0], ['기린', 1], ['내 캔', 0]]);
+  assert.equal(said({ read: '맥주', feel: '일본 점자 ‘술’' }), '‘맥주’'); assert.equal(why({ read: 'おさけ' }), '일본 점자 ‘술’'); assert.equal(why({ read: '탄산' }), '점자 ‘탄산’');
+});
+test('붙여 넣은 글의 무알코올 맥주는 일반 맥주로 찾지 않는다', () => {
+  assert.deepEqual([['무알코올 ', ''], ['논 알코올 ', ''], ['', ' Zero'], ['', ' 0 0'], ['', ' 제로']].map((a) => noAlcohol(...a)), [true, true, true, true, true]);
+  const t = tidy('**무알코올 카스**, 테라, 제로콜라\n카스 0.0'), zero = (w, n) => { const i = [...t.matchAll(new RegExp(w, 'g'))][n].index; return noAlcohol(t.slice(0, i), t.slice(i + w.length)); };
+  assert.deepEqual([zero('카스', 0), zero('테라', 0), zero('카스', 1)], [true, false, true]);
+  assert.deepEqual([['추천은 ', ' 프레시'], ['', ' 프리미엄'], ['펩시 제로 ', ' 와 테라']].map((a) => noAlcohol(...a)), [false, false, false]);
+});
+test('빈 문장이 든 설명이나 잘린 숫자가 페이지에 없다', async () => {
+  const fs = await import('node:fs'), root = new URL('public/', import.meta.url);
+  for (const f of fs.readdirSync(root, { recursive: true }).filter((x) => x.endsWith('index.html'))) assert.doesNotMatch(fs.readFileSync(new URL(f, root), 'utf8').replace(/<style>[\s\S]*?<\/style>/, ''), /부른 \.|undefined|NaN|null번|>번</, f);
 });

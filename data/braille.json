@@ -65,6 +65,21 @@
    "title": "직접 찍은 몬스터 에너지 캔",
    "url": "/photo/monster.jpg",
    "asof": "2027-01-01 확인"
+  },
+  "wiki17": {
+   "title": "위키트리, 각기 다른 캔음료 점자",
+   "url": "https://www.wikitree.co.kr/articles/308134",
+   "asof": "2017년 보도"
+  },
+  "ohmy25": {
+   "title": "오마이뉴스, 물품 찾고 고르는 데만 30분",
+   "url": "https://www.ohmynews.com/NWS_Web/View/at_pg.aspx?CNTN_CD=A0003172205",
+   "asof": "2025년 보도"
+  },
+  "md14": {
+   "title": "메디컬투데이, 에너지 드링크 비교",
+   "url": "https://www.mdtoday.co.kr/news/articleView.html?idxno=212015",
+   "asof": "2014년 보도"
   }
  },
  "products": [
@@ -102,15 +117,16 @@
    "label": "칠성사이다",
    "kind": "can",
    "match": "칠성 ?사이다",
-   "word": "탄산",
+   "word": null,
    "name": false,
    "level": "product",
-   "source": "newsis21",
+   "source": "ohmy25",
    "swap": "500mL 페트병에는 ‘칠성사이다’라고 찍혀 있습니다.",
    "swap_source": "newsis21",
    "short": "칠성",
    "alias": "(?<!나랑드[^사]{0,8})사이다|칠성",
-   "group": "soda"
+   "group": "soda",
+   "note": "2021년 보도는 ‘탄산’, 2025년 기사는 ‘음료’라고 전합니다. 어느 쪽이든 제품 이름은 아닙니다."
   },
   {
    "id": "milkis",
@@ -213,12 +229,14 @@
    "label": "나랑드사이다",
    "kind": "can",
    "match": "나랑드",
-   "word": null,
-   "name": null,
-   "level": "unverified",
+   "word": "음료",
+   "name": false,
+   "level": "product",
    "short": "나랑드",
    "alias": "(?<!칠성[^사]{0,8})사이다",
-   "group": "soda"
+   "group": "soda",
+   "source": "ohmy25",
+   "note": "시각장애인 필자가 읽어 보니 ‘음료’였다는 2025년 기사입니다."
   },
   {
    "id": "trevi",
@@ -239,23 +257,26 @@
    "label": "웰치스",
    "kind": "can",
    "match": "웰치스|welch",
-   "word": null,
-   "name": null,
-   "level": "unverified",
+   "word": "음료",
+   "name": false,
+   "level": "product",
    "short": "웰치스",
-   "group": "soda"
+   "group": "soda",
+   "source": "khan17",
+   "note": "제품 이름을 적은 캔 사진과 함께 ‘음료’로 찍혀 있다고 전한 2017년 보도입니다."
   },
   {
    "id": "demisoda",
    "label": "데미소다",
    "kind": "can",
    "match": "데미소다",
-   "word": null,
-   "name": null,
-   "level": "unverified",
-   "source": null,
+   "word": "음료",
+   "name": false,
+   "level": "product",
+   "source": "khan17",
    "short": "데미소다",
-   "group": "soda"
+   "group": "soda",
+   "note": "제품 이름을 적은 캔 사진과 함께 ‘음료’로 찍혀 있다고 전한 2017년 보도입니다."
   },
   {
    "id": "terra",
@@ -345,10 +366,14 @@
    "kind": "can",
    "match": "칭따오|tsingtao",
    "word": null,
-   "name": null,
-   "level": "unverified",
+   "name": false,
+   "level": "product",
    "group": "beer",
-   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
+   "none": true,
+   "source": "wiki17",
+   "short": "칭따오",
+   "note": "점자가 아예 없다는 2017년 보도입니다."
   },
   {
    "id": "blanc",
@@ -356,10 +381,14 @@
    "kind": "can",
    "match": "1664|블랑(?!쉐)|blanc(?!he)",
    "word": null,
-   "name": null,
-   "level": "unverified",
+   "name": false,
+   "level": "product",
    "group": "beer",
-   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
+   "none": true,
+   "source": "wiki17",
+   "short": "블랑",
+   "note": "점자가 아예 없다는 2017년 보도입니다. 기사에는 ‘블랑’으로 나옵니다."
   },
   {
    "id": "icis",
@@ -416,10 +445,13 @@
    "label": "포카리스웨트",
    "kind": "can",
    "match": "(?<!비타)포카리|pocari",
-   "word": null,
-   "name": null,
-   "level": "unverified",
-   "group": "energy"
+   "word": "음료",
+   "name": false,
+   "level": "product",
+   "group": "energy",
+   "source": "khan17",
+   "note": "제품 이름을 적은 캔 사진과 함께 ‘음료’로 찍혀 있다고 전한 2017년 보도입니다.",
+   "short": "포카리"
   },
   {
    "id": "hoegaarden",
@@ -437,15 +469,15 @@
    "label": "기린 이치방",
    "kind": "can",
    "match": "(?<!혼)기린(?!아)|\\bkirin\\b",
-   "word": null,
+   "word": "おさけ",
    "name": false,
-   "level": "company",
+   "level": "product",
    "group": "beer",
    "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
-   "said": "일본 점자 ‘술’(회사 기준)",
-   "source": "ekorea",
+   "said": "일본 점자 ‘술’",
+   "source": "wiki17",
    "short": "기린",
-   "company": "기린이 자사 맥주에 ‘술’이라고만 표기한다는 보도"
+   "note": "일본 점자로 ‘술’이 찍혀 있다는 2017년 보도입니다. 2022년 보도도 같은 내용입니다."
   },
   {
    "id": "redbull",
@@ -453,9 +485,13 @@
    "kind": "can",
    "match": "레드불|red ?bull",
    "word": null,
-   "name": null,
-   "level": "unverified",
-   "group": "energy"
+   "name": false,
+   "level": "product",
+   "group": "energy",
+   "none": true,
+   "source": "md14",
+   "short": "레드불",
+   "note": "점자가 없다는 2014년 보도입니다. 오래된 자료라 지금 캔과 다를 수 있습니다."
   },
   {
    "id": "baeksansoo",

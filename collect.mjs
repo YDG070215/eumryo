@@ -73,7 +73,7 @@ export function mentions(results, products, week) {
       if (!o.quote || !WHY.test(o.quote.text)) { const q = quoteFor(a.response_text, re, not); if (q && (!o.quote || WHY.test(q))) o.quote = { text: q, model: a.model_id, slug: r.question.slug }; }
     });
   }
-  return { answers, braille_words: now.flatMap((r) => r.responses ?? []).filter((a) => /점자|시각장애/.test(a.response_text ?? '')).length,
+  return { answers, braille_words: now.flatMap((r) => r.responses ?? []).filter((a) => /점자|시각\s?장애|시력|촉각|손끝|braille/i.test(a.response_text ?? '')).length,
     questions: now.map((r) => ({ slug: r.question.slug, text: r.question.text, answers: r.responses.length })),
     models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out };
 }
@@ -125,5 +125,5 @@ async function main() {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // 마지막 수집이 성공했는지 남긴다. 실패했으면 build.mjs가 첫 화면에 알린다.
   const note = (s) => writeFile(new URL('data/status.json', import.meta.url), JSON.stringify(s)).catch(() => {});
-  main().then(() => note({ ok: true }), async (e) => { console.error(`수집 실패: ${e.message}`); if (process.env.GENRANK_API_KEY) await note({ ok: false, at: new Date().toISOString(), code: e.status ? `${e.status} ${e.code ?? ''}`.trim() : null }); process.exitCode = 1; });
+  main().then(() => note({ ok: true }), async (e) => { console.error(`수집 실패: ${e.message}`); if (process.env.GENRANK_API_KEY || process.env.CI) await note({ ok: false, at: new Date().toISOString(), code: e.status ? `${e.status} ${e.code ?? ''}`.trim() : e.code ?? null }); process.exitCode = 1; });
 }

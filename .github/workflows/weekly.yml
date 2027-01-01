@@ -15,10 +15,18 @@ jobs:
         continue-on-error: true # 실패해도 그 사실을 화면에 알리려고 status.json은 커밋한다
         run: node collect.mjs
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
-      - run: node --test && node build.mjs
+      - run: node build.mjs
+      - name: 새로 생긴 질문의 공유 그림
+        continue-on-error: true # 그림을 못 만들면 종류별 그림을 쓴다
+        run: |
+          if [ -n "$(node og.cjs --list)" ]; then
+            sudo apt-get install -y fonts-noto-cjk && npm install --no-save playwright && npx playwright install --with-deps chromium
+            node og.cjs --missing && node build.mjs
+          fi
+      - run: node --test
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add data && (git diff --cached --quiet || (git commit -m "주간 자료 갱신" && git push))
+          git add data static && (git diff --cached --quiet || (git commit -m "주간 자료 갱신" && git push))
       - if: steps.collect.outcome == 'failure'
         run: exit 1
