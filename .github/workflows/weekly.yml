@@ -1,7 +1,10 @@
 # 측정은 일요일 밤(KST)에 끝난다. 월요일 아침에 새 주를 받아 자료만 커밋한다.
 name: weekly
 on:
-  schedule: [{ cron: '23 0 * * 1' }]
+  schedule: # 측정이 늦게 끝난 주를 위해 세 번 본다. 이미 받은 주면 요청 1건만 쓰고 끝난다
+    - cron: '23 0 * * 1'
+    - cron: '23 6 * * 1'
+    - cron: '23 0 * * 2'
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -23,10 +26,17 @@ jobs:
             sudo apt-get install -y fonts-noto-cjk && npm install --no-save playwright && npx playwright install --with-deps chromium
             node og.cjs --missing && node build.mjs
           fi
-      - run: node --test
+      - id: test
+        continue-on-error: true
+        run: node --test
+      - name: 검사에서 걸린 자료는 버리고 실패만 알린다
+        if: steps.test.outcome == 'failure'
+        run: |
+          git checkout -- data static && git clean -fdq data static
+          printf '{"ok":false,"at":"%s","code":null}' "$(date -u +%FT%TZ)" > data/status.json
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add data static && (git diff --cached --quiet || (git commit -m "주간 자료 갱신" && git push))
-      - if: steps.collect.outcome == 'failure'
+      - if: steps.collect.outcome == 'failure' || steps.test.outcome == 'failure'
         run: exit 1

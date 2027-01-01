@@ -48,7 +48,7 @@ export async function get(path, { key, fetchFn = fetch, wait = sleep, tries = 3 
 }
 
 const clean = (t) => t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]+/g, '').replace(/[#>|]+/g, ' ').replace(/\s+/g, ' ').trim();
-const WHY = /추천|인기|맛있|무난|좋[은습아]|대표적|선호/; // 권한 이유가 담긴 문장을 먼저 고른다
+const WHY = /추천|인기|맛있|무난|좋[은습아]|대표적|선호/; // 추천한 이유가 담긴 문장을 먼저 고른다
 export function quoteFor(text, re, not) {
   const hit = (text ?? '').split(/\n+|(?<=[.!?])\s+/).map((s) => clean(s).replace(/^[-•\d.]+\s+/, ''))
     .filter((s) => re.test(s) && !not?.test(s) && s.length >= 18 && s.length <= 110 && /[다요]\.?$/.test(s) && !/^\W*\(|\([^)]*$/.test(s) && !new RegExp(`(${re.source})[^,.]{0,12}(보다|비하면|비해)`, 'i').test(s)); // 다른 제품을 설명하려고 견준 문장은 뺀다

@@ -6,7 +6,7 @@ import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, ver
 import { columns, crossed } from './src/dark.js';
 import { bumps, pulse } from './src/feel.js';
 import { cells, unicode } from './src/braille.js';
-import { assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
+import { quick, assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
 
 test('분당 한도는 기다렸다가 다시 부른다', async () => {
@@ -175,4 +175,12 @@ test('여러 맛을 더한 횟수는 더한 이름마다, 함께 추천한 편�
   assert.ok((part.match(/genrank\.com\/ko-kr\/e\/[^"]+"[^>]*>[^<]+<\/a> \d+번/g) ?? []).length > 5);
   const st = JSON.parse((await readFile('public/index.html', 'utf8')).match(/id="state">([\s\S]*?)<\/script>/)[1]);
   for (const [k, x] of Object.entries(st.pairs)) { assert.equal(x.q.reduce((n, [, c]) => n + c, 0), x.n, k); for (const [s] of x.q) assert.ok(st.texts[s], s); }
+});
+test('첫 화면의 한 줄 답은 지금 겹치는 캔만 고무줄을 말한다', () => {
+  const c = (label, read, band = null) => ({ id: label, label, read, band }), josa = (w, a) => a, q = (l, o) => quick(marks(assign(l)), { fresh: true, josa, ...o });
+  assert.equal(q([c('핫식스', '탄산'), c('몬스터 에너지', '탄산')]), '점자가 같아요. 몬스터 고무줄 1개만 감으면 구별돼요.');
+  assert.equal(q([c('몬스터 에너지', '탄산', 1), c('레드불', '')]), '이제 겹치는 캔이 없어요. 감아 둔 고무줄은 그냥 두세요.');
+  assert.equal(q([c('레드불', ''), c('하이네켄', '')]), '점자가 아예 없어요. 하이네켄 고무줄 1개만 감으면 구별돼요.');
+  assert.equal(q([c('몬스터 에너지', '탄산')], { gone: '핫식스' }), '핫식스 뺐어요. 이제 몬스터만 있어요.');
+  assert.equal(q([c('펩시', '탄산')], { fresh: false }), '지난번: 펩시. 새로 산 캔은요?');
 });

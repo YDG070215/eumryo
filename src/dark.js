@@ -59,7 +59,9 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
     };
     field.addEventListener('pointerup', up); field.addEventListener('pointercancel', up);
 
+    let lit = false;
     function light(i) {
+      if (lit) return; lit = true; // 세 번 두드려도 결과는 한 번만 붙는다
       navigator.vibrate?.(PUNCH);
       const got = cans[i], right = got.id === target.id, sec = Math.max(1, Math.round((Date.now() - t0) / 1000)), words = [...heard.values()], want = cans.find((p) => p.id === target.id).word, twins = cans.filter((p) => p.word === want), both = right || named ? null : pair(got.id);
       const sheet = el('div', '', 'sheet'), h = el('h2', right ? `찾던 ${got.label} 맞아요.` : `${target.label}${josa(target.label, '을', '를')} 찾았는데, ${got.label}${josa(got.label, '을', '를')} 꺼냈어요.`); h.id = 'darktitle'; h.tabIndex = -1;
