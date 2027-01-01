@@ -125,7 +125,7 @@ test('제품 횟수를 보여 주는 곳은 모두 그 브랜드의 GenRank 페�
 test('첫 질문 구역은 그 주 API 답의 제품과 손끝에 읽히는 말을 그대로 보여 준다', async () => {
   const { readFile } = await import('node:fs/promises'), h = await readFile('public/index.html', 'utf8');
   const st = JSON.parse(h.match(/id="state">([\s\S]*?)<\/script>/)[1]), week = JSON.parse(await readFile('data/week.json', 'utf8')), q = st.qs[0];
-  const rows = [...h.match(/id="turn">([\s\S]*?)<\/ol>/)[1].matchAll(/class="ai"[^>]*>([^<]+)<\/a> <span class="hand">([^<]+)</g)].map((m) => [m[1], m[2]]);
+  const rows = [...h.match(/id="turn">([\s\S]*?)<\/ol>/)[1].matchAll(/class="ai"[^>]*>([^<]+)<\/span> <span class="hand">([^<]+)</g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(rows, q.items.map((x) => [x.label, x.hand])); assert.ok(q.items.some((x) => x.id === st.targets[0]));
   for (const x of q.items) assert.ok(week.products.find((p) => p.id === x.id).questions[q.slug] > 0, x.id);
 });
