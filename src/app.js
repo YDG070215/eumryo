@@ -107,13 +107,13 @@ import { fetchJson, show, stop, trying } from './states.js';
 
   function start() {
     target = by[S.targets[round % S.targets.length]];
-    fridge.classList.remove('lit'); result.hidden = true;
+    fridge.classList.remove('lit'); result.hidden = true; fridge.querySelector('.sum')?.remove();
     const items = [...shelf.children];
     for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
     items.forEach((li, i) => { li.classList.remove('picked'); $('.dots', li).innerHTML = lidDots(dotsOf(by[li.dataset.id])); $('.read', li).textContent = '\u00a0'; $('.lid', li).disabled = false;
       $('.lid', li).setAttribute('aria-label', `${i + 1}번 캔 점자 읽기`); $('.take', li).setAttribute('aria-label', `${i + 1}번 캔 꺼내기`); shelf.append(li); });
     if (!round && !named) return; // 안내 글은 첫 HTML 그대로 두고, 캔 순서만 섞는다
-    const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.setAttribute('aria-label', `${target.label} ${target.total}번. GenRank에서 보기`); const from = el('a', 'GenRank'); from.href = S.cans.find((c) => c.id === target.id).cat; note.append('AI가 ', n, ' 추천한 음료예요. ', from, `, ${S.span}`);
+    const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.dataset.sum = target.id; n.dataset.k = 't'; n.setAttribute('aria-label', `${target.label} ${target.total}번. 더한 이름과 GenRank 링크 펼치기`); const from = el('a', 'GenRank'); from.href = S.cans.find((c) => c.id === target.id).cat; note.append('AI가 ', n, ' 추천한 음료예요. ', from, `, ${S.span}`);
     if (named) ask.replaceChildren('이번에는 네 캔에 다 이름을 찍어 놨어요. 다시 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요.`);
     else ask.replaceChildren('캔 위 점자를 문질러 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요. `, note);
   }
@@ -285,7 +285,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     if (hint) hint.textContent = list.length ? `담아 뒀어요. 다음에 장 볼 때 헷갈릴 캔은 ${names(list.flatMap((g) => g.cans))}${jong(names(list.flatMap((g) => g.cans)), '이에요', '예요')}.` : '';
     if (!list.length) return;
     box.replaceChildren(el('h3', '장 볼 때 헷갈릴 캔'), ...list.flatMap((g) => { const ul = el('ul');
-      ul.append(...g.cans.slice(0, 5).map((c) => { const li = el('li'); li.append(el('b', c.label), ' '); if (c.wk) { const a = el('a', `AI가 ${c.wk}번 추천`); a.href = c.url; li.append(a); } return li; }));
+      ul.append(...g.cans.slice(0, 5).map((c) => { const li = el('li'); li.append(el('b', c.label), ' '); if (c.wk) { const a = el('a', `AI가 ${c.wk}번 추천`); a.href = c.url; a.dataset.sum = c.id; a.dataset.k = 'w'; li.append(a); } return li; }));
       const mine = names(g.mine.map((label) => ({ label })), 2); return [el('p', g.read === '' ? `우리 집 ${mine}처럼 점자가 아예 없어요.` : `우리 집 ${mine}처럼 ${said({ read: g.read })}${/칸$/.test(said({ read: g.read })) ? '이' : jong(g.read, '이', '가')} 찍혀 있어요.`), ul]; }), el('p', `추천 횟수는 GenRank ${S.week} 측정 주예요. 매주 바뀌어요.`, 'note'));
   }
   function drawAgain() { // 다시 온 사람에게 맨 위에서 한 줄로 알린다
@@ -320,7 +320,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   const live = () => bag.length ? show($('#live'), async () => {
     const d = await load(), hit = d.products.filter((p) => bag.some((x) => x.id === p.id) && p.answers).sort((x, y) => y.answers - x.answers); if (!hit.length) return null;
     const p = el('p', `${d.week} 측정 주에 AI가 추천한 횟수: `);
-    hit.forEach((x, i) => { const a = el('a', `${x.label} ${x.answers}번`); a.href = x.url; p.append(i ? ', ' : '', a); }); return p;
+    hit.forEach((x, i) => { const a = el('a', `${x.label} ${x.answers}번`); a.href = x.url; a.dataset.sum = x.id; a.dataset.k = 'w'; p.append(i ? ', ' : '', a); }); return p;
   }, { loading: '이번 주 AI 추천을 불러오고 있어요.', empty: '이번 주 자료에서는 고른 캔을 추천한 기록을 못 찾았어요.', keep: '고른 캔이랑 고무줄 수는 그대로 있어요.', tell }) : stop($('#live'));
 
   const found = $('#found'), input = $('#answer'); let cache;

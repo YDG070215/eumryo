@@ -99,9 +99,10 @@ const diff = (p) => p.total == null ? '' : `${WEEKS}주 ${p.total}번`;
 export const GROUPS = { soda: '탄산음료', energy: '에너지·이온 음료', beer: '맥주', water: '생수', noodle: '컵라면' };
 const GC = { soda: 'softdrinks', energy: 'energy-drinks', beer: 'beer', water: 'water', noodle: 'instant' }, cat = (g, t) => `<a href="https://www.genrank.com/ko-kr/c/products-food-${GC[g]}">${t}</a>`; // GenRank의 종류 페이지
 const KIND = { can: '캔', cup: '컵라면', pet: '페트병' };
-// 제품 횟수는 어디서나 GenRank의 그 브랜드 페이지로 간다. 질문별, 주별 내역은 제품 이름을 눌러 여는 /p/ 페이지에 있다.
+// 제품 횟수를 누르면 더한 이름과 GenRank 링크가 펼쳐진다(src/sums.js). 이름이 하나뿐이면 바로 GenRank의 그 페이지로 간다. 질문별, 주별 내역은 제품 이름을 눌러 여는 /p/ 페이지에 있다.
 export const brandUrl = (p) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(p.genrank)}`;
-const brand = (p, t) => `<a href="${brandUrl(p)}" aria-label="${t === esc(p.label) ? t : `${esc(p.label)} ${t}`}. GenRank에서 보기">${t}</a>`, sumLink = (p) => brand(p, `${p.total}번`);
+const brand = (p, t, k = 'w') => { const list = Object.keys((k === 't' ? p.items : p.itemsNow) ?? {}), many = list.length > 1; return `<a href="${list.length === 1 ? brandUrl({ genrank: list[0] }) : brandUrl(p)}"${many ? ` data-sum="${p.id}" data-k="${k}" aria-expanded="false"` : ''} aria-label="${t === esc(p.label) ? t : `${esc(p.label)} ${t}`}. ${many ? '더한 이름과 GenRank 링크 펼치기' : 'GenRank에서 보기'}">${t}</a>`; }, sumLink = (p) => brand(p, `${p.total}번`, 't');
+const SUMS = '<script type="module" src="/sums.js"></script>';
 // src: 점자 근거 링크까지 달지. 첫 화면 표에서는 줄이고, 종류별 페이지와 제품 페이지에 둔다.
 const row = (p, w, src = true) => {
   return `<tr><th scope="row"><a href="/p/${p.id}/">${esc(p.label)}</a><small>${KIND[p.kind]}</small></th>
@@ -172,7 +173,7 @@ export function home(w, list, css) {
 <p>${w.span.weeks}주 치에서 점자를 확인한 캔이 두 종 이상 나온 답만 세어 보니 <a href="#same">${ov.two.toLocaleString('ko')}편 중 ${ov.same.toLocaleString('ko')}편</a>이었어요. AI는 다른 음료를 골라 줬는데, 점자만 읽으면 구별이 안 돼요.</p>
 <ol class="pairs">${ov.pairs.slice(0, 4).map(({ n, questions, weeks, cans: [a, b] }) => `<li id="with-${a.id}-${b.id}"><p class="duo"><span>${esc(a.label)}</span> <span>${esc(b.label)}</span></p><p class="both">${strip(a.word)}<b>${esc(hand(a))}</b></p><details><summary>함께 나온 답 ${n}편 확인하기</summary><p>${short(w)}에 이 질문들에서 나왔어요. 누르면 GenRank에서 그 질문의 답을 볼 수 있어요.</p><ul>${questions.map(([s, k]) => `<li><a href="${Q(s)}">${esc(w.texts[s] ?? s)}</a> ${k}편</li>`).join('')}</ul><p>측정 주별: ${Object.entries(weeks).sort().map(([d, k]) => `${md(d)} ${k}편`).join(', ')}</p><p>GenRank에서 ${brand(a, esc(a.label))}, ${brand(b, esc(b.label))} 보기</p></details></li>`).join('')}</ol>
 <h3>${lead ? `점자를 확인한 캔 중 추천 1위부터 ${lead}위까지, 이름이 하나도 없어요` : `AI가 추천한 캔 ${f.cans}종 중 이름이 찍힌 건 ${f.canNamed}종이에요`}</h3>
-<ol class="top">${ranked.slice(0, lead + 1).map((p) => `<li${p.name ? ' class="named"' : ''}><b>${esc(p.label)}</b> <span>${esc(feel(p))}</span> ${sumLink(p)}</li>`).join('')}</ol><p class="note">횟수는 여러 맛을 더한 거예요. <a href="/p/pepsi/#items">펩시에 들어간 이름</a>처럼, 아래 표에서 제품을 누르면 맛별로 볼 수 있어요.</p>
+<ol class="top">${ranked.slice(0, lead + 1).map((p) => `<li${p.name ? ' class="named"' : ''}><b>${esc(p.label)}</b> <span>${esc(feel(p))}</span> ${sumLink(p)}</li>`).join('')}</ol><p class="note">여러 맛을 더한 횟수예요. 누르면 맛별 횟수와 GenRank 링크가 펼쳐져요.</p>
 <p>제가 점자를 확인한 캔 ${f.cans}종을, AI는 ${w.span.weeks}주 동안 <a href="#proof">${f.canCalls.toLocaleString('ko')}번</a> 추천했어요. 그중에 이름이 찍힌 캔은 ${f.canNamed ? `${named.map((p) => p.label).join(', ')} ${f.canNamed}종뿐이에요` : '하나도 없어요'}. AI 답변 ${w.span.answers.toLocaleString('ko')}편을 다 찾아봤는데, ‘점자’나 ‘시각장애’ 같은 말이 나온 답은 ${w.span.braille ? `${w.span.braille}편뿐이었어요` : '한 편도 없었어요'}.</p>
 <p class="note">GenRank ${cat('soda', '탄산음료')}, ${cat('energy', '에너지 음료')}, ${cat('beer', '맥주')}, ${w.span.from}~${w.week} 측정 주</p>
 <p>제가 직접 찍은 캔 ${shots.length}종 중 네 개예요. 이 네 캔에는 제품 이름이 없었어요. 숫자는 AI가 ${short(w)}에 추천한 횟수예요.</p><ul class="photos">${[['monster', '‘탄산’'], ['pepsi', '‘탄산’'], ['cass', '‘맥주’'], ['sapporo', '일본 점자 ‘술’']].map(([id, t]) => { const p = list.find((x) => x.id === id); return `<li><img src="/photo/${id}.jpg" width="1000" height="1000" loading="lazy" alt="직접 찍은 ${p.label} 캔 윗면. 점자는 ${t}"><b>${p.label}</b> ${t}, ${sumLink(p)}</li>`; }).join('')}</ul>
@@ -180,7 +181,7 @@ export function home(w, list, css) {
 <details id="same"><summary>${ov.two.toLocaleString('ko')}편 중 ${ov.same.toLocaleString('ko')}편, 질문별로 확인하기</summary><p>${w.span.from}~${w.week} 측정 주예요. 앞은 캔을 두 종 이상 추천한 답, 뒤는 그중 점자가 똑같은 캔이 든 답이에요. 질문을 누르면 GenRank로 가요.</p><ul class="qs">${Object.entries(ov.qs).sort((a, b) => b[1].two - a[1].two).map(([s, x]) => `<li><a href="${Q(s)}">${esc(w.texts[s] ?? s)}</a> ${x.two}편 중 ${x.same}편</li>`).join('')}</ul></details>
 <details id="proof"><summary>어떤 질문에서 나온 숫자인지 보기</summary><p>${w.week} 측정 주에 AI한테 물어본 질문 ${w.questions.length}개예요. ${w.span.weeks}주 합계는 매주 ${w.span.qmin}~${w.span.qmax}개 질문의 답을 더한 거예요. 제품마다 어느 질문에서, 어느 주에 몇 번 나왔는지는 바로 아래 표에서 이름을 누르면 볼 수 있어요. 횟수를 누르면 GenRank의 그 브랜드 페이지로 가요.</p><ul class="qs">${w.questions.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a></li>`).join('')}</ul></details>
 <details class="all"><summary>제품별로 이번 주 횟수와 점자 보기</summary><table><caption>${w.week} 측정 주에 AI가 추천한 제품과 점자</caption><thead><tr><th scope="col">제품</th><th scope="col">AI 추천</th><th scope="col">손끝에는</th></tr></thead><tbody>${list.filter((p) => p.answers && p.level !== 'unverified').map((p) => row(p, w, false)).join('')}</tbody></table></details>
-<details><summary>이렇게 셌어요</summary><p>칠성사이다는 제가 찍은 사진이 아니라 최근 올라온 사진과 2021년 보도로 확인했어요. 2025년 기사에는 ‘음료’라고 나오거든요. 이 캔을 모른다고 치면 100편 중 ${ov.pct}편이 아니라 ${w.overlapLess.pct}편이에요. 함께 추천한 답은, 점자를 확인한 캔이 두 종 이상 나온 답만 셌어요. 점자가 아예 없는 캔끼리는 같다고 안 쳤어요. ‘탄산’인지 ‘음료’인지 확실하지 않은 캔도 마찬가지예요. 점자를 모르는 캔을 뺐으니 실제 비율은 이보다 높을 수도, 낮을 수도 있어요.</p><p>GenRank가 AI 답변에서 추천으로 뽑은 제품 이름을 셌어요. 한 답변에 여러 번 나와도 한 번만 셌고요. 점자를 확인했거나, 이름이 없다는 걸 회사 보도로 확인한 제품만 넣었어요. 파워에이드처럼 제가 아직 안 찾아본 제품은 이 숫자에 없어요. 탄산·에너지 음료는 제로나 다른 맛도 같은 브랜드로 묶었어요. GenRank에는 맛마다 페이지가 따로 있어서, 횟수를 누르면 그중 대표로 고른 한 페이지로 가요. 그런데 그 캔들 점자까지 하나하나 확인하진 못했어요.${packed ? ` AI가 페트병이나 파우더라고 적은 이름도 모두 ${packed}번 들어 있어요. 제품별 페이지에서 이름마다 볼 수 있어요.` : ''} 무알코올 맥주는 다른 제품이라 안 넣었어요. 점자 얘기를 한 답이 있는지는 ‘점자’, ‘시각장애’, ‘시력’, ‘촉각’, ‘손끝’ 같은 말로 찾았어요. 컵라면은 확인한 ${f.cups}종 중에 ${f.cupNamed}종을 손끝으로 구별할 수 있어요.</p><p>점자를 아직 확인 못 해서 안 넣은 제품도 있어요. ${dim.map((p) => `${esc(p.label)} ${sumLink(p)}`).join(', ')}이에요. ${short(w)} 기준이에요.</p></details></section>
+<details><summary>이렇게 셌어요</summary><p>칠성사이다는 제가 찍은 사진이 아니라 최근 올라온 사진과 2021년 보도로 확인했어요. 2025년 기사에는 ‘음료’라고 나오거든요. 이 캔을 모른다고 치면 100편 중 ${ov.pct}편이 아니라 ${w.overlapLess.pct}편이에요. 함께 추천한 답은, 점자를 확인한 캔이 두 종 이상 나온 답만 셌어요. 점자가 아예 없는 캔끼리는 같다고 안 쳤어요. ‘탄산’인지 ‘음료’인지 확실하지 않은 캔도 마찬가지예요. 점자를 모르는 캔을 뺐으니 실제 비율은 이보다 높을 수도, 낮을 수도 있어요.</p><p>GenRank가 AI 답변에서 추천으로 뽑은 제품 이름을 셌어요. 한 답변에 여러 번 나와도 한 번만 셌고요. 점자를 확인했거나, 이름이 없다는 걸 회사 보도로 확인한 제품만 넣었어요. 파워에이드처럼 제가 아직 안 찾아본 제품은 이 숫자에 없어요. 탄산·에너지 음료는 제로나 다른 맛도 같은 브랜드로 묶었어요. GenRank에는 맛마다 페이지가 따로 있어서, 횟수를 누르면 더한 이름마다 횟수와 GenRank 링크가 펼쳐져요. 그런데 그 캔들 점자까지 하나하나 확인하진 못했어요.${packed ? ` AI가 페트병이나 파우더라고 적은 이름도 모두 ${packed}번 들어 있어요. 제품별 페이지에서 이름마다 볼 수 있어요.` : ''} 무알코올 맥주는 다른 제품이라 안 넣었어요. 점자 얘기를 한 답이 있는지는 ‘점자’, ‘시각장애’, ‘시력’, ‘촉각’, ‘손끝’ 같은 말로 찾았어요. 컵라면은 확인한 ${f.cups}종 중에 ${f.cupNamed}종을 손끝으로 구별할 수 있어요.</p><p>점자를 아직 확인 못 해서 안 넣은 제품도 있어요. ${dim.map((p) => `${esc(p.label)} ${sumLink(p)}`).join(', ')}이에요. ${short(w)} 기준이에요.</p></details></section>
 <section class="home" id="home"><h2>지금은 고무줄로 구별해요</h2>
 <p>장 봐 온 캔을 골라 주세요. 점자가 같으면 하나는 그냥 두고, 나머지에 고무줄을 1개, 2개씩 감으면 돼요. 같은 음료가 여러 개면 똑같이 감아 주세요.</p>
 <div id="tool"><div id="cans" role="group" aria-label="산 캔"><div class="names">${cans.slice(0, 12).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div>
@@ -216,7 +217,7 @@ export function home(w, list, css) {
 </section>
 </main><dialog class="bagbox" id="bagbox" aria-labelledby="bagtitle"><h2 id="bagtitle" tabindex="-1">장 봐 온 캔 구별하기</h2><p>사 온 캔을 눌러 주세요. 점자가 같으면 고무줄 수로 구별해요.</p><div id="bagslot"></div><div class="bagfoot"><p id="bandline"></p><button type="button" class="main" id="bagdone">닫기</button></div></dialog>${foot(w)}`;
   return page({ title: '음료: AI가 추천한 캔, 손끝으로 고를 수 있을까', desc: `캔 위 점자를 문질러 AI가 추천한 음료를 찾아 보세요. ${w.span.weeks}주 동안 AI가 ${f.canCalls.toLocaleString('ko')}번 추천한 캔 ${f.cans}종 중 이름이 점자로 찍힌 캔은 ${f.canNamed}종이에요. 점자가 같은 캔을 고무줄로 구별하는 법도 알려 드려요.`, path: '/', body, css,
-    script: `<script type="application/json" id="state">${JSON.stringify(state).replace(/</g, '\\u003c')}</script><script type="module" src="/app.js"></script>` });
+    script: `<script type="application/json" id="state">${JSON.stringify(state).replace(/</g, '\\u003c')}</script><script type="module" src="/app.js"></script>${SUMS}` });
 }
 
 // 여러 맛을 더한 횟수는 무엇을 더했는지 이름마다 보여 주고, 이름마다 GenRank 페이지로 잇는다.
@@ -236,7 +237,7 @@ ${p.quote ? `<blockquote><p>${esc(p.quote.text)}</p><cite>${esc(w.models[p.quote
 <h2 id="week">${w.week} 측정 주에 AI가 이 이름을 꺼낸 질문</h2>${p.answers ? `<ul class="qs">${Object.entries(p.questions).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.questions.find((q) => q.slug === s)?.text ?? s)}</a> ${n}편</li>`).join('')}</ul>` : '<p>이번 주에는 안 나왔어요.</p>'}
 ${p.total ? `<h2 id="sum">${WEEKS}주 ${p.total}번의 근거</h2><p>한 질문에 AI 한 곳이 추천하면 1번으로 셌어요. 질문별로 다 더하면 ${p.total}번이에요. ${w.span.from}~${w.week}, ${cat(p.group, 'GenRank에서 이 종류 보기')}</p><ul class="qs">${Object.entries(p.sum).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.texts[s] ?? s)}</a> ${n}번</li>`).join('')}</ul><p>측정 주별: ${w.dates.map((d, i) => `${md(d)} ${p.trend[i]}번`).join(', ')}. 주마다 답한 AI 수가 조금씩 달라서, 줄거나 늘었다고 바로 보긴 어려워요.</p>` : ''}
 ${items(p, w)}${[p.src, p.swap_source && list.sources?.[p.swap_source]].filter(Boolean).map((s) => `<p>점자 근거: ${ref(s, s.title)} (${esc(s.asof)})</p>`).join('')}</main>${foot(w)}`;
-  return page({ title: `${p.label} 점자: 손끝에는 ${brief(p)}`, desc: `${p.label}의 점자 표기와 이번 주 AI 추천 ${p.answers}번. ${next}`, path: `/p/${p.id}/`, body, css });
+  return page({ title: `${p.label} 점자: 손끝에는 ${brief(p)}`, desc: `${p.label}의 점자 표기와 이번 주 AI 추천 ${p.answers}번. ${next}`, path: `/p/${p.id}/`, body, css, script: SUMS });
 }
 
 export function category(g, w, list, css) {
@@ -246,7 +247,7 @@ export function category(g, w, list, css) {
   const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a></p><h1>${t}, 손끝으로 고를 수 있는 것</h1><p class="lead">${esc(lead)}</p>${swap ? `<p>${esc(swap.label)}: ${esc(swap.swap)}</p>` : ''}
 <table><caption>${w.week} 측정 주와 ${WEEKS}주 합계, AI가 추천한 횟수</caption><thead><tr><th scope="col">제품</th><th scope="col">AI 추천</th><th scope="col">손끝에는</th></tr></thead><tbody>${all.map((p) => row(p, w)).join('')}</tbody></table>
 <p>${cat(g, 'GenRank에서 이 종류 보기')}</p><h2>AI한테 물은 질문</h2><ul class="qs">${qs.map((q) => `<li><a href="/q/${q.slug}/">${esc(q.text)}</a></li>`).join('')}</ul><p>${Object.entries(GROUPS).filter(([x]) => x !== g).map(([x, n]) => `<a href="/c/${x}/">${n}</a>`).join(', ')}도 있어요.</p></main>${foot(w)}`;
-  return page({ title: `${t} 점자: 손끝으로 고를 수 있는 것`, desc: `AI가 추천한 ${t} ${all.length}종의 점자를 모아 봤어요. ${lead}`, path: `/c/${g}/`, body, css });
+  return page({ title: `${t} 점자: 손끝으로 고를 수 있는 것`, desc: `AI가 추천한 ${t} ${all.length}종의 점자를 모아 봤어요. ${lead}`, path: `/c/${g}/`, body, css, script: SUMS });
 }
 
 export function question(q, w, css) {
@@ -262,7 +263,7 @@ async function main() {
   const hist = JSON.parse(await read('data/history.json')).slice(-10); WEEKS = hist.length; // 늘 최근 10개 측정 주만 센다
   w.texts = JSON.parse(await read('data/questions.json')); w.dates = hist.map((h) => h.week);
   w.names = JSON.parse(await read('data/names.json'));
-  for (const p of list) { p.items = {}; for (const h of hist) for (const [s, n] of Object.entries(h.items?.[p.id] ?? {})) p.items[s] = (p.items[s] ?? 0) + n; p.trend = hist.map((h) => h.products[p.id] ?? 0); p.total = p.trend.reduce((a, n) => a + n, 0); p.sum = {}; for (const h of hist) for (const [s, n] of Object.entries(h.by?.[p.id] ?? {})) p.sum[s] = (p.sum[s] ?? 0) + n; }
+  for (const p of list) { p.itemsNow = hist.at(-1).items?.[p.id] ?? {}; p.items = {}; for (const h of hist) for (const [s, n] of Object.entries(h.items?.[p.id] ?? {})) p.items[s] = (p.items[s] ?? 0) + n; p.trend = hist.map((h) => h.products[p.id] ?? 0); p.total = p.trend.reduce((a, n) => a + n, 0); p.sum = {}; for (const h of hist) for (const [s, n] of Object.entries(h.by?.[p.id] ?? {})) p.sum[s] = (p.sum[s] ?? 0) + n; }
   list.sort((a, b) => b.answers - a.answers || b.total - a.total);
   w.failed = await read('data/status.json').then(JSON.parse, () => null).then((x) => (x?.ok === false ? x : null));
   const qn = hist.map((h) => h.questions);
@@ -277,12 +278,14 @@ async function main() {
   for (const g of Object.keys(GROUPS)) { await mkdir(out(`c/${g}/`), { recursive: true }); await writeFile(out(`c/${g}/index.html`), category(g, w, list, css)); }
   await cp(new URL('static/', import.meta.url), out(''), { recursive: true });
   await writeFile(out('data/products.json'), JSON.stringify({ week: w.week, products: list.map((p) => ({ id: p.id, label: p.label, kind: p.kind, group: p.group, find: p.alias ? `${p.match}|${p.alias}` : p.match, feel: feel(p), name: p.name, not: p.group === 'beer' ? undefined : p.not, answers: p.answers, url: brandUrl(p), swap: p.swap ?? null })) }));
+  const names = (o) => Object.entries(o ?? {}).sort((a, b) => b[1] - a[1]).map(([s, n]) => [s, w.names[s] ?? s, n]);
+  await writeFile(out('data/sums.json'), JSON.stringify({ week: w.week, from: w.span.from, weeks: w.span.weeks, products: Object.fromEntries(list.map((p) => [p.id, { label: p.label, n: { t: p.total, w: p.answers }, t: names(p.items), w: names(p.itemsNow) }])) }));
   await writeFile(out('404.html'), page({ title: '없는 주소예요', desc: '주소를 확인해 주세요.', path: '/404.html', css, body: '<main class="sub"><h1>이 칸은 비어 있어요</h1><p>주소가 바뀌었거나 없는 제품이에요.</p><p><a href="/">선반으로 돌아가기</a></p></main>' }));
   const urls = ['/', ...Object.keys(GROUPS).map((g) => `/c/${g}/`), ...list.map((p) => `/p/${p.id}/`), ...qs.map((q) => `/q/${q.slug}/`)];
   await writeFile(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${w.collected_at.slice(0, 10)}</lastmod></url>`).join('')}</urlset>`);
   await writeFile(out('robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await copyFile(new URL('src/app.js', import.meta.url), out('app.js'));
-  for (const f of ['braille.js', 'dark.js', 'feel.js', 'fridge.js', 'states.js']) await copyFile(new URL(`src/${f}`, import.meta.url), out(f));
+  for (const f of ['braille.js', 'dark.js', 'feel.js', 'fridge.js', 'states.js', 'sums.js']) await copyFile(new URL(`src/${f}`, import.meta.url), out(f));
   console.log('페이지', urls.length + 1, SITE, facts(list), room(list));
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((e) => { console.error(`빌드 실패: ${e.message}`); process.exit(1); });

@@ -191,3 +191,8 @@ test('장 볼 때 헷갈릴 캔은 아직 없는 같은 점자만, 이번 주 �
   assert.deepEqual(watch([], all), []);
   assert.deepEqual(watch(marks(assign([c('레드불', '', 20)])).rows, [c('레드불', '', 20), c('하이네켄', '', 8)]).map((x) => x.cans[0].id), ['하이네켄']); // 점자가 없는 캔끼리도 손끝으로는 헷갈린다
 });
+test('화면의 제품 횟수는 펼쳐지는 맛별 목록의 기간, 횟수와 맞는다', async () => {
+  const { readFile } = await import('node:fs/promises'), d = JSON.parse(await readFile('public/data/sums.json', 'utf8')), h = await readFile('public/index.html', 'utf8') + await readFile('public/c/beer/index.html', 'utf8') + await readFile('public/p/pepsi/index.html', 'utf8');
+  const links = [...h.matchAll(/data-sum="([^"]+)" data-k="([tw])"[^>]*>(\d+)[번편]</g)]; assert.ok(links.length > 10);
+  for (const [, id, k, n] of links) { const p = d.products[id]; assert.equal(p.n[k], +n, id); assert.ok(p[k].length > 1, id); assert.ok(p[k].reduce((a, x) => a + x[2], 0) >= +n, id); }
+});
