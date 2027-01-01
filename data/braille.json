@@ -65,6 +65,16 @@
    "title": "직접 찍은 펩시 캔",
    "url": "/photo/pepsi.jpg",
    "asof": "2027-01-01 촬영"
+  },
+  "cass27": {
+   "title": "직접 찍은 카스 캔",
+   "url": "/photo/cass.jpg",
+   "asof": "2027-01-01 촬영"
+  },
+  "sapporo27": {
+   "title": "직접 찍은 삿포로 캔",
+   "url": "/photo/sapporo.jpg",
+   "asof": "2027-01-01 촬영"
   }
  },
  "products": [
@@ -252,8 +262,22 @@
    "word": "맥주",
    "name": false,
    "level": "product",
-   "source": "khan17",
-   "short": "카스"
+   "source": "cass27",
+   "short": "카스",
+   "note": "캔을 직접 찍어 읽었습니다. ‘맥주’ 5칸뿐이고 제품 이름은 없습니다."
+  },
+  {
+   "id": "sapporo",
+   "label": "삿포로",
+   "kind": "can",
+   "match": "삿포로|sapporo",
+   "word": "おさけ",
+   "said": "일본 점자 ‘술’",
+   "name": false,
+   "level": "product",
+   "source": "sapporo27",
+   "short": "삿포로",
+   "note": "캔을 직접 찍어 읽었습니다. 한글 점자가 아니라 일본 점자로 ‘おさけ(술)’ 3칸이 찍혀 있어, 한글 점자만 아는 사람은 뜻을 알 수 없습니다."
   },
   {
    "id": "hite",

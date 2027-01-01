@@ -100,7 +100,7 @@ import { cells } from './braille.js';
     const now = cells(cur.now ?? '탄산').length, gap = list.length - now;
     count.textContent = `‘${cur.name}’ ${list.length}칸. ${cur.none ? '지금은 점자가 없습니다' : `지금 찍힌 ‘${cur.now ?? '탄산'}’보다 ${gap === 0 ? '길지 않습니다. 칸 수가 같습니다' : `${Math.abs(gap)}칸 ${gap < 0 ? '짧습니다' : '깁니다'}`}`}.${list.length <= 5 ? ' ‘맥주’가 찍히는 5칸 안에 들어갑니다.' : ''}`;
     letter.textContent = cur.label
-      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’라'} 다른 음료와 구별할 수 없습니다. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸입니다. 이름을 넣어 주실 수 있을까요?`
+      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.said ? '일본어 ‘술(おさけ)’이라' : cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’라'} 다른 음료와 구별할 수 없습니다. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸입니다. 이름을 넣어 주실 수 있을까요?`
       : `안녕하세요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸이면 적을 수 있습니다. 캔 윗면에 제품 이름을 점자로 넣어 주실 수 있을까요?`;
     keep(cur.name); if (cur.answers) count.append(' ', el('a', '결론이 어떻게 바뀌는지 보기', 'next')), count.lastChild.href = '#end'; made.hidden = false; blank.disabled = true; $('#all').hidden = true; say(cur.name);
   }

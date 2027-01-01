@@ -36,7 +36,7 @@ export function ending(list) {
   return { all, now, after, todo, pct: (n) => all ? Math.round((n / all) * 100) : 0 };
 }
 export const feel = (p) => p.level === 'unverified' ? '아직 확인 못 함'
-  : p.none ? '점자 없음' : p.word ? `‘${p.word}’` : p.name ? '제품 이름' : p.kind === 'cup' ? '점자 없음' : '‘탄산’ 또는 ‘음료’';
+  : p.said ?? (p.none ? '점자 없음' : p.word ? `‘${p.word}’` : p.name ? '제품 이름' : p.kind === 'cup' ? '점자 없음' : '‘탄산’ 또는 ‘음료’');
 
 export function lid(word) {
   const dots = cells(word ?? '').map((c, i) => `<g data-cell="${i}">${[...c].map(Number).map((d) => {
@@ -88,7 +88,7 @@ export function home(w, list, css) {
   // 같은 점자를 가진 캔이 선반에 또 있는 제품만 찾을 대상으로 삼는다.
   const targets = shelf.filter((p) => shelf.some((o) => o !== p && o.word === p.word));
   const t = targets[0], qs = byQuestion(w, list);
-  const names = list.filter((p) => p.short && p.name === false).map((p) => ({ id: p.id, label: p.label, name: p.short, now: p.word, none: p.none, answers: p.total, n: cells(p.short).length })), rm = room(list), en = ending(list), named = list.filter((p) => p.kind === 'can' && p.name && p.total), dim = list.filter((p) => p.level === 'unverified' && p.total);
+  const names = list.filter((p) => p.short && p.name === false).map((p) => ({ id: p.id, label: p.label, name: p.short, now: p.word, none: p.none, said: p.said, answers: p.total, n: cells(p.short).length })), rm = room(list), en = ending(list), named = list.filter((p) => p.kind === 'can' && p.name && p.total), dim = list.filter((p) => p.level === 'unverified' && p.total);
   names.sort((a, b) => (b.n <= rm.fit) - (a.n <= rm.fit) || b.answers - a.answers); // 5칸 안에 들어가는 이름부터
   const state = { week: w.week, weeks: w.span.weeks, shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, total: p.total, swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, now: en.now, all: en.all, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
   const body = `<main><section class="fridge" id="fridge">
@@ -100,6 +100,7 @@ export function home(w, list, css) {
 <section class="press" id="press"><h2>이름 없는 캔 ${rm.kinds}종 중 ${rm.nearKinds}종은 ‘맥주’가 찍히는 칸 수로 이름을 적을 수 있습니다.</h2>
 <p>맥주 캔에는 ${rm.fit}칸짜리 ‘맥주’가 이미 찍혀 있습니다. ${rm.fit}칸이면 AI가 ${w.span.weeks}주 동안 이 캔들을 권한 <a href="#proof">${rm.all.toLocaleString('ko')}번</a> 중 ${rm.near.toLocaleString('ko')}번이 이름으로 바뀝니다. 지금 찍힌 ‘탄산’은 ${cells('탄산').length}칸입니다. ‘사이다’는 오히려 ${cells('사이다').length}칸입니다. 빈 캔을 눌러 이름을 직접 찍어 보세요. <a href="https://www.genrank.com/ko-kr">GenRank</a> ${w.span.weeks}개 측정 주(${w.span.from}~${w.week}) 기준입니다.</p>
 <figure class="photo"><img src="/photo/terra.jpg" width="1000" height="1000" loading="lazy" alt="테라 500mL 캔 윗면. 왼쪽에 ‘테라’ 점자 4칸, 오른쪽에 ‘맥주’ 점자 5칸이 찍혀 있다."><figcaption>직접 찍은 테라 500mL 캔입니다. 한 뚜껑에 ‘테라’ ${cells('테라').length}칸과 ‘맥주’ ${cells('맥주').length}칸, 모두 ${cells('테라').length + cells('맥주').length}칸이 들어가 있습니다. (2027-01-01 촬영)</figcaption></figure>
+<ul class="photos">${[['pepsi', '‘탄산’', '이름 없음'], ['cass', '‘맥주’', '이름 없음'], ['sapporo', '일본 점자 ‘술’', '이름 없음']].map(([id, t, n]) => { const p = list.find((x) => x.id === id); return `<li><a href="/p/${id}/"><img src="/photo/${id}.jpg" width="1000" height="1000" loading="lazy" alt="직접 찍은 ${p.label} 캔 윗면. 점자는 ${t}"></a><b>${p.label}</b> ${t}<br>${n}, AI가 ${p.total}번 권함</li>`; }).join('')}</ul>
 <div class="names" id="names" role="group" aria-label="찍을 이름">${names.map((p, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${esc(p.name)}<small>${p.n}칸</small></button>`).join('')}</div>
 <form id="own"><label for="ownname">다른 이름</label><input id="ownname" maxlength="6" autocomplete="off" placeholder="한글 6자까지"><button type="submit">이 이름으로</button></form>
 <div class="bench"><button type="button" class="lid" id="blank" aria-label="점자 한 칸 찍기">${lid('')}</button>

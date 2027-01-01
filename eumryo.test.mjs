@@ -54,3 +54,4 @@ test('결론은 AI 추천 횟수로 지금과 바꾼 뒤를 견준다', () => {
   const e = ending([p('테라', 10, true), p('펩시', 40), p('핫식스', 50), p('레드불', 99, null, 'unverified')]);
   assert.deepEqual([e.all, e.now, e.after, e.todo.length, e.pct(e.now), e.pct(e.after)], [100, 10, 50, 1, 10, 50]);
 });
+test('일본 점자 おさけ는 세 칸이다', () => assert.deepEqual(cells('おさけ'), ['24', '156', '1246']));

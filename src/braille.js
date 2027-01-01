@@ -7,10 +7,13 @@ const JONG = ['', '1', '1 1', '1 3', '25', '25 13', '25 356', '35', '2', '2 1', 
 const RIME = { '4,1': '1456', '4,4': '23456', '4,8': '2345', '6,4': '16', '6,8': '1256', '6,21': '12456', '8,1': '1346', '8,4': '12356', '8,21': '123456', '13,4': '1245', '13,8': '12346', '18,4': '1356', '18,8': '2346', '20,4': '12345' };
 const DROP_A = new Set([2, 3, 4, 6, 7, 8, 12, 13, 15, 16, 17, 18]); // 나 다 따 마 바 빠 자 짜 카 타 파 하
 
+// 일본 맥주 캔에 찍힌 ‘おさけ(술)’ 세 글자. 일본 점자는 한 글자가 한 칸이다.
+const KANA = { お: '24', さ: '156', け: '1246' };
 export function cells(word) {
   const s = [...String(word).normalize('NFC')], out = [];
   s.forEach((ch, n) => {
     const c = ch.charCodeAt(0) - 0xac00;
+    if (KANA[ch]) out.push(KANA[ch]);
     if (c < 0 || c > 11171) return;
     const cho = Math.floor(c / 588), jung = Math.floor((c % 588) / 28), jong = c % 28, put = (v) => v && out.push(...v.split(' '));
     const next = s[n + 1] ? s[n + 1].charCodeAt(0) - 0xac00 : -1;

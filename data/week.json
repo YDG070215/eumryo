@@ -550,6 +550,25 @@
    }
   },
   {
+   "id": "sapporo",
+   "answers": 5,
+   "questions": {
+    "food-beer-best-general": 2,
+    "food-beer-best-lager": 2,
+    "food-beer-best-non-alcoholic-beer": 1
+   },
+   "models": {
+    "anthropic/claude-haiku-5.5": 2,
+    "google/gemini-3.5-flash-lite": 2,
+    "serpapi/naver-ai-mode": 1
+   },
+   "quote": {
+    "text": "캔맥주 기준으로 삿포로 블랙라벨 생맥주, 아사히 아사키 슈퍼 드라이, 삿포로 에비스 등이 상위권에 올랐습니다.",
+    "model": "anthropic/claude-haiku-5.5",
+    "slug": "food-beer-best-general"
+   }
+  },
+  {
    "id": "hite",
    "answers": 4,
    "questions": {
