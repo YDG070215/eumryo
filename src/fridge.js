@@ -19,7 +19,7 @@ export function marks(cans) {
   return { rows, todo, banded: rows.filter((r) => r.band).length, mixed: rows.filter((r) => r.twins).length, kinds: new Set(rows.filter((r) => r.twins).map(group)).size };
 }
 // 사람이 뚜껑을 보고 고른 점자(read)를 그대로 적는다. 자료의 설명으로 덮어쓰지 않는다.
-export const said = (c) => c.read === '' ? '점자 없음' : c.read === '?' ? '다른 모양' : c.read === 'おさけ' ? '일본 점자 ‘술’' : `‘${c.read}’`;
+export const said = (c) => c.read === '' ? '점자 없음' : c.read === '?' ? '다른 모양의 점자' : c.read === 'おさけ' ? '일본 점자 ‘술’' : `‘${c.read}’`;
 export const why = (c) => (said(c).includes('점자') ? '' : '점자 ') + said(c);
 // 붙여 넣은 글을 찾기 좋게 다듬는다. 쉼표, 줄바꿈, 마침표는 | 로 남겨 앞뒤 제품이 섞이지 않게 한다.
 export const tidy = (t) => t.replace(/[,;:!?/·•\n]|\.(?=\s|$)/g, '|').replace(/[^\p{L}\p{N}\s|]/gu, ' ').replace(/[\s]*\|[\s|]*/g, ' | ').replace(/\s+/g, ' ').replace(/^[ |]+|[ |]+$/g, '');

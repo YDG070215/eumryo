@@ -55,7 +55,7 @@ test('확인 못 한 제품만 나온 질문은 모른다고 적는다', () => {
   assert.match(verdict(byQuestion(w, [])[0]), /안 나왔/);
   assert.equal(byQuestion(w, [x('1', true), x('2', false)])[0].named, 1);
 });
-test('대안은 같은 질문에서 AI가 함께 권한 제품에서만 고른다', () => {
+test('대안은 같은 질문에서 AI가 추천한 제품에서만 고른다', () => {
   const x = (id, name, questions) => ({ id, label: id, name, questions }), t = x('t', false, { a: 1 });
   assert.equal(swapFor(t, [t, x('far', true, { b: 9 })]), null);
   assert.deepEqual(swapFor(t, [t, x('ok', true, { a: 2, b: 9 })]), { id: 'ok', n: 2, label: 'ok', pet: false });
@@ -139,7 +139,7 @@ test('한 답에서 점자가 같은 캔이 함께 나온 비율을 센다', () 
   const o = overlap([{ sets: { 'a,b': 2, 'a,c': 1, 'x,y': 1, 'a,u': 5 } }, { sets: { 'a,b,c': 1 } }, {}], list);
   assert.deepEqual([o.two, o.same, o.pct, o.pairs.map((p) => [p.cans.map((c) => c.id).join(), p.n])], [5, 3, 60, [['a,b', 3]]]); // 점자 없는 캔끼리와 모르는 캔은 치지 않는다
 });
-test('화면을 끄고 문지를 때: 점이 있는 줄만, 지나간 만큼 빠짐없이 울린다', () => {
+test('까만 화면에서 문지를 때: 점이 있는 줄만, 지나간 만큼 빠짐없이 울린다', () => {
   const c = columns('탄산'); assert.ok(c.length >= 4 && c.every((x, i) => x > 0 && x < 1 && (!i || x > c[i - 1])));
   assert.equal(crossed(c, 0, 1).length, c.length); assert.equal(crossed(c, 1, 0).length, c.length); assert.deepEqual(crossed(c, c[0], c[0]), []);
 });
@@ -152,4 +152,18 @@ test('진동은 점이 있는 줄마다 한 번이고 점이 많을수록 길다
 test('일본 점자라고 적는 것은 실제로 おさけ가 찍힌 제품뿐이다', () => {
   const list = JSON.parse(readFileSync(new URL('data/braille.json', import.meta.url), 'utf8')).products;
   for (const p of list) assert.equal(hand(p) === '술, 일본 점자', p.word === 'おさけ', p.id);
+});
+
+test('질문별로 나눈 함께 추천한 답의 합은 주별 합과 같다', async () => {
+  const { readFile } = await import('node:fs/promises'), hist = JSON.parse(await readFile('data/history.json', 'utf8'));
+  for (const h of hist) {
+    const sum = {}; for (const sets of Object.values(h.setsBy)) for (const [k, n] of Object.entries(sets)) sum[k] = (sum[k] ?? 0) + n;
+    assert.deepEqual(Object.entries(sum).sort(), Object.entries(h.sets).sort(), h.week);
+  }
+});
+test('함께 추천한 답 수마다 GenRank 질문 목록이 있고 그 합이 맞는다', async () => {
+  const { readFile } = await import('node:fs/promises'), h = await readFile('public/index.html', 'utf8');
+  const rows = [...h.matchAll(/<li id="with-[^"]+">[\s\S]*?<summary>함께 나온 답 (\d+)편 확인하기<\/summary>[\s\S]*?<ul>([\s\S]*?)<\/ul>/g)];
+  assert.equal(rows.length, 4);
+  for (const [, n, list] of rows) { const each = [...list.matchAll(/href="https:\/\/www\.genrank\.com[^"]+">[^<]+<\/a> (\d+)편/g)].map((m) => +m[1]); assert.equal(each.reduce((a, b) => a + b, 0), +n); }
 });

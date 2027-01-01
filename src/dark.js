@@ -1,4 +1,4 @@
-// 화면을 끄고 손끝으로만 찾기. 네 구역 가운데 어디에 어느 캔이 있는지 보이지 않고, 점자 줄을 지날 때만 소리와 진동이 난다.
+// 까만 화면에서 찾기. 네 구역 가운데 어디에 어느 캔이 있는지 보이지 않고, 점자 줄을 지날 때만 소리와 진동이 난다.
 import { cells } from './braille.js';
 import { EDGE, PUNCH, bumps } from './feel.js';
 
@@ -16,17 +16,17 @@ const btn = (text, cls, run) => { const b = el('button', text, cls); b.type = 'b
 // 불을 켜서 본 자리 그대로면 답을 아니까, 다시 찾을 때는 캔을 섞는다.
 const mix = (list) => list.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 // cans: [{ id, label, word }] 네 개. take(id)는 꺼낸 캔으로 원래 화면의 결과를 연다.
-export function openDark({ cans, target, named, josa, lid, tick, bump, say, take, send }) {
+export function openDark({ cans, target, named, josa, lid, tick, bump, say, take, send, pair }) {
   const box = el('dialog', '', 'dark'), close = () => box.close();
   box.setAttribute('aria-labelledby', 'darktitle');
   box.addEventListener('close', () => { globalThis.speechSynthesis?.cancel(); box.remove(); });
   document.body.append(box);
 
   function intro() {
-    const h = el('h2', '화면을 끄고 찾아 보세요'), ol = el('ol'); h.id = 'darktitle';
+    const h = el('h2', '까만 화면에서 찾아 보세요'), ol = el('ol'); h.id = 'darktitle';
     const goal = el('p', '찾을 음료: '); goal.append(el('b', target.label));
     for (const t of ['화면을 넷으로 나눠서 캔을 하나씩 놨어요. 옆으로 천천히 문질러 보세요.', '점자를 지날 때만 울려요. 점이 많은 줄은 더 묵직해요. 끝까지 읽으면 뭐라고 찍혀 있는지 들려 드려요.', '이거다 싶으면 그 자리를 두 번 두드리세요.']) ol.append(el('li', t));
-    box.className = 'dark intro'; box.replaceChildren(h, goal, ol, el('p', navigator.vibrate ? '소리와 진동을 켜 주세요.' : '소리를 켜 주세요. 이 브라우저는 진동이 안 돼서 소리로만 알려 드려요.', 'dim'), btn('화면 끄기', 'main', off), btn('그만두기', 'plain', close));
+    box.className = 'dark intro'; box.replaceChildren(h, goal, ol, el('p', navigator.vibrate ? '소리와 진동을 켜 주세요.' : '소리를 켜 주세요. 이 브라우저는 진동이 안 돼서 소리로만 알려 드려요.', 'dim'), btn('시작하기', 'main', off), btn('그만두기', 'plain', close));
   }
 
   function off() {
@@ -59,21 +59,26 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
 
     function light(i) {
       navigator.vibrate?.(PUNCH);
-      const got = cans[i], right = got.id === target.id, sec = Math.max(1, Math.round((Date.now() - t0) / 1000)), words = [...heard.values()], twins = cans.filter((p) => p.word === target.word).length;
-      const sheet = el('div', '', 'sheet'), h = el('h2', right ? `찾던 ${got.label} 맞아요.` : `꺼낸 건 ${got.label}${josa(got.label, '이에요', '예요')}.`); h.id = 'darktitle'; h.tabIndex = -1;
-      const story = `캔 ${cans.length}개 중에 ${heard.size}개를 읽었고, ${sec}초 걸렸어요.${words.length ? ` 손끝에 읽힌 말은 ‘${words.join('’, ‘')}’${josa(words.at(-1), '이에요', '예요')}.` : ''}${right && twins > 1 ? ` ‘${target.word}’ 캔이 ${twins}개나 있어서, 사실 운이 좋았던 거예요.` : ''}`;
+      const got = cans[i], right = got.id === target.id, sec = Math.max(1, Math.round((Date.now() - t0) / 1000)), words = [...heard.values()], want = cans.find((p) => p.id === target.id).word, twins = cans.filter((p) => p.word === want), both = right || named ? { n: 0 } : pair(got.id);
+      const sheet = el('div', '', 'sheet'), h = el('h2', right ? `찾던 ${got.label} 맞아요.` : `${target.label}${josa(target.label, '을', '를')} 찾았는데, ${got.label}${josa(got.label, '을', '를')} 꺼냈어요.`); h.id = 'darktitle'; h.tabIndex = -1;
+      const story = `캔 ${cans.length}개 중에 ${heard.size}개를 읽었고, ${sec}초 걸렸어요.${words.length ? ` 손끝에 읽힌 말은 ‘${words.join('’, ‘')}’${josa(words.at(-1), '이에요', '예요')}.` : ''}`;
+      const count = ['', '한', '두', '세', '네'][twins.length] ?? twins.length, why = twins.length < 2 ? (right ? '' : `${got.label}에는 ‘${got.word}’, ${target.label}에는 ‘${want}’${josa(want, '이', '가')} 찍혀 있어요.`)
+        : right ? `그런데 똑같은 ‘${want}’ 캔이 ${['', '하나', '두 개', '세 개'][twins.length - 1]} 더 있었어요. 다음에도 고를 수 있을까요?`
+        : got.word === want ? `${twins.map((p) => p.label).join(', ')}. ${count} 캔 모두 ‘${want}’${josa(want, '이라고', '라고')} 찍혀 있어요.` : `${got.label}에는 ‘${got.word}’${josa(got.word, '이', '가')} 찍혀 있어요. ‘${want}’${josa(want, '이', '가')} 찍힌 캔은 ${count} 개나 돼요.`;
       spots.forEach((b, k) => { b.disabled = true; b.removeAttribute('aria-label'); b.innerHTML = lid(cans[k].word); b.dataset.id = cans[k].id; if (k === i) b.className = 'got'; b.append(el('span', cans[k].label)); });
       const r = field.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', path = document.createElementNS(NS, 'svg');
       path.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); path.setAttribute('class', 'trail'); path.setAttribute('aria-hidden', 'true');
       for (const s of trail) if (s.length > 1) { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('points', s.map(([x, y]) => `${(x * r.width).toFixed(1)},${(y * r.height).toFixed(1)}`).join(' ')); path.append(l); }
       field.append(path); corner.remove(); live.textContent = '';
       const sent = el('p'); sent.setAttribute('role', 'status');
-      sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
-        btn('결과 보내기', 'plain', () => send(`${named ? '캔에 이름이 찍혔다고 치고, ' : ''}화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
+      if (why) sheet.append(el('p', why, 'why'));
+      if (both.n) { const p = el('p', `AI가 이 둘을 같이 추천한 답이 `), a = el('a', `${both.n}편`); a.href = both.url; p.append(a, `이나 돼요. (GenRank, ${both.span})`); sheet.append(p); }
+      sheet.prepend(h); sheet.append(el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`, 'small'), btn('사진이랑 근거 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
+        btn('결과 보내기', 'plain', () => send(`${named ? '캔에 이름이 찍혔다고 치고, ' : ''}까만 화면에서 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
     }
     const corner = btn('불 켜기', 'corner', close);
-    box.className = 'dark off'; box.setAttribute('aria-label', '화면을 끄고 찾는 중'); box.replaceChildren(field, corner, live); spots[0].focus({ preventScroll: true });
+    box.className = 'dark off'; box.setAttribute('aria-label', '까만 화면에서 찾는 중'); box.replaceChildren(field, corner, live); spots[0].focus({ preventScroll: true });
   }
   intro(); box.showModal();
 }
