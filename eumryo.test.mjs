@@ -50,8 +50,8 @@ test('무알코올 맥주는 세지 않는다', async () => {
 });
 test('확인 못 한 제품만 나온 질문은 모른다고 적는다', () => {
   const w = { questions: [{ slug: 'a', text: 'a' }] }, x = (id, name) => ({ id, label: id, name, level: name === null ? 'unverified' : 'product', kind: 'can', word: '탄산', questions: { a: 1 } });
-  assert.match(verdict(byQuestion(w, [x('1', null)])[0]), /아직 확인하지 못했/);
-  assert.match(verdict(byQuestion(w, [])[0]), /나오지 않았/);
+  assert.match(verdict(byQuestion(w, [x('1', null)])[0]), /아직 확인 못 했/);
+  assert.match(verdict(byQuestion(w, [])[0]), /안 나왔/);
   assert.equal(byQuestion(w, [x('1', true), x('2', false)])[0].named, 1);
 });
 test('대안은 같은 질문에서 AI가 함께 권한 제품에서만 고른다', () => {

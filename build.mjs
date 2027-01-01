@@ -84,7 +84,7 @@ const page = ({ title, desc, path, body, script = '', css }) => `<!doctype html>
 <style>${css}</style></head><body>${body}${script}</body></html>`;
 
 const md = (d) => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`, short = (w) => `${md(w.span.from)}~${md(w.week)}`;
-const foot = (w) => `<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, ${w.week} 측정 주, 질문 ${w.questions.length}개의 AI 답변 ${w.answers}편. 점자는 직접 찍은 사진과 기사 원문을 옮긴 것이라 지금 파는 제품과 다를 수 있습니다.</p></footer>`;
+const foot = (w) => `<footer><p>출처: <a href="https://www.genrank.com/ko-kr">GenRank.com</a>, ${w.week} 측정 주, 질문 ${w.questions.length}개의 AI 답변 ${w.answers}편. 점자는 직접 찍은 사진이랑 기사를 보고 옮긴 거라, 지금 파는 제품과 다를 수 있어요.</p></footer>`;
 const ref = (s, text) => s.url ? `<a href="${esc(s.url)}">${esc(text)}</a>` : esc(text);
 const diff = (p) => p.total == null ? '' : `${WEEKS}주 ${p.total}번`;
 // 종류별 페이지 /c/{종류}/
@@ -114,8 +114,8 @@ export function byQuestion(w, list) {
     return { slug: q.slug, text: q.text, items, pet: pet ? { id: pet.id, label: pet.label } : null, noodle: list.some((p) => p.group === 'noodle' && p.questions[q.slug]), known: items.filter((p) => p.name !== null).length, named: items.filter((p) => p.name).length };
   }).sort((a, b) => a.noodle - b.noodle || b.known - a.known);
 }
-export const verdict = (q) => !q.items.length ? '이 질문의 답에는 여기서 점자를 살피는 제품이 나오지 않았습니다.' : !q.known ? 'AI가 권한 제품의 점자를 아직 확인하지 못했습니다.' : q.named ? `확인한 ${q.known}종 중 ${q.named}종은 손끝으로 고를 수 있습니다. ${q.items.find((p) => p.name).label}부터 찾으세요.`
-  : `이름이 찍혔는지 확인한 ${q.noodle ? '컵라면' : '캔'} ${q.known}종에는 이름이 없습니다.${q.pet ? ` ${q.pet.label}${josa(q.pet.label, '은', '는')} 500mL 페트병에 이름이 찍혀 있습니다.` : ''}`;
+export const verdict = (q) => !q.items.length ? '이 질문에는 제가 점자를 찾아본 제품이 안 나왔어요.' : !q.known ? 'AI가 권한 제품의 점자를 아직 확인 못 했어요.' : q.named ? `점자를 확인한 ${q.known}종 중 ${q.named}종은 손끝으로 고를 수 있어요. ${q.items.find((p) => p.name).label}부터 찾아 보세요.`
+  : `${q.noodle ? '컵라면' : '캔'} ${q.known}종을 확인했는데, 이름이 찍힌 건 없어요.${q.pet ? ` 대신 ${q.pet.label}${josa(q.pet.label, '은', '는')} 500mL 페트병에 이름이 찍혀 있어요.` : ''}`;
 const pick = (q, week) => `<p class="lead">${esc(verdict(q))}</p><ul class="picks">${q.items.map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> <span>AI ${p.n}곳이 권함</span> <b class="${p.name === null ? 'dim' : p.name ? 'yes' : 'no'}">${esc(p.feel)}</b></li>`).join('')}</ul><p><a href="${Q(q.slug)}">GenRank ${week} 측정 주 답변 보기</a> <a class="next" href="/q/${q.slug}/">이 질문만 보기</a></p>`;
 
 // 첫 화면의 질문 구역: 같은 답을 이름으로, 그리고 손끝에 읽히는 말로 보여 준다.
@@ -137,7 +137,7 @@ export function home(w, list, css) {
   const nameBtn = (p, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${esc(p.name)}<small>${p.n}칸</small></button>`;
   const body = `<main><section class="fridge" id="fridge">
 <h1>AI가 추천한 음료, 점자만으로 고를 수 있을까요?</h1>
-<p class="ask" id="ask" tabindex="-1">캔 위 점자를 문질러 <b>${esc(t.label)}</b>${josa(t.label, '을', '를')} 찾아 보세요. <small>AI가 ${sumLink(t)} 권한 음료입니다. ${cat(t.group, 'GenRank')}, ${short(w)}</small></p>
+<p class="ask" id="ask" tabindex="-1">캔 위 점자를 문질러 <b>${esc(t.label)}</b>${josa(t.label, '을', '를')} 찾아 보세요. <small>AI가 ${sumLink(t)} 권한 음료예요. ${cat(t.group, 'GenRank')}, ${short(w)}</small></p>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="metal" x2="1" y2="1">
     <stop stop-color="#a7b5b4"/><stop offset=".32" stop-color="#526365"/>
@@ -149,85 +149,85 @@ export function home(w, list, css) {
 </defs></svg>
 <ul class="shelf" id="shelf">${shelf.map((p, i) => `<li data-id="${p.id}"><button class="lid" type="button" aria-label="${i + 1}번 캔 점자 읽기">${lid(p.word)}</button><p class="read" aria-live="polite">&nbsp;</p><button class="take" type="button" aria-label="${i + 1}번 캔 꺼내기">꺼내기</button></li>`).join('')}</ul>
 <button type="button" class="blind" id="blind" hidden>화면을 끄고 손끝으로만 찾기</button>
-<div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만지는 체험에는 자바스크립트가 필요합니다. 아래 표와 제품별 페이지는 그대로 볼 수 있습니다.</p></noscript>${w.failed ? `<p class="note" role="status">${esc(w.failed.at.slice(0, 10))}에 ${w.failed.code ? `GenRank API 오류(${esc(w.failed.code)})` : '수집 오류'}로 새 자료를 받지 못해 ${w.week} 측정 주 자료를 보여 드립니다. 다음 월요일에 다시 받습니다.</p>` : ''}<p id="old" class="note" hidden></p>
-<div class="mybox" id="mybox"><div id="quickbox"><b>장 봐 온 캔이 있나요? 냉장고에 넣기 전에 누르세요.</b><div class="quick" id="quick" role="group" aria-label="산 캔 바로 고르기">${cans.slice(0, 4).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.short ?? p.label)}</button>`).join('')}</div></div><p id="mynote"><span>점자가 같은 캔에 감을 고무줄 수가 나옵니다.</span> <a href="#home">다른 캔 고르기</a></p></div></section>
+<div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만져 보려면 자바스크립트를 켜야 해요. 아래 표랑 제품별 페이지는 그냥 보셔도 돼요.</p></noscript>${w.failed ? `<p class="note" role="status">${esc(w.failed.at.slice(0, 10))}에 ${w.failed.code ? `GenRank API 오류(${esc(w.failed.code)})` : '수집 오류'}로 새 자료를 못 받았어요. 지금 보시는 건 ${w.week} 측정 주 자료예요. 다음 월요일에 다시 받아 올게요.</p>` : ''}<p id="old" class="note" hidden></p>
+<div class="mybox" id="mybox"><div id="quickbox"><b>장 봐 온 캔이 있나요? 냉장고에 넣기 전에 눌러 보세요.</b><div class="quick" id="quick" role="group" aria-label="산 캔 바로 고르기">${cans.slice(0, 4).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.short ?? p.label)}</button>`).join('')}</div></div><p id="mynote"><span>점자가 같은 캔에 고무줄을 몇 개 감을지 알려 드려요.</span> <a href="#home">다른 캔 고르기</a></p></div></section>
 <section class="reading" id="questions"><h2>AI가 권한 이름을 손끝으로 읽으면</h2>
-<label for="q">AI에게 물은 말</label><select id="q">${qs.map((q, i) => `<option value="${i}">${esc(q.text)}</option>`).join('')}</select>
+<label for="q">AI한테 이렇게 물었어요</label><select id="q">${qs.map((q, i) => `<option value="${i}">${esc(q.text)}</option>`).join('')}</select>
 <button type="button" class="main" id="byhand" aria-pressed="false">손끝으로 읽기</button><div id="picked">${turn(qs[0], w.week)}</div><p class="sr" id="turnsay" role="status"></p><button type="button" class="plain" id="sendturn">이 답 보내기</button><p id="turnsent" role="status"></p></section>
-<section class="fact"><h2>AI가 캔을 두 종 이상 함께 권한 답 100편 중 ${ov.pct}편에는 점자가 똑같은 캔이 들어 있습니다.</h2>
-<p>${w.span.weeks}주 동안 그런 답 <a href="#proof">${ov.two.toLocaleString('ko')}편 중 ${ov.same.toLocaleString('ko')}편</a>입니다. 이름이 다른 음료를 골라 줘도 손끝에서는 같은 캔이 됩니다.</p>
+<section class="fact"><h2>AI가 캔을 두 종 이상 함께 권한 답 100편 중 ${ov.pct}편에는 점자가 똑같은 캔이 들어 있어요.</h2>
+<p>${w.span.weeks}주 치를 세어 보니 <a href="#proof">${ov.two.toLocaleString('ko')}편 중 ${ov.same.toLocaleString('ko')}편</a>이었어요. AI는 다른 음료를 골라 줬는데, 만져 보면 똑같은 캔이에요.</p>
 <ol class="pairs">${ov.pairs.slice(0, 4).map(({ n, cans: [a, b] }) => `<li><p class="duo"><a href="/p/${a.id}/">${esc(a.label)}</a> <a href="/p/${b.id}/">${esc(b.label)}</a></p><p class="both">${a.said ? '' : strip(a.word)}<b>${esc(hand(a))}</b></p><p class="n">${short(w)} ${cat(a.group, `답 ${n}편`)}에서 함께</p></li>`).join('')}</ol>
-<h3>${lead ? `많이 권한 1위부터 ${lead}위까지, 이름이 찍힌 캔은 없습니다` : `AI가 권한 캔 ${f.cans}종 중 이름이 찍힌 것은 ${f.canNamed}종입니다`}</h3>
+<h3>${lead ? `많이 권한 1위부터 ${lead}위까지, 이름이 찍힌 캔이 하나도 없어요` : `AI가 권한 캔 ${f.cans}종 중 이름이 찍힌 건 ${f.canNamed}종이에요`}</h3>
 <ol class="top">${ranked.slice(0, lead + 1).map((p) => `<li${p.name ? ' class="named"' : ''}><a href="/p/${p.id}/">${esc(p.label)}</a> <span>${esc(feel(p))}</span> ${sumLink(p)}</li>`).join('')}</ol>
-<p>캔 ${f.cans}종을 AI가 ${w.span.weeks}주 동안 <a href="#proof">${f.canCalls.toLocaleString('ko')}번</a> 권했습니다. 이름이 찍힌 캔은 ${f.canNamed ? `${named.map((p) => p.label).join(', ')} ${f.canNamed}종` : '없었'}입니다. AI 답변 <a href="#proof">${w.span.answers.toLocaleString('ko')}편</a> 중 점자나 시각장애를 말한 답은 ${w.span.braille}편입니다.</p>
+<p>AI는 ${w.span.weeks}주 동안 캔 ${f.cans}종을 <a href="#proof">${f.canCalls.toLocaleString('ko')}번</a> 권했어요. 그중에 이름이 찍힌 캔은 ${f.canNamed ? `${named.map((p) => p.label).join(', ')} ${f.canNamed}종뿐이에요` : '하나도 없어요'}. AI 답변 <a href="#proof">${w.span.answers.toLocaleString('ko')}편</a>을 다 찾아봤는데, 점자나 시각장애 얘기를 한 답은 ${w.span.braille}편이었어요.</p>
 <p class="note">GenRank ${cat('soda', '탄산음료')}, ${cat('energy', '에너지 음료')}, ${cat('beer', '맥주')}, ${w.span.from}~${w.week} 측정 주</p>
-<details id="proof"><summary>숫자의 근거: GenRank 질문 ${w.questions.length}개 보기</summary><p>${w.week} 측정 주의 질문입니다. ${w.span.weeks}주 합계는 주마다 ${w.span.qmin}~${w.span.qmax}개 질문의 답을 더한 것이고, 제품 이름을 누르면 어느 질문, 어느 주에 몇 번 나왔는지가 모두 나오고, 횟수를 누르면 GenRank의 그 브랜드 페이지가 열립니다.</p><ul class="qs">${w.questions.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a> <a href="/q/${q.slug}/" aria-label="${esc(q.text)} 나온 제품의 점자">나온 제품의 점자</a></li>`).join('')}</ul></details>
+<details id="proof"><summary>이 숫자가 어디서 나왔냐면요: GenRank 질문 ${w.questions.length}개 보기</summary><p>${w.week} 측정 주에 AI한테 물어본 질문이에요. ${w.span.weeks}주 합계는 매주 ${w.span.qmin}~${w.span.qmax}개 질문의 답을 더한 거예요. 제품 이름을 누르면 어느 질문에서, 어느 주에 몇 번 나왔는지 다 볼 수 있어요. 횟수를 누르면 GenRank의 그 브랜드 페이지로 가요.</p><ul class="qs">${w.questions.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a> <a href="/q/${q.slug}/" aria-label="${esc(q.text)} 나온 제품의 점자">나온 제품의 점자</a></li>`).join('')}</ul></details>
 <details class="all"><summary>제품별로 이번 주 횟수와 점자 보기</summary><table><caption>${w.week} 측정 주에 AI가 권한 제품과 점자</caption><thead><tr><th scope="col">제품</th><th scope="col">AI가 권함</th><th scope="col">손끝에는</th></tr></thead><tbody>${list.filter((p) => p.answers && p.level !== 'unverified').map((p) => row(p, w)).join('')}</tbody></table></details>
-<details><summary>어떻게 셌나</summary><p>함께 권한 답은 점자를 확인한 캔이 두 종 이상 나온 답만 셌습니다. 점자가 아예 없는 캔끼리, 그리고 ‘탄산’인지 ‘음료’인지 확실하지 않은 캔은 같다고 치지 않아서 실제로는 더 많을 수 있습니다.</p><p>GenRank가 AI 답변에서 추천으로 뽑은 제품 이름을 셌고, 한 답변에 여러 번 나와도 한 번으로 셉니다. 점자를 확인했거나, 이름이 없다는 것을 회사 보도로 확인한 제품만 셌습니다. 탄산·에너지 음료의 제로와 맛별 제품은 같은 브랜드로 묶었고, 그 점자를 하나하나 확인하지는 못했습니다. 무알코올 맥주는 다른 제품이라 뺐습니다. ‘점자’, ‘시각장애’, ‘시력’, ‘촉각’, ‘손끝’ 같은 말이 답에 있는지 찾았습니다. 확인한 컵라면은 ${f.cups}종 가운데 ${f.cupNamed}종이 손끝으로 구별됩니다.</p><p>점자를 아직 확인하지 못해 뺀 제품: ${dim.map((p) => `<a href="/p/${p.id}/">${esc(p.label)}</a> ${sumLink(p)}`).join(', ')}. ${short(w)} 기준입니다.</p></details></section>
-<section class="home" id="home"><h2>산 캔을 고무줄로 구별하기</h2>
-<p>장 봐 온 캔을 고르세요. 점자가 같으면 하나는 그대로 두고 나머지에 고무줄을 1개, 2개씩 감으세요. 같은 음료에는 같은 수만큼 감으세요.</p>
+<details><summary>이렇게 셌어요</summary><p>함께 권한 답은, 점자를 확인한 캔이 두 종 이상 나온 답만 셌어요. 점자가 아예 없는 캔끼리는 같다고 안 쳤어요. ‘탄산’인지 ‘음료’인지 확실하지 않은 캔도 마찬가지예요. 그래서 실제로는 더 많을 수 있어요.</p><p>GenRank가 AI 답변에서 추천으로 뽑은 제품 이름을 셌어요. 한 답변에 여러 번 나와도 한 번만 셌고요. 점자를 확인했거나, 이름이 없다는 걸 회사 보도로 확인한 제품만 넣었어요. 탄산·에너지 음료는 제로나 다른 맛도 같은 브랜드로 묶었는데, 그 캔들 점자까지 하나하나 확인하진 못했어요. 무알코올 맥주는 다른 제품이라 안 넣었어요. 점자 얘기를 한 답이 있는지는 ‘점자’, ‘시각장애’, ‘시력’, ‘촉각’, ‘손끝’ 같은 말로 찾았어요. 컵라면은 확인한 ${f.cups}종 중에 ${f.cupNamed}종을 손끝으로 구별할 수 있어요.</p><p>점자를 아직 확인 못 해서 안 넣은 제품도 있어요. ${dim.map((p) => `<a href="/p/${p.id}/">${esc(p.label)}</a> ${sumLink(p)}`).join(', ')}이에요. ${short(w)} 기준이고요.</p></details></section>
+<section class="home" id="home"><h2>사 온 캔, 고무줄로 구별하기</h2>
+<p>장 봐 온 캔을 골라 주세요. 점자가 같으면 하나는 그냥 두고, 나머지에 고무줄을 1개, 2개씩 감으면 돼요. 같은 음료가 여러 개면 똑같이 감아 주세요.</p>
 <div id="cans" role="group" aria-label="산 캔"><div class="names">${cans.slice(0, 12).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div>
 <details class="more"><summary>다른 캔 ${cans.length - 12}종 더 보기</summary><div class="names">${cans.slice(12).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div></details></div>
-<p class="lead" id="bagsum" tabindex="-1">아직 고른 캔이 없습니다. 산 캔을 눌러 주세요.</p><p class="sr" id="bagsay" role="status"></p><ul class="bag" id="bag"></ul>
+<p class="lead" id="bagsum" tabindex="-1">아직 고른 캔이 없어요. 사 온 캔을 눌러 주세요.</p><p class="sr" id="bagsay" role="status"></p><ul class="bag" id="bag"></ul>
 <div id="live"></div><div id="bagtools" hidden><button type="button" class="main" id="copybag">냉장고 메모 복사</button><button type="button" class="plain" id="clearbag">비우기</button><p id="bagcopied" role="status"></p></div>
-<form id="form"><label for="answer">AI에게 받은 추천이나 제품 이름으로 찾기. 목록에 없는 캔도 담을 수 있습니다.</label><textarea id="answer" rows="2" maxlength="5000" placeholder="AI 답변을 그대로 붙여 넣으세요"></textarea><button type="submit">점자 확인하기</button></form><div id="found" role="status"></div>
-<p class="note">AI 추천은 ${w.week} 측정 주 자료입니다.${w.failed ? '' : `<span id="nextweek"> 다음 자료는 ${next.getUTCMonth() + 1}월 ${next.getUTCDate()}일 월요일에 들어옵니다.</span>`} 점자는 직접 찍은 사진 ${shots.length}종과 ${era} 기사 원문이 근거입니다. 실제 뚜껑이 다르면 뚜껑을 믿어 주세요.</p></section>
-<section class="press" id="press"><h2>캔에 이름을 찍어 보세요.</h2>
-<p>‘맥주’가 들어가는 ${rm.fit}칸에 음료 이름 ${rm.nearKinds}종을 각각 적을 수 있습니다.</p>
+<form id="form"><label for="answer">AI가 추천해 준 글이나 제품 이름으로 찾기. 목록에 없는 캔도 담을 수 있어요.</label><textarea id="answer" rows="2" maxlength="5000" placeholder="AI 답변을 통째로 붙여 넣어도 돼요"></textarea><button type="submit">점자 확인하기</button></form><div id="found" role="status"></div>
+<p class="note">AI 추천은 ${w.week} 측정 주 자료예요.${w.failed ? '' : `<span id="nextweek"> 다음 자료는 ${next.getUTCMonth() + 1}월 ${next.getUTCDate()}일 월요일에 들어와요.</span>`} 점자는 제가 직접 찍은 캔 ${shots.length}종이랑 ${era} 기사를 보고 적었어요. 혹시 실제 뚜껑이랑 다르면 뚜껑을 믿으세요.</p></section>
+<section class="press" id="press"><h2>캔에 이름을 찍어 보세요</h2>
+<p>‘맥주’가 들어가는 ${rm.fit}칸이면 음료 이름 ${rm.nearKinds}종도 들어가요. 직접 찍어서 확인해 보세요.</p>
 
-<figure class="photo"><img src="/photo/terra.jpg" width="1000" height="1000" loading="lazy" alt="테라 500mL 캔 윗면. 왼쪽에 ‘테라’ 점자 4칸, 오른쪽에 ‘맥주’ 점자 5칸이 찍혀 있다."><figcaption>직접 찍은 테라 500mL 캔입니다. 한 뚜껑에 ‘테라’ ${cells('테라').length}칸과 ‘맥주’ ${cells('맥주').length}칸, 모두 ${cells('테라').length + cells('맥주').length}칸이 들어가 있습니다. (2027-01-01 촬영)</figcaption></figure>
-<h3>찍을 이름을 고르세요</h3>
+<figure class="photo"><img src="/photo/terra.jpg" width="1000" height="1000" loading="lazy" alt="테라 500mL 캔 윗면. 왼쪽에 ‘테라’ 점자 4칸, 오른쪽에 ‘맥주’ 점자 5칸이 찍혀 있다."><figcaption>제가 직접 찍은 테라 500mL 캔이에요. 뚜껑 하나에 ‘테라’ ${cells('테라').length}칸이랑 ‘맥주’ ${cells('맥주').length}칸, 모두 ${cells('테라').length + cells('맥주').length}칸이 들어가 있어요. (2027-01-01 촬영)</figcaption></figure>
+<h3>어떤 이름을 찍어 볼까요?</h3>
 <div id="names" role="group" aria-label="찍을 이름"><div class="names">${names.slice(0, 6).map(nameBtn).join('')}</div><details class="more"><summary>다른 이름 ${names.length - 6}개 더 보기</summary><div class="names">${names.slice(6).map((p, i) => nameBtn(p, i + 6)).join('')}</div></details></div>
 <div class="bench"><button type="button" class="lid" id="blank" aria-label="점자 한 칸 찍기">${lid('')}</button>
-<div><p class="count" id="count" tabindex="-1" aria-live="polite">빈 캔을 ${names[0].n}번 누르면 ‘${names[0].name}’${josa(names[0].name, '이', '가')} 찍힙니다.</p><button type="button" class="plain" id="all">한 번에 찍기</button>
+<div><p class="count" id="count" tabindex="-1" aria-live="polite">빈 캔을 ${names[0].n}번 누르면 ‘${names[0].name}’${josa(names[0].name, '이', '가')} 찍혀요.</p><button type="button" class="plain" id="all">한 번에 찍기</button>
 <div id="made" hidden><p id="letter" class="letter"></p><button type="button" class="main" id="copy">제조사에 보낼 글 복사</button><button type="button" class="plain" id="share">내가 찍은 캔 보내기</button><p id="copied" role="status"></p></div></div></div>
 <form id="own"><label for="ownname">다른 이름</label><input id="ownname" maxlength="6" autocomplete="off" placeholder="한글 6자까지"><button type="submit">이 이름으로</button></form>
 <div id="kept" hidden><h3>내가 찍은 캔</h3><ul id="keptlist"></ul><button type="button" class="plain" id="forget">모두 지우기</button></div>
 <h3>캔에 이름을 넣을 자리가 있을까요?</h3>
-<p>맥주 캔에는 ${rm.fit}칸짜리 ‘맥주’가 이미 찍혀 있습니다. ${rm.fit}칸이면 AI가 ${w.span.weeks}주 동안 이름 없는 캔을 권한 <a href="#proof">${rm.all.toLocaleString('ko')}번</a> 중 ${rm.near.toLocaleString('ko')}번에 이름이 생깁니다. ‘코카’는 ${cells('코카').length}칸으로, 지금 코카콜라 캔에 찍힌 ‘음료’ ${cells('음료').length}칸보다 짧습니다. GenRank ${short(w)} 측정 주 기준입니다.</p>
-<p>아래 네 캔에는 이름이 없습니다. 횟수는 AI가 ${short(w)}에 권한 수입니다.</p><ul class="photos">${[['monster', '‘탄산’'], ['pepsi', '‘탄산’'], ['cass', '‘맥주’'], ['sapporo', '일본 점자 ‘술’']].map(([id, t]) => { const p = list.find((x) => x.id === id); return `<li><a href="/p/${id}/"><img src="/photo/${id}.jpg" width="1000" height="1000" loading="lazy" alt="직접 찍은 ${p.label} 캔 윗면. 점자는 ${t}"></a><b>${p.label}</b> ${t}, ${sumLink(p)}</li>`; }).join('')}</ul>
-<p class="note">‘칠성’, ‘코카’처럼 줄인 이름은 제안이고, 실제 이름은 만드는 회사가 정할 일입니다. 칸 수는 한국 점자 규정으로 계산했습니다. 테라를 만드는 회사는 <a href="${esc(list.sources.ntoday.url)}">이름이 짧아서 점자를 넣을 수 있었다</a>고 했고, 롯데칠성음료는 <a href="${esc(list.sources.khan17.url)}">서너 글자는 캔에서 알아보기 어렵다</a>고 했습니다. 그래서 짧은 이름을 제안합니다. 실제로 들어가는지는 제조 설비에 따라 다릅니다.</p></section>
+<p>맥주 캔에는 이미 ${rm.fit}칸짜리 ‘맥주’가 찍혀 있어요. ${rm.fit}칸만 있으면, AI가 ${w.span.weeks}주 동안 이름 없는 캔을 권한 <a href="#proof">${rm.all.toLocaleString('ko')}번</a> 중 ${rm.near.toLocaleString('ko')}번은 이름이 생겨요. ‘코카’는 ${cells('코카').length}칸이라, 지금 코카콜라 캔에 찍힌 ‘음료’ ${cells('음료').length}칸보다도 짧아요. GenRank ${short(w)} 측정 주 기준이에요.</p>
+<p>이 네 캔도 제가 찍었는데, 이름이 찍힌 건 없었어요. 옆의 숫자는 AI가 ${short(w)}에 권한 횟수예요.</p><ul class="photos">${[['monster', '‘탄산’'], ['pepsi', '‘탄산’'], ['cass', '‘맥주’'], ['sapporo', '일본 점자 ‘술’']].map(([id, t]) => { const p = list.find((x) => x.id === id); return `<li><a href="/p/${id}/"><img src="/photo/${id}.jpg" width="1000" height="1000" loading="lazy" alt="직접 찍은 ${p.label} 캔 윗면. 점자는 ${t}"></a><b>${p.label}</b> ${t}, ${sumLink(p)}</li>`; }).join('')}</ul>
+<p class="note">‘칠성’, ‘코카’처럼 줄인 이름은 제가 생각해 본 거예요. 진짜 이름은 만드는 회사가 정해야죠. 칸 수는 한국 점자 규정대로 셌어요. 테라를 만드는 회사는 <a href="${esc(list.sources.ntoday.url)}">이름이 짧아서 점자를 넣을 수 있었다</a>고 했고, 롯데칠성음료는 <a href="${esc(list.sources.khan17.url)}">서너 글자는 캔에서 알아보기 어렵다</a>고 했어요. 그래서 짧은 이름으로 골랐어요. 실제로 들어갈지는 공장 설비에 따라 달라요.</p></section>
 <section class="end" id="end">
 <h2><span class="headline-number">${en.pct(en.now)}% → <strong>${en.pct(en.after)}%</strong></span>
 캔에 이름 ${en.todo.length}개를 더 찍으면</h2>
-<p>점자를 확인한 캔을 AI가 100번 권할 때 이름이 읽히는 횟수가 ${en.pct(en.now)}번에서 ${en.pct(en.after)}번이 됩니다.</p>
+<p>AI가 점자를 확인한 캔을 100번 권한다고 하면, 지금은 이름을 읽을 수 있는 게 ${en.pct(en.now)}번이에요. 이름을 찍으면 ${en.pct(en.after)}번으로 늘어요.</p>
 <p>GenRank ${cat('soda', '탄산음료')}, ${cat('energy', '에너지 음료')}, ${cat('beer', '맥주')}, ${w.span.from}~${w.week} 측정 주 기준</p><dl class="bars">${[['지금', en.now, ''], ['내가 찍은 이름까지', en.now, ' id="mine"'], [`이름 ${en.todo.length}개가 찍히면`, en.after, '']].map(([t, n, id]) => `<div${id}><dt>${t}</dt><dd><i style="width:${en.pct(n)}%"></i><b>${en.pct(n)}%</b></dd></div>`).join('')}</dl>
-<p id="gain" aria-live="polite">위에서 이름을 찍으면 가운데 막대가 자랍니다.</p>
-<div class="who2"><details><summary>캔을 만드는 회사가 먼저 바꿀 순서 ${en.todo.length}개</summary><p>${short(w)}에 AI가 많이 권한 순서입니다.</p><ol>${en.todo.map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> 캔에 ‘${esc(p.short)}’ ${cells(p.short).length}칸, ${sumLink(p)}</li>`).join('')}</ol></details>
-<div><h3>오늘 음료를 고른다면</h3><p>지금도 이름으로 고를 수 있는 것들입니다.</p><ul>${list.filter((p) => (p.name || p.swap) && p.total && p.group !== 'noodle').map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> ${p.name ? KIND[p.kind] : '500mL 페트병'}</li>`).join('')}</ul></div></div>
+<p id="gain" aria-live="polite">위에서 이름을 찍으면 가운데 막대가 길어져요.</p>
+<div class="who2"><details><summary>캔 만드는 회사가 먼저 바꿔 주면 좋을 ${en.todo.length}개</summary><p>${short(w)}에 AI가 많이 권한 순서예요.</p><ol>${en.todo.map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> 캔에 ‘${esc(p.short)}’ ${cells(p.short).length}칸, ${sumLink(p)}</li>`).join('')}</ol></details>
+<div><h3>오늘 마실 걸 고른다면</h3><p>지금도 이름을 읽고 고를 수 있는 것들이에요.</p><ul>${list.filter((p) => (p.name || p.swap) && p.total && p.group !== 'noodle').map((p) => `<li><a href="/p/${p.id}/">${esc(p.label)}</a> ${p.name ? KIND[p.kind] : '500mL 페트병'}</li>`).join('')}</ul></div></div>
 <h3>종류별로 보기</h3><ul class="kinds">${Object.entries(GROUPS).map(([g, t]) => `<li><a href="/c/${g}/">${t}</a></li>`).join('')}</ul>
-<details><summary>계산 방법</summary><p class="note">점자를 확인한 캔 ${f.cans}종을 AI가 ${w.span.weeks}주 동안 권한 <a href="#proof">${en.all.toLocaleString('ko')}번</a>을 100으로 본 비율이고, 점자를 모르는 캔을 권한 ${dim.filter((p) => p.kind === 'can').reduce((n, p) => n + p.total, 0).toLocaleString('ko')}번은 뺐습니다. 그 캔에도 모두 이름이 없다고 보면 ${fl.now}%에서 ${fl.after}%입니다. ${en.all.toLocaleString('ko')}번 중 ${seen.toLocaleString('ko')}번은 직접 찍은 캔 ${shots.length}종이고, 나머지는 ${era} 기사에 나온 점자라 지금 캔과 다를 수 있습니다. AI가 지금처럼 권한다고 보고 계산했습니다. 이름이 읽혀도 맛이나 제로 여부까지는 알 수 없습니다.</p></details></section>
+<details><summary>퍼센트는 이렇게 계산했어요</summary><p class="note">점자를 확인한 캔 ${f.cans}종을 AI가 ${w.span.weeks}주 동안 권한 <a href="#proof">${en.all.toLocaleString('ko')}번</a>을 100으로 놓고 계산했어요. 점자를 모르는 캔을 권한 ${dim.filter((p) => p.kind === 'can').reduce((n, p) => n + p.total, 0).toLocaleString('ko')}번은 안 넣었어요. 그 캔에도 전부 이름이 없다고 치면 ${fl.now}%에서 ${fl.after}%예요. ${en.all.toLocaleString('ko')}번 중 ${seen.toLocaleString('ko')}번은 제가 직접 찍은 캔 ${shots.length}종이에요. 나머지는 ${era} 기사에 나온 점자라 지금 캔이랑 다를 수 있어요. AI가 앞으로도 지금처럼 권한다고 보고 계산했고요. 이름을 읽어도 무슨 맛인지, 제로인지까지는 몰라요.</p></details></section>
 </main>${foot(w)}`;
-  return page({ title: '음료: AI가 추천한 캔, 손끝으로 고를 수 있을까', desc: `캔 위 점자를 문질러 AI가 추천한 음료를 찾아 보세요. ${w.span.weeks}주 동안 AI가 ${f.canCalls.toLocaleString('ko')}번 권한 캔 ${f.cans}종 중 이름이 점자로 찍힌 캔은 ${f.canNamed}종입니다. 점자가 같은 캔을 고무줄로 가르는 법도 알려 줍니다.`, path: '/', body, css,
+  return page({ title: '음료: AI가 추천한 캔, 손끝으로 고를 수 있을까', desc: `캔 위 점자를 문질러 AI가 추천한 음료를 찾아 보세요. ${w.span.weeks}주 동안 AI가 ${f.canCalls.toLocaleString('ko')}번 권한 캔 ${f.cans}종 중 이름이 점자로 찍힌 캔은 ${f.canNamed}종이에요. 점자가 같은 캔을 고무줄로 구별하는 법도 알려 드려요.`, path: '/', body, css,
     script: `<script type="application/json" id="state">${JSON.stringify(state).replace(/</g, '\\u003c')}</script><script type="module" src="/app.js"></script>` });
 }
 
 export function product(p, w, list, css) {
   // 대안은 같은 질문에서 AI가 함께 권한 제품에서만 고른다. 콜라를 찾는 사람에게 맥주를 권하지 않는다.
   const alt = swapFor(p, list);
-  const next = p.level === 'unverified' ? '점자를 확인한 자료를 아직 찾지 못했습니다.' : p.name ? '이름으로 고를 수 있습니다.' : p.swap ?? (alt ? `AI가 같은 질문에서 함께 권한 ${alt.label}${josa(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있습니다.` : '같은 질문에서 AI가 권한 것 중에는 이름이 찍힌 제품이 없습니다.');
-  const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a>, <a href="/c/${p.group}/">${GROUPS[p.group]}</a></p><h1>${esc(p.label)}, 손끝에는 ${esc(feel(p))}</h1><p class="lead">${esc(next)}</p>${p.kind === 'can' && !p.name ? '<p><a href="/#home">다른 캔과 섞일 때 고무줄로 가르기</a></p>' : ''}
-<p>${w.week} 측정 주의 AI 답변 ${w.answers}편 중 ${p.answers ? brand(p, `${p.answers}편`) : '0편'}이 ${esc(p.label)}${josa(p.label, '을', '를')} 권했습니다. ${w.span.from}부터 ${WEEKS}개 측정 주를 더하면 ${sumLink(p)}입니다.${p.company ? ` 점자는 제품이 아니라 회사 기준입니다. ${esc(p.company)}가 근거입니다.` : ''}${p.note ? ` ${esc(p.note)}` : ''}</p>
+  const next = p.level === 'unverified' ? '점자를 확인할 자료를 아직 못 찾았어요.' : p.name ? '이름을 읽고 고를 수 있어요.' : p.swap ?? (alt ? `AI가 같은 질문에서 함께 권한 ${alt.label}${josa(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있어요.` : '같은 질문에서 AI가 권한 것 중에 이름이 찍힌 제품은 없어요.');
+  const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a>, <a href="/c/${p.group}/">${GROUPS[p.group]}</a></p><h1>${esc(p.label)}, 손끝에는 ${esc(feel(p))}</h1><p class="lead">${esc(next)}</p>${p.kind === 'can' && !p.name ? '<p><a href="/#home">다른 캔이랑 섞일 것 같으면 고무줄로 구별하기</a></p>' : ''}
+<p>${w.week} 측정 주의 AI 답변 ${w.answers}편 중 ${p.answers ? brand(p, `${p.answers}편`) : '0편'}이 ${esc(p.label)}${josa(p.label, '을', '를')} 권했어요. ${w.span.from}부터 ${WEEKS}개 측정 주를 더하면 ${sumLink(p)}이에요.${p.company ? ` 이 제품만 따로 확인한 건 아니고, ${esc(p.company)}를 보고 적었어요.` : ''}${p.note ? ` ${esc(p.note)}` : ''}</p>
 ${p.quote ? `<blockquote><p>${esc(p.quote.text)}</p><cite>${esc(w.models[p.quote.model] ?? p.quote.model)}, <a href="${Q(p.quote.slug)}">GenRank ${w.week} 측정 주 원문</a></cite></blockquote>` : ''}
-<h2 id="week">${w.week} 측정 주에 AI가 이 이름을 꺼낸 질문</h2>${p.answers ? `<ul class="qs">${Object.entries(p.questions).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.questions.find((q) => q.slug === s)?.text ?? s)}</a> ${n}편</li>`).join('')}</ul>` : '<p>이번 주에는 없었습니다.</p>'}
-${p.total ? `<h2 id="sum">${WEEKS}주 ${p.total}번의 근거</h2><p>한 질문에 AI 한 곳이 권하면 1번입니다. 질문별 횟수를 더하면 ${p.total}번이 됩니다. ${w.span.from}~${w.week}, ${cat(p.group, 'GenRank에서 이 종류 보기')}</p><ul class="qs">${Object.entries(p.sum).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.texts[s] ?? s)}</a> ${n}번</li>`).join('')}</ul><p>측정 주별: ${w.dates.map((d, i) => `${md(d)} ${p.trend[i]}번`).join(', ')}.</p>` : ''}
+<h2 id="week">${w.week} 측정 주에 AI가 이 이름을 꺼낸 질문</h2>${p.answers ? `<ul class="qs">${Object.entries(p.questions).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.questions.find((q) => q.slug === s)?.text ?? s)}</a> ${n}편</li>`).join('')}</ul>` : '<p>이번 주에는 안 나왔어요.</p>'}
+${p.total ? `<h2 id="sum">${WEEKS}주 ${p.total}번의 근거</h2><p>한 질문에 AI 한 곳이 권하면 1번으로 셌어요. 질문별로 다 더하면 ${p.total}번이에요. ${w.span.from}~${w.week}, ${cat(p.group, 'GenRank에서 이 종류 보기')}</p><ul class="qs">${Object.entries(p.sum).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<li><a href="${Q(s)}">${esc(w.texts[s] ?? s)}</a> ${n}번</li>`).join('')}</ul><p>측정 주별: ${w.dates.map((d, i) => `${md(d)} ${p.trend[i]}번`).join(', ')}.</p>` : ''}
 ${[p.src, p.swap_source && list.sources?.[p.swap_source]].filter(Boolean).map((s) => `<p>점자 근거: ${ref(s, s.title)} (${esc(s.asof)})</p>`).join('')}</main>${foot(w)}`;
   return page({ title: `${p.label} 점자: 손끝에는 ${feel(p)}`, desc: `${p.label}의 점자 표기와 이번 주 AI 추천 ${p.answers}번. ${next}`, path: `/p/${p.id}/`, body, css });
 }
 
 export function category(g, w, list, css) {
   const t = GROUPS[g], all = list.filter((p) => p.group === g && p.total).sort((a, b) => b.total - a.total), known = all.filter((p) => p.level !== 'unverified'), yes = known.filter((p) => p.name);
-  const lead = known.length ? yes.length ? `점자를 확인한 ${known.length}종 중 ${yes.map((p) => p.label).join(', ')} ${yes.length}종에 이름이 찍혀 있습니다.` : `점자를 확인한 ${known.length}종에는 이름이 없습니다.` : '점자를 확인한 제품이 아직 없습니다.';
+  const lead = known.length ? yes.length ? `점자를 확인한 ${known.length}종 중 ${yes.map((p) => p.label).join(', ')} ${yes.length}종에만 이름이 찍혀 있어요.` : `${known.length}종을 확인했는데, 이름이 찍힌 건 없어요.` : '점자를 확인한 제품이 아직 없어요.';
   const swap = known.find((p) => p.swap), qs = w.questions.filter((q) => all.some((p) => p.questions[q.slug]));
   const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a></p><h1>${t}, 손끝으로 고를 수 있는 것</h1><p class="lead">${esc(lead)}</p>${swap ? `<p>${esc(swap.label)}: ${esc(swap.swap)}</p>` : ''}
 <table><caption>${w.week} 측정 주와 ${WEEKS}주 합계, AI가 권한 횟수</caption><thead><tr><th scope="col">제품</th><th scope="col">AI가 권함</th><th scope="col">손끝에는</th></tr></thead><tbody>${all.map((p) => row(p, w)).join('')}</tbody></table>
-<p>${cat(g, 'GenRank에서 이 종류 보기')}</p><h2>AI에게 물은 질문</h2><ul class="qs">${qs.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a></li>`).join('')}</ul><p>${Object.entries(GROUPS).filter(([x]) => x !== g).map(([x, n]) => `<a href="/c/${x}/">${n}</a>`).join(', ')}도 볼 수 있습니다.</p></main>${foot(w)}`;
-  return page({ title: `${t} 점자: 손끝으로 고를 수 있는 것`, desc: `AI가 권한 ${t} ${all.length}종의 점자를 모았습니다. ${lead}`, path: `/c/${g}/`, body, css });
+<p>${cat(g, 'GenRank에서 이 종류 보기')}</p><h2>AI에게 물은 질문</h2><ul class="qs">${qs.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a></li>`).join('')}</ul><p>${Object.entries(GROUPS).filter(([x]) => x !== g).map(([x, n]) => `<a href="/c/${x}/">${n}</a>`).join(', ')}도 있어요.</p></main>${foot(w)}`;
+  return page({ title: `${t} 점자: 손끝으로 고를 수 있는 것`, desc: `AI가 권한 ${t} ${all.length}종의 점자를 모아 봤어요. ${lead}`, path: `/c/${g}/`, body, css });
 }
 
 export function question(q, w, css) {
-  const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a></p><h1>“${esc(q.text)}”</h1>${pick(q, w.week).replace(/ <a class="next"[^>]*>이 질문만 보기<\/a>/, '')}<p>${w.week} 측정 주에 AI ${w.questions.find((x) => x.slug === q.slug).answers}곳이 답한 이름과 캔이나 컵에 찍힌 점자를 맞춰 본 결과입니다.</p></main>${foot(w)}`;
-  return page({ title: `${q.text} 손끝으로 고를 수 있는 것`, desc: q.items.length ? `“${q.text}”에 AI가 부른 ${q.items.slice(0, 3).map((p) => p.label).join(', ')}. ${verdict(q)}` : `${w.week} 측정 주에 “${q.text}”에 AI가 답한 이름을 살폈습니다. ${verdict(q)}`, path: `/q/${q.slug}/`, body, css });
+  const body = `<main class="sub"><p><a href="/">선반으로 돌아가기</a></p><h1>“${esc(q.text)}”</h1>${pick(q, w.week).replace(/ <a class="next"[^>]*>이 질문만 보기<\/a>/, '')}<p>${w.week} 측정 주에 AI ${w.questions.find((x) => x.slug === q.slug).answers}곳이 답한 이름을, 캔이나 컵에 찍힌 점자랑 하나씩 맞춰 봤어요.</p></main>${foot(w)}`;
+  return page({ title: `${q.text} 손끝으로 고를 수 있는 것`, desc: q.items.length ? `“${q.text}”에 AI가 부른 ${q.items.slice(0, 3).map((p) => p.label).join(', ')}. ${verdict(q)}` : `${w.week} 측정 주에 “${q.text}”에 AI가 답한 이름을 살펴봤어요. ${verdict(q)}`, path: `/q/${q.slug}/`, body, css });
 }
 
 async function main() {
@@ -252,7 +252,7 @@ async function main() {
   for (const g of Object.keys(GROUPS)) { await mkdir(out(`c/${g}/`), { recursive: true }); await writeFile(out(`c/${g}/index.html`), category(g, w, list, css)); }
   await cp(new URL('static/', import.meta.url), out(''), { recursive: true });
   await writeFile(out('data/products.json'), JSON.stringify({ week: w.week, products: list.map((p) => ({ id: p.id, label: p.label, kind: p.kind, group: p.group, find: p.alias ? `${p.match}|${p.alias}` : p.match, feel: feel(p), name: p.name, answers: p.answers, url: brandUrl(p), swap: p.swap ?? null })) }));
-  await writeFile(out('404.html'), page({ title: '없는 주소입니다', desc: '주소를 확인해 주세요.', path: '/404.html', css, body: '<main class="sub"><h1>이 칸은 비어 있습니다</h1><p>주소가 바뀌었거나 없는 제품입니다.</p><p><a href="/">선반으로 돌아가기</a></p></main>' }));
+  await writeFile(out('404.html'), page({ title: '없는 주소예요', desc: '주소를 확인해 주세요.', path: '/404.html', css, body: '<main class="sub"><h1>이 칸은 비어 있어요</h1><p>주소가 바뀌었거나 없는 제품이에요.</p><p><a href="/">선반으로 돌아가기</a></p></main>' }));
   const urls = ['/', ...Object.keys(GROUPS).map((g) => `/c/${g}/`), ...list.map((p) => `/p/${p.id}/`), ...qs.map((q) => `/q/${q.slug}/`)];
   await writeFile(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${w.collected_at.slice(0, 10)}</lastmod></url>`).join('')}</urlset>`);
   await writeFile(out('robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

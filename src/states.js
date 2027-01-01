@@ -1,10 +1,10 @@
 // 자료를 불러올 때의 네 가지 화면: 불러오는 중, 느림, 빈 결과, 오류.
 // 주소 뒤에 ?try=slow, ?try=empty, ?try=error를 붙이면 각 화면을 직접 볼 수 있다.
 export const TEXT = {
-  loading: '불러오는 중입니다.',
-  slow: '평소보다 오래 걸립니다. 8초가 지나면 멈추고 알려 드리겠습니다.',
-  offline: '인터넷이 끊겨 있습니다.',
-  error: '자료를 불러오지 못했습니다.',
+  loading: '불러오고 있어요.',
+  slow: '평소보다 오래 걸리네요. 8초가 지나도 안 되면 멈추고 알려 드릴게요.',
+  offline: '인터넷이 끊겼어요.',
+  error: '자료를 못 불러왔어요.',
 };
 export const trying = ['slow', 'empty', 'error'].includes(new URLSearchParams(globalThis.location?.search ?? '').get('try'));
 let forced = new URLSearchParams(globalThis.location?.search ?? '').get('try');

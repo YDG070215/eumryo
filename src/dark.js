@@ -23,8 +23,8 @@ export function openDark({ cans, target, josa, lid, tick, bump, say, take, send 
   function intro() {
     const h = el('h2', '화면을 끄고 찾아 보세요'), ol = el('ol'); h.id = 'darktitle';
     const goal = el('p', '찾을 음료: '); goal.append(el('b', target.label));
-    for (const t of ['화면 네 곳에 캔이 하나씩 있습니다. 옆으로 천천히 문지르세요.', '점자를 지날 때만 울립니다. 점이 많은 줄은 더 묵직합니다. 끝까지 읽으면 찍힌 말이 들립니다.', '찾던 음료 같으면 그 자리를 두 번 두드리세요.']) ol.append(el('li', t));
-    box.className = 'dark intro'; box.replaceChildren(h, goal, ol, el('p', navigator.vibrate ? '소리와 진동을 켜 주세요.' : '소리를 켜 주세요. 이 브라우저는 진동이 없어 소리로만 알려 줍니다.', 'dim'), btn('화면 끄기', 'main', off), btn('그만두기', 'plain', close));
+    for (const t of ['화면을 넷으로 나눠서 캔을 하나씩 놨어요. 옆으로 천천히 문질러 보세요.', '점자를 지날 때만 울려요. 점이 많은 줄은 더 묵직해요. 끝까지 읽으면 뭐라고 찍혀 있는지 들려 드려요.', '이거다 싶으면 그 자리를 두 번 두드리세요.']) ol.append(el('li', t));
+    box.className = 'dark intro'; box.replaceChildren(h, goal, ol, el('p', navigator.vibrate ? '소리와 진동을 켜 주세요.' : '소리를 켜 주세요. 이 브라우저는 진동이 안 돼서 소리로만 알려 드려요.', 'dim'), btn('화면 끄기', 'main', off), btn('그만두기', 'plain', close));
   }
 
   function off() {
@@ -58,16 +58,16 @@ export function openDark({ cans, target, josa, lid, tick, bump, say, take, send 
     function light(i) {
       navigator.vibrate?.(PUNCH);
       const got = cans[i], right = got.id === target.id, sec = Math.max(1, Math.round((Date.now() - t0) / 1000)), words = [...heard.values()], twins = cans.filter((p) => p.word === target.word).length;
-      const sheet = el('div', '', 'sheet'), h = el('h2', right ? `꺼낸 것은 찾던 ${got.label}입니다.` : `꺼낸 것은 ${got.label}입니다.`); h.id = 'darktitle'; h.tabIndex = -1;
-      const story = `캔 ${cans.length}개 중 ${heard.size}개를 읽었고 ${sec}초 걸렸습니다.${words.length ? ` 손끝에 읽힌 말은 ‘${words.join('’, ‘')}’입니다.` : ''}${right && twins > 1 ? ` ‘${target.word}’ 캔이 ${twins}개라 운으로 맞힌 것과 같습니다.` : ''}`;
+      const sheet = el('div', '', 'sheet'), h = el('h2', right ? `찾던 ${got.label} 맞아요.` : `꺼낸 건 ${got.label}${josa(got.label, '이에요', '예요')}.`); h.id = 'darktitle'; h.tabIndex = -1;
+      const story = `캔 ${cans.length}개 중에 ${heard.size}개를 읽었고, ${sec}초 걸렸어요.${words.length ? ` 손끝에 읽힌 말은 ‘${words.join('’, ‘')}’${josa(words.at(-1), '이에요', '예요')}.` : ''}${right && twins > 1 ? ` ‘${target.word}’ 캔이 ${twins}개나 있어서, 사실 운이 좋았던 거예요.` : ''}`;
       spots.forEach((b, k) => { b.disabled = true; b.removeAttribute('aria-label'); b.innerHTML = lid(cans[k].word); b.dataset.id = cans[k].id; if (k === i) b.className = 'got'; b.append(el('span', cans[k].label)); });
       const r = field.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg', path = document.createElementNS(NS, 'svg');
       path.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); path.setAttribute('class', 'trail'); path.setAttribute('aria-hidden', 'true');
       for (const s of trail) if (s.length > 1) { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('points', s.map(([x, y]) => `${(x * r.width).toFixed(1)},${(y * r.height).toFixed(1)}`).join(' ')); path.append(l); }
       field.append(path); corner.remove(); live.textContent = '';
       const sent = el('p'); sent.setAttribute('role', 'status');
-      sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길입니다. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', intro),
-        btn('결과 보내기', 'plain', () => send(`화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾았더니 ${right ? '맞혔습니다' : `${got.label}${josa(got.label, '이', '가')} 나왔습니다`}. ${story}`, sent)), sent);
+      sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', intro),
+        btn('결과 보내기', 'plain', () => send(`화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
     }
     const corner = btn('불 켜기', 'corner', close);
