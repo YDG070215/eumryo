@@ -153,7 +153,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     const gap = cur.now && !cur.said ? list.length - cells(cur.now).length : 0;
     count.textContent = `‘${cur.name}’, 점자 ${list.length}칸이에요.${cur.none ? ' 지금 캔에는 점자가 아예 없어요.' : cur.said ? ' 지금 캔에는 일본 점자로 ‘술’이 찍혀 있어요.' : cur.now ? ` 지금 찍힌 ‘${cur.now}’${jong(cur.now, '과', '와')} ${gap === 0 ? '칸 수가 똑같아요.' : `비교하면 ${Math.abs(gap)}칸 ${gap < 0 ? '짧아요.' : '길어요.'}`}` : cur.label ? ' 지금 캔에는 ‘탄산’이나 ‘음료’만 찍혀 있어요.' : ''}${list.length <= 5 ? ' ‘맥주’가 찍히는 5칸 안에 들어가요.' : ''}`;
     letter.textContent = cur.label
-      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.said ? '일본어 ‘술(おさけ)’이라' : cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’뿐이라'} 다른 음료랑 구별이 안 돼요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸${list.length > 5 ? '입니다. 자리가 모자라면 줄인 이름도 좋습니다.' : '이면 됩니다.'} 캔에 이름을 넣어 주실 수 있을까요?`
+      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.said ? `일본어 ‘술(${cur.now})’이라` : cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’뿐이라'} 다른 음료랑 구별이 안 돼요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸${list.length > 5 ? '입니다. 자리가 모자라면 줄인 이름도 좋습니다.' : '이면 됩니다.'} 캔에 이름을 넣어 주실 수 있을까요?`
       : `안녕하세요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸${list.length > 5 ? '입니다. 자리가 모자라면 줄인 이름도 좋습니다.' : '이면 됩니다.'} 캔 윗면에 제품 이름을 점자로 넣어 주실 수 있을까요?`;
     keep(cur.name); if (cur.answers) count.append(' ', el('a', '숫자가 얼마나 늘었는지 보기', 'next')), count.lastChild.href = '#end'; made.hidden = false; blank.disabled = true; $('#all').hidden = true; if (aloud) say(cur.name); else count.focus({ preventScroll: true });
   }
@@ -220,7 +220,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   });
 
   // 내 냉장고: 산 캔을 고르면 점자가 같은 것끼리 고무줄 수로 가른다. 고른 캔은 이 기기에만 남는다.
-  const BAG = 'eumryo:bag', MAX = 12, info = Object.fromEntries(S.cans.map((c) => [c.id, c])), READS = ['탄산', '음료', '맥주', 'おさけ', '', '?'];
+  const BAG = 'eumryo:bag', MAX = 12, info = Object.fromEntries(S.cans.map((c) => [c.id, c])), READS = ['탄산', '음료', '맥주', 'おさけ', 'さけ', '', '?'];
   const okLabel = (t) => typeof t === 'string' && /^[\p{L}\p{N} ]{1,12}$/u.test(t), mineId = (t) => `own:${t}`; // 목록에 없는 캔은 이름을 적어 담는다
   let bag = []; try { const v = JSON.parse(localStorage.getItem(BAG)); if (Array.isArray(v)) bag = v.filter((x) => x && (info[x.id] || (okLabel(x.label) && x.id === mineId(x.label)))).slice(0, MAX).map((x) => ({ id: x.id, ...(info[x.id] ? {} : { label: x.label }), feel: String(x.feel ?? ''), read: READS.includes(x.read) ? x.read : null, band: Number.isInteger(x.band) ? x.band : null })); } catch { /* 빈 냉장고 */ }
   let sample = false, news = changed(bag, info);
@@ -252,7 +252,7 @@ import { fetchJson, show, stop, trying } from './states.js';
       return li;
     }), ...p.todo.map((c) => {
       const box = el('div', '', 'reads'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', `${c.label} 뚜껑의 점자`);
-      for (const w of READS) { const text = w === '' ? '점자 없음' : w === '?' ? '다른 모양' : w === 'おさけ' ? '일본 점자 ‘술’' : w, b = button('', '', () => setRead(c.id, w), `${c.label} 뚜껑 점자: ${text}`); if (w && w !== '?') b.append(dotPic(w)); b.append(text); box.append(b); }
+      for (const w of READS) { const text = w === '' ? '점자 없음' : w === '?' ? '다른 모양' : w === 'おさけ' ? '일본 점자 ‘술’ 3칸' : w === 'さけ' ? '일본 점자 ‘술’ 2칸' : w, b = button('', '', () => setRead(c.id, w), `${c.label} 뚜껑 점자: ${text}`); if (w && w !== '?') b.append(dotPic(w)); b.append(text); box.append(b); }
       if (c.mine) box.append(button('빼기', '', () => put(c.id), `${c.label} 빼기`));
       return item(c, 0, el('small', c.feel?.includes('또는') ? `이름은 없고 ${c.feel}라고 알려진 캔이에요. 뚜껑을 보고 똑같은 점 모양을 골라 주세요.` : '이 캔은 점자를 아직 몰라요. 뚜껑을 보고 똑같은 점 모양을 골라 주세요.'), box);
     }));

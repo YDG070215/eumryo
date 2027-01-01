@@ -66,7 +66,10 @@ test('결론은 AI 추천 횟수로 지금과 바꾼 뒤를 견준다', () => {
   assert.deepEqual([e.all, e.now, e.after, e.todo.length, e.pct(e.now), e.pct(e.after)], [100, 10, 50, 1, 10, 50]);
   assert.deepEqual(floor([p('테라', 10, true), p('펩시', 40), p('핫식스', 50), p('레드불', 100, null, 'unverified')]), { every: 200, now: 5, after: 25 }); // 모르는 캔에도 이름이 없다고 볼 때
 });
-test('일본 점자 おさけ는 세 칸이다', () => assert.deepEqual(cells('おさけ'), ['24', '156', '1246']));
+test('일본 점자 おさけ는 세 칸, さけ는 두 칸이고 서로 다른 점자로 본다', () => {
+  assert.deepEqual(cells('おさけ'), ['24', '156', '1246']); assert.deepEqual(cells('さけ'), ['156', '1246']);
+  assert.equal(marks(assign([{ id: 'a', label: 'a', read: 'さけ', band: null }, { id: 'b', label: 'b', read: 'おさけ', band: null }])).banded, 0);
+});
 test('점자가 같은 캔만 고무줄로 가르고, 하나를 빼도 나머지 고무줄은 그대로다', () => {
   const c = (id, read) => ({ id, label: id, read, band: null }), a = assign([c('a', '탄산'), c('t', '테라'), c('b', '탄산'), c('x', null), c('d', '탄산')]);
   assert.deepEqual(a.map((r) => r.band), [0, 0, 1, null, 2]);
@@ -149,9 +152,9 @@ test('진동은 점이 있는 줄마다 한 번이고 점이 많을수록 길다
   assert.equal(pulse([1, 3]).length, 3); assert.equal(pulse([1, 3])[2], c);
 });
 
-test('일본 점자라고 적는 것은 실제로 おさけ가 찍힌 제품뿐이다', () => {
+test('일본 점자라고 적는 것은 실제로 おさけ나 さけ가 찍힌 제품뿐이다', () => {
   const list = JSON.parse(readFileSync(new URL('data/braille.json', import.meta.url), 'utf8')).products;
-  for (const p of list) assert.equal(hand(p) === '술, 일본 점자', p.word === 'おさけ', p.id);
+  for (const p of list) assert.equal(hand(p) === '술, 일본 점자', ['おさけ', 'さけ'].includes(p.word), p.id);
 });
 
 test('질문별로 나눈 함께 추천한 답의 합은 주별 합과 같다', async () => {

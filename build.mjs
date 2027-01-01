@@ -76,7 +76,7 @@ export function pack(kind, word) {
 }
 // AI가 부른 이름 옆에 그 캔에 실제로 찍힌 점자를 그린다. 점자가 없거나 모르면 비운다.
 export const strip = (word) => { const list = word ? cells(word) : []; return list.length ? `<svg class="strip" viewBox="0 0 ${list.length * 20 - 4} 24" width="${list.length * 20 - 4}" height="24" aria-hidden="true">${list.map((c, i) => [...c].map((d) => `<circle cx="${4 + i * 20 + (d > 3 ? 8 : 0)}" cy="${4 + ((d - 1) % 3) * 8}" r="3"/>`).join('')).join('')}</svg>` : ''; };
-export const hand = (p) => (p.name === null || p.level === 'unverified' ? '모름' : p.word === 'おさけ' ? '술, 일본 점자' : p.said ? '점자 없음' : feel(p) === '제품 이름' ? '이름 있음' : feel(p).replace(/[‘’]/g, ''));
+export const hand = (p) => (p.name === null || p.level === 'unverified' ? '모름' : /さけ$/.test(p.word ?? '') ? '술, 일본 점자' : p.said ? '점자 없음' : feel(p) === '제품 이름' ? '이름 있음' : feel(p).replace(/[‘’]/g, ''));
 // 제목처럼 짧게 적는 자리에서 쓴다. ‘2022년 보도에서는 점자 없음’은 ‘점자 없음’으로 줄인다.
 const brief = (p) => (p.said?.endsWith('점자 없음') ? '점자 없음' : feel(p));
 // 질문 주소로 종류를 안다. 새로 생긴 질문도 종류가 정해진다.
