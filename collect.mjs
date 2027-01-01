@@ -58,14 +58,16 @@ export function quoteFor(text, re, not) {
 // 이름은 GenRank가 뽑은 entities에서만 찾는다. 본문 글자 일치로 세지 않는다.
 export function mentions(results, products, week) {
   const now = results.filter((r) => r.week_start === week);
-  const out = products.map((p) => ({ id: p.id, answers: 0, questions: {}, models: {}, quote: null })), sets = {}, setsBy = {}; // sets: 한 답에서 함께 추천한 제품 묶음과 그런 답의 수. setsBy: 그것을 질문별로 나눈 것
+  const out = products.map((p) => ({ id: p.id, answers: 0, questions: {}, models: {}, quote: null })), sets = {}, setsBy = {}, items = {}, names = {}; // items: 더한 제품 이름(맛)별 횟수, names: 그 이름. 둘 다 GenRank entities의 slug로 적는다
+  //  // sets: 한 답에서 함께 추천한 제품 묶음과 그런 답의 수. setsBy: 그것을 질문별로 나눈 것
   let answers = 0;
   for (const r of now) for (const a of r.responses ?? []) {
     if (!a.response_text) continue;
     answers++; const together = [];
     products.forEach((p, i) => {
       const re = new RegExp(p.match, 'i'), not = p.not && new RegExp(p.not, 'i'); // not: 이름은 같아도 다른 제품(무알코올 맥주 등)
-      if (!(a.entities ?? []).some((e) => re.test(e.name) && !not?.test(e.name))) return;
+      const hits = (a.entities ?? []).filter((e) => re.test(e.name) && !not?.test(e.name)); if (!hits.length) return;
+      for (const [slug, name] of new Map(hits.filter((e) => e.slug).map((e) => [e.slug, e.name]))) { const c = items[p.id] ??= {}; c[slug] = (c[slug] ?? 0) + 1; names[slug] = name; }
       const o = out[i];
       o.answers++; together.push(p.id);
       o.questions[r.question.slug] = (o.questions[r.question.slug] ?? 0) + 1;
@@ -75,16 +77,16 @@ export function mentions(results, products, week) {
     if (together.length > 1) { const k = together.sort().join(','); sets[k] = (sets[k] ?? 0) + 1; const q = setsBy[r.question.slug] ??= {}; q[k] = (q[k] ?? 0) + 1; }
   }
   return { answers, braille_words: now.flatMap((r) => r.responses ?? []).filter((a) => /점자|시각\s?장애|시력|촉각|손끝|braille/i.test(a.response_text ?? '')).length,
-    questions: now.map((r) => ({ slug: r.question.slug, text: r.question.text, answers: r.responses.length })),
-    models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out, sets, setsBy };
+    questions: now.map((r) => ({ slug: r.question.slug, text: r.question.text, answers: r.responses.filter((a) => a.response_text).length })),
+    models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out, sets, setsBy, items, names };
 }
 
-export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])), by: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.questions])), sets: d.sets ?? {}, setsBy: d.setsBy ?? {} });
+export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])), by: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.questions])), sets: d.sets ?? {}, setsBy: d.setsBy ?? {}, items: d.items ?? {} });
 
 async function main() {
   const key = process.env.GENRANK_API_KEY;
   if (!key) throw new Error('GENRANK_API_KEY가 없습니다. .env.example을 보세요.');
-  const file = new URL('data/week.json', import.meta.url), histFile = new URL('data/history.json', import.meta.url), textFile = new URL('data/questions.json', import.meta.url);
+  const file = new URL('data/week.json', import.meta.url), histFile = new URL('data/history.json', import.meta.url), textFile = new URL('data/questions.json', import.meta.url), nameFile = new URL('data/names.json', import.meta.url);
   const old = await readFile(file, 'utf8').then(JSON.parse, () => null);
   const { body: runs, left, perMinute } = await get('/runs?language=ko&scope=national&weeks=4', { key });
   const week = runs.runs.filter((r) => r.status === 'completed').map((r) => r.week_start).sort().at(-1);
@@ -96,7 +98,7 @@ async function main() {
   const m = mentions(body.results, products, week);
   if (!m.answers) throw new Error(`${week} 주의 답변이 비어 있습니다. 이전 자료를 그대로 둡니다.`);
   await mkdir(new URL('data/', import.meta.url), { recursive: true });
-  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m, sets: undefined, setsBy: undefined }, null, 1));
+  await writeFile(file, JSON.stringify({ source: 'GenRank.com', week, collected_at: new Date().toISOString(), ...m, sets: undefined, setsBy: undefined, items: undefined, names: undefined }, null, 1));
   // 지난 주들은 제품별 횟수만 남긴다. 새 주는 뒤에 붙고, 같은 주는 덮어쓴다.
   let used = QUESTIONS.length + 1;
   const hist = await readFile(histFile, 'utf8').then(JSON.parse, () => []);
@@ -105,7 +107,8 @@ async function main() {
   // 질문 문장은 따로 모아 둔다. 지난 주에만 잰 질문도 제품 페이지의 근거 목록에 나온다.
   const texts = await readFile(textFile, 'utf8').then(JSON.parse, () => ({}));
   const keepTexts = (list) => { for (const q of list) texts[q.slug] = q.text; return writeFile(textFile, JSON.stringify(texts, null, 1)); };
-  await keepTexts(m.questions);
+  const names = await readFile(nameFile, 'utf8').then(JSON.parse, () => ({})), keepNames = (o) => writeFile(nameFile, JSON.stringify(Object.assign(names, o), null, 1));
+  await keepTexts(m.questions); await keepNames(m.names);
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1)))); // 지난 주를 받다가 멈춰도 이번 주는 남는다
   const back = Number(process.argv[process.argv.indexOf('--history') + 1]) || 0;
   for (let i = 1; process.argv.includes('--history') && i < back; i++) {
@@ -117,7 +120,7 @@ async function main() {
     }
     const past = mentions(got, products, before);
     if (!past.answers) continue; // 잰 질문이 없는 주는 남기지 않는다
-    put({ week: before, ...past }); await keepTexts(past.questions);
+    put({ week: before, ...past }); await keepTexts(past.questions); await keepNames(past.names);
     await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1))));
   }
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1))));

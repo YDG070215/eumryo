@@ -10,6 +10,14 @@ import { fetchJson, show, stop, trying } from './states.js';
   const by = Object.fromEntries(S.shelf.map((p) => [p.id, p]));
   const shelf = $('#shelf'), result = $('#result'), fridge = $('#fridge'), ask = $('#ask');
   let target = by[S.targets[0]], audio, round = 0, named = false; // named: 네 캔에 모두 이름이 찍혔다고 보고 다시 찾는 중
+  // 두 캔을 함께 추천한 답이 어느 질문에서 나왔는지 바로 펼쳐 보여 준다.
+  function together(a, b) {
+    const x = S.pairs[[a.id, b.id].sort().join(',')]; if (!x) return null;
+    const box = el('details', '', 'proof'), sum = el('summary', `AI가 ${a.label}${jong(a.label, '과', '와')} ${b.label}${jong(b.label, '을', '를')} 같이 추천한 ${x.n >= 50 ? '답이' : '답은'} `), ul = el('ul', '', 'qs');
+    const line = el('span', sum.textContent); line.append(el('b', `${x.n}편`), `${x.n >= 50 ? '이나 돼요' : '이에요'}. 어느 질문인지 보기 (GenRank, ${S.span})`); sum.replaceChildren(line);
+    for (const [s, n] of x.q) { const li = el('li'), link = el('a', S.texts[s]); link.href = `https://www.genrank.com/ko-kr/q/${encodeURIComponent(s)}`; li.append(link, ` ${n}편`); ul.append(li); }
+    box.append(sum, ul, el('p', `측정 주별: ${x.w}. 질문을 누르면 GenRank에서 그 질문의 답을 볼 수 있어요.`)); return box;
+  }
   const dotsOf = (p) => (named ? p.short : p.word);
 
   // 점자 한 칸마다 짧은 '톡' 소리. 진동이 없는 아이폰에서도 손끝 대신 귀로 칸을 센다.
@@ -79,8 +87,7 @@ import { fetchJson, show, stop, trying } from './states.js';
       result.append(el('h2', `${same.length === 3 ? '세' : same.length + '개'} 캔 모두 ‘${target.word}’\u2060${jong(target.word, '이라고', '라고')} 적혀 있어요.`));
     }
     result.append(el('p', `${got.word !== target.word ? `‘${target.word}’${jong(target.word, '이', '가')} 찍힌 캔: ` : ''}${same.map((p) => p.label).join(', ')}`, 'same'));
-    const both = got !== target && S.pairs[[got.id, target.id].sort().join(',')];
-    if (both) { const line = el('p', `AI가 ${got.label}${jong(got.label, '과', '와')} ${target.label}${jong(target.label, '을', '를')} 같이 추천한 ${both >= 50 ? '답이' : '답은'} `), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `${both >= 50 ? '이나 돼요' : '이에요'}. (GenRank, ${S.span})`); result.append(line); }
+    const both = got !== target && together(got, target); if (both) result.append(both);
     result.append(el('p', `‘${target.word}’만 읽어서는 어느 게 ${target.label}인지 알 수가 없어요.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `제가 직접 찍은 ${target.label} 캔이에요. ‘${target.word}’만 찍혀 있어요.`));
     const proof = fold('AI가 한 말이랑 근거 보기', el('p', `${S.lead ? `제가 점자를 확인한 캔 중에서, AI가 많이 추천한 1위부터 ${S.lead}위까지 이름이 찍힌 건 하나도 없어요. ` : ''}캔을 100번 추천하면 이름을 읽을 수 있는 건 ${pct(S.now)}번뿐이에요.`), basis());
@@ -120,7 +127,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function dark() {
     if (fridge.classList.contains('lit')) { named = false; round++; }
     start(); stopReads.forEach((f) => f());
-    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, wake: () => tick(1250, 0.02, 0, 0.002), pair: (id) => ({ n: S.pairs[[id, target.id].sort().join(',')] ?? 0, url: S.cans.find((c) => c.id === target.id).cat, span: S.span }), tick, bump, say, send,
+    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, wake: () => tick(1250, 0.02, 0, 0.002), pair: (id) => together(by[id], target), tick, bump, say, send,
       lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
       take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
   }
@@ -165,7 +172,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function grow() {
     const mine = S.names.filter((p) => kept.includes(p.name)), other = kept.filter((n) => !S.names.some((p) => p.name === n)), sum = mine.reduce((n, p) => n + p.answers, 0), pct = (n) => Math.round((n / S.all) * 100), now = pct(S.now), v = pct(S.now + sum);
     $('#mine i').style.width = `${v}%`; $('#mine b').textContent = `${v}%`;
-    $('#gain').textContent = mine.length ? `${mine.map((p) => `‘${p.name}’`).join(', ')}${jong(mine.at(-1).name, '을', '를')} 찍어 준 덕분에, AI가 추천한 캔 중에 ${sum}번은 이름을 읽을 수 있게 됐어요. ${now}%에서 ${v}%로 늘었어요.${mine.some((p) => p.n > 5) ? ' 5칸이 넘는 이름까지 넣어 본 숫자예요.' : ''} (${S.span} 기준)` : '위에서 이름을 찍으면 가운데 막대가 길어져요.';
+    $('#gain').textContent = mine.length ? `${mine.map((p) => `‘${p.name}’`).join(', ')}${jong(mine.at(-1).name, '을', '를')} 찍어 줬네요. 진짜 캔에도 이렇게 찍힌다면, AI가 추천한 캔 중에 ${sum}번은 이름을 읽을 수 있어요. ${now}%에서 ${v}%로 늘어요.${mine.some((p) => p.n > 5) ? ' 5칸이 넘는 이름까지 넣어 본 숫자예요.' : ''} (${S.span} 기준)` : '위에서 이름을 찍으면 가운데 막대가 길어져요.';
     if (other.length) $('#gain').append(` ${other.map((n) => `‘${n}’`).join(', ')}${jong(other.at(-1), '은', '는')} 막대에 안 넣었어요. 막대는 지금 이름이 없는 캔에, 위에 있는 이름을 찍을 때만 길어져요.`);
   }
   function drawKept() {
@@ -266,9 +273,9 @@ import { fetchJson, show, stop, trying } from './states.js';
     const line = p.rows.filter((r) => r.band).map((r) => `${r.label} 고무줄 ${r.band}개`).join(', ') || (p.rows.length ? '고무줄은 안 감아도 돼요' : ''), got = p.rows.filter((r) => r.band);
     top.textContent = word; top.hidden = !word; $('#togo').textContent = mine ? '자세히' : '다른 캔';
     // 첫 화면의 한 줄 답. 다시 온 사람에게는 지난번 결과부터 보인다.
-    const short = got.slice(0, 2).map((r) => `${r.label} 고무줄 ${r.band}개`).join(', ') + (got.length > 2 ? ` 외 ${got.length - 2}종` : '');
+    const short = got.slice(0, 2).map((r) => `${r.label.replace(' 에너지', '')} 고무줄 ${r.band}개`).join(', ') + (got.length > 2 ? ` 외 ${got.length - 2}종` : '');
     $('#quickline').textContent = !mine ? '장 봐 온 캔이 있나요? 이름을 눌러 보세요.' : p.todo.length ? `${p.todo[0].label}${jong(p.todo[0].label, '은', '는')} 뚜껑을 봐야 해요. ‘자세히’에서 골라 주세요.`
-      : !fresh ? `지난번 캔 ${mine}종${short ? `: ${short}` : '은 점자가 다 달라요'}. 새로 산 캔을 더해 보세요.`
+      : !fresh ? `지난번${short ? `: ${short}` : ' 캔은 점자가 다 달라요'}. 새로 산 캔은요?`
       : mine === 1 ? `${p.rows[0].label} 담았어요. 같이 산 캔도 눌러 보세요.` : short ? `${p.mixed ? '점자가 같아요. ' : ''}${short}만 감으면 구별돼요.` : '점자가 다 달라요. 그냥 넣으면 돼요.';
     $('#bandline').textContent = !bag.length || sample ? '사 온 캔을 누르면 고무줄 수가 여기 나와요.' : line || '뚜껑의 점자를 골라 주세요.';
     if (word) sum.append(` ${word}`);
@@ -285,7 +292,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function showSample(list) { if (bag.length) return; sample = true; bag = list.map((p) => ({ id: p.id, feel: '', read: null, band: null })); settle(); drawBag(); live(); }
   // 첫 화면에서 바로 쓰기: 고무줄 도구를 그 자리에서 올리고, 닫으면 아래 구역에 도로 놓는다. 도구는 하나뿐이라 고른 캔이 어긋나지 않는다.
   const bagbox = $('#bagbox'), tool = $('#tool'), spot = tool.nextSibling, home = tool.parentNode;
-  function openBag() { $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
+  function openBag() { if (!bagbox.showModal) return home.scrollIntoView(); $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
   bagbox.addEventListener('close', () => { home.insertBefore(tool, spot); $('#togo').focus({ preventScroll: true }); });
   $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#bagdone').addEventListener('click', () => bagbox.close());
   $('#cans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
@@ -297,7 +304,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     const d = await load(), hit = d.products.filter((p) => bag.some((x) => x.id === p.id) && p.answers).sort((x, y) => y.answers - x.answers); if (!hit.length) return null;
     const p = el('p', `${d.week} 측정 주에 AI가 추천한 횟수: `);
     hit.forEach((x, i) => { const a = el('a', `${x.label} ${x.answers}번`); a.href = x.url; p.append(i ? ', ' : '', a); }); return p;
-  }, { loading: '이번 주 AI 추천을 불러오고 있어요.', empty: '이번 주에는 AI가 고른 캔을 추천한 적이 없어요.', keep: '고른 캔이랑 고무줄 수는 그대로 있어요.', tell }) : stop($('#live'));
+  }, { loading: '이번 주 AI 추천을 불러오고 있어요.', empty: '이번 주 자료에서는 고른 캔을 추천한 기록을 못 찾았어요.', keep: '고른 캔이랑 고무줄 수는 그대로 있어요.', tell }) : stop($('#live'));
 
   const found = $('#found'), input = $('#answer'); let cache;
   const load = () => (cache ??= fetchJson('/data/products.json').catch((e) => { cache = undefined; throw e; })); // 같은 파일을 두 번 받지 않는다

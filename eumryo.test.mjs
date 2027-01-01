@@ -133,7 +133,7 @@ test('첫 질문 구역은 그 주 API 답의 제품과 손끝에 읽히는 말�
   for (const x of q.items) assert.ok(week.products.find((p) => p.id === x.id).questions[q.slug] > 0, x.id);
 });
 test('손끝에 읽히는 말: 모르면 모름, 점자가 없으면 그림도 없다', () => {
-  assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, word: 'おさけ', said: '일본 점자 ‘술’' }), hand({ name: false, kind: 'cup', said: '2022년 보도에서는 점자 없음' })], ['모름', '점자 없음', '탄산', '술, 일본 점자', '점자 없음']);
+  assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, word: 'おさけ', said: '일본 점자 ‘술’' }), hand({ name: false, kind: 'cup', said: '2022년 보도에서는 점자 없음' })], ['모름', '점자 없음', '탄산', '술 3칸, 일본 점자', '점자 없음']);
   assert.equal(strip(undefined), ''); assert.equal(strip('탄산').match(/<circle/g).length, 10);
 });
 test('한 답에서 점자가 같은 캔이 함께 나온 비율을 센다', () => {
@@ -154,7 +154,7 @@ test('진동은 점이 있는 줄마다 한 번이고 점이 많을수록 길다
 
 test('일본 점자라고 적는 것은 실제로 おさけ나 さけ가 찍힌 제품뿐이다', () => {
   const list = JSON.parse(readFileSync(new URL('data/braille.json', import.meta.url), 'utf8')).products;
-  for (const p of list) assert.equal(hand(p) === '술, 일본 점자', ['おさけ', 'さけ'].includes(p.word), p.id);
+  for (const p of list) assert.equal(/^술 [23]칸, 일본 점자$/.test(hand(p)), ['おさけ', 'さけ'].includes(p.word), p.id);
 });
 
 test('질문별로 나눈 함께 추천한 답의 합은 주별 합과 같다', async () => {
@@ -169,4 +169,10 @@ test('함께 추천한 답 수마다 GenRank 질문 목록이 있고 그 합이 
   const rows = [...h.matchAll(/<li id="with-[^"]+">[\s\S]*?<summary>함께 나온 답 (\d+)편 확인하기<\/summary>[\s\S]*?<ul>([\s\S]*?)<\/ul>/g)];
   assert.ok(rows.length > 0 && rows.length <= 4); // 짝이 줄어든 주에도 새 자료가 올라가야 한다
   for (const [, n, list] of rows) { const each = [...list.matchAll(/href="https:\/\/www\.genrank\.com[^"]+">[^<]+<\/a> (\d+)편/g)].map((m) => +m[1]); assert.equal(each.reduce((a, b) => a + b, 0), +n); }
+});
+test('여러 맛을 더한 횟수는 더한 이름마다, 함께 추천한 편수는 질문마다 GenRank 링크로 펼쳐진다', async () => {
+  const { readFile } = await import('node:fs/promises'), h = await readFile('public/p/pepsi/index.html', 'utf8'), part = h.slice(h.indexOf('id="items"'));
+  assert.ok((part.match(/genrank\.com\/ko-kr\/e\/[^"]+"[^>]*>[^<]+<\/a> \d+번/g) ?? []).length > 5);
+  const st = JSON.parse((await readFile('public/index.html', 'utf8')).match(/id="state">([\s\S]*?)<\/script>/)[1]);
+  for (const [k, x] of Object.entries(st.pairs)) { assert.equal(x.q.reduce((n, [, c]) => n + c, 0), x.n, k); for (const [s] of x.q) assert.ok(st.texts[s], s); }
 });

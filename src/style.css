@@ -86,7 +86,7 @@ h1,h2{letter-spacing:-.02em}.shelf .read{font:400 23px/1.2 var(--can);min-height
 .verdict{margin:16px 0 0;font-weight:700}.turnlinks{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.turnlinks a{padding:10px 0}#sendturn{padding-left:0}#turnsent{margin:0}
 .fact details,.end details{margin:0}.fact .note{margin:0 0 10px}.photos{grid-template-columns:repeat(4,1fr)}@media(max-width:699px){.photos{grid-template-columns:1fr 1fr}}
 @media(min-width:700px){.reading .main{width:auto;min-width:300px}.turn{columns:1}.shelf .lid{max-width:172px}}
-@media(max-width:345px){.fridge{padding-top:20px}.fridge h1{font-size:25px}.ask{font-size:18px}.shelf .lid{max-width:128px}}
+@media(max-width:345px){.fridge{padding-top:20px}.fridge h1{font-size:25px}.ask{font-size:18px}}
 .reading :focus-visible{outline-color:#13201f}
 
 /* 캔 금속 면. 네 캔의 재질이 같아야 점자 말고는 단서가 없다 */
@@ -157,3 +157,5 @@ summary{list-style:none;display:flex;align-items:center;justify-content:space-be
 .quickrow{display:flex;gap:8px}#quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}#quick::-webkit-scrollbar{display:none}#quick button{flex:none;min-height:48px;padding:0 13px;border:1.5px solid #8fa3a0;border-radius:0;background:none;color:inherit;font-size:17px;font-weight:700}#quick button[aria-pressed=true]{background:var(--block);border-color:var(--block);color:#13201f}
 .quickrow .togo{flex:none;min-height:48px;padding:0 6px;border:0;font-size:17px;text-decoration:underline;text-underline-offset:4px}.bar .blind{max-width:none;margin:8px 0 0;min-height:52px;padding:8px 14px}.bar .blind[hidden]{display:none}
 .lit .bar{position:static;background:none}
+.proof{margin:10px 0}.proof summary{font-weight:400;line-height:1.5}.proof summary b{text-decoration:underline;text-underline-offset:4px}
+.proof summary b{white-space:nowrap}.failed{margin:10px 0 0;padding:10px 12px;border:1.5px solid var(--block);color:inherit}.retry{margin:0 0 12px}
