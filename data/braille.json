@@ -26,11 +26,6 @@
    "url": "https://www.khan.co.kr/article/202108312157005",
    "asof": "2021년 보도"
   },
-  "photo-monster": {
-   "title": "쇼핑몰 구매 후기 사진에서 읽음. 직접 찍은 사진으로 바꿀 예정",
-   "url": null,
-   "asof": "사진 판독, 재확인 예정"
-  },
   "photo-demisoda": {
    "title": "출처를 확인하지 못한 사진에서 읽음. 직접 찍은 사진으로 바꿀 예정",
    "url": null,
@@ -75,6 +70,11 @@
    "title": "직접 찍은 삿포로 캔",
    "url": "/photo/sapporo.jpg",
    "asof": "2027-01-01 촬영"
+  },
+  "monster27": {
+   "title": "직접 찍은 몬스터 에너지 캔",
+   "url": "/photo/monster.jpg",
+   "asof": "2027-01-01 확인"
   }
  },
  "products": [
@@ -198,8 +198,9 @@
    "word": "탄산",
    "name": false,
    "level": "product",
-   "source": "photo-monster",
-   "short": "몬스터"
+   "source": "monster27",
+   "short": "몬스터",
+   "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다."
   },
   {
    "id": "narangd",
