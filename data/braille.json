@@ -8,8 +8,8 @@
   },
   "ekorea": {
    "title": "이코리아, 음료 점자 세분화",
-   "url": "http://www.ekoreanews.co.kr/news/articleView.html?idxno=62375",
-   "asof": "2022년 무렵 보도"
+   "url": "https://www.ekoreanews.co.kr/news/articleView.html?idxno=62375",
+   "asof": "2022년 보도"
   },
   "newsis21": {
    "title": "뉴시스, 칠성사이다 브랜드명 점자",
@@ -38,12 +38,7 @@
   },
   "ntoday": {
    "title": "투데이신문, 맥주 점자표기",
-   "url": "http://www.ntoday.co.kr/news/articleView.html?idxno=79751",
-   "asof": "2021년 무렵 보도"
-  },
-  "hk21": {
-   "title": "한국경제, 생수병 점자 표기",
-   "url": "https://www.hankyung.com/economy/article/202104077264g",
+   "url": "https://www.ntoday.co.kr/news/articleView.html?idxno=79751",
    "asof": "2021년 보도"
   },
   "terra27": {
@@ -81,11 +76,12 @@
    "word": "음료",
    "name": false,
    "level": "product",
-   "source": "ekorea",
+   "source": "smedaily",
    "short": "코카",
-   "alias": "(?<!펩시 ?)콜라|코크",
+   "alias": "(?<!펩시[^콜]{0,8})콜라|코크",
    "group": "soda",
-   "not": "미닛메이드"
+   "not": "미닛메이드",
+   "note": "코카콜라가 유통하는 캔은 종류와 관계없이 ‘음료’로 찍힌다는 2023년 보도입니다."
   },
   {
    "id": "pepsi",
@@ -98,7 +94,7 @@
    "source": "pepsi27",
    "note": "캔을 직접 찍어 읽었습니다. ‘탄산’ 4칸뿐이고 제품 이름은 없습니다.",
    "short": "펩시",
-   "alias": "(?<!코카 ?)콜라",
+   "alias": "(?<!코카[^콜]{0,8})콜라",
    "group": "soda"
   },
   {
@@ -109,11 +105,11 @@
    "word": "탄산",
    "name": false,
    "level": "product",
-   "source": "smedaily",
+   "source": "newsis21",
    "swap": "500mL 페트병에는 ‘칠성사이다’라고 찍혀 있습니다.",
    "swap_source": "newsis21",
    "short": "칠성",
-   "alias": "(?<!나랑드 ?)사이다|칠성",
+   "alias": "(?<!나랑드[^사]{0,8})사이다|칠성",
    "group": "soda"
   },
   {
@@ -124,7 +120,7 @@
    "word": "탄산",
    "name": false,
    "level": "product",
-   "source": "smedaily",
+   "source": "newsis21",
    "short": "밀키스",
    "group": "soda"
   },
@@ -133,11 +129,10 @@
    "label": "핫식스",
    "kind": "can",
    "match": "핫식스|hot ?6",
-   "word": null,
+   "word": "탄산",
    "name": false,
-   "level": "company",
-   "source": "ekorea",
-   "company": "롯데칠성음료 캔은 ‘탄산’ 아니면 ‘음료’ 둘 중 하나로 찍힌다는 보도",
+   "level": "product",
+   "source": "khan17",
    "short": "핫식스",
    "group": "energy"
   },
@@ -222,7 +217,7 @@
    "name": null,
    "level": "unverified",
    "short": "나랑드",
-   "alias": "(?<!칠성 ?)사이다",
+   "alias": "(?<!칠성[^사]{0,8})사이다",
    "group": "soda"
   },
   {
@@ -231,11 +226,13 @@
    "kind": "can",
    "match": "트레비(?!어|앙)|trevi",
    "word": null,
-   "name": null,
-   "level": "unverified",
+   "name": false,
+   "level": "company",
    "short": "트레비",
    "group": "soda",
-   "not": "칠성사이다"
+   "not": "칠성사이다",
+   "source": "smedaily",
+   "company": "롯데칠성음료 캔은 ‘탄산’ 아니면 ‘음료’ 둘 중 하나로 찍힌다는 보도"
   },
   {
    "id": "welchs",
@@ -348,11 +345,8 @@
    "kind": "can",
    "match": "칭따오|tsingtao",
    "word": null,
-   "name": false,
-   "level": "product",
-   "source": "ntoday",
-   "none": true,
-   "short": "칭따오",
+   "name": null,
+   "level": "unverified",
    "group": "beer",
    "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
@@ -362,11 +356,8 @@
    "kind": "can",
    "match": "1664|블랑(?!쉐)|blanc(?!he)",
    "word": null,
-   "name": false,
-   "level": "product",
-   "source": "ntoday",
-   "none": true,
-   "short": "블랑",
+   "name": null,
+   "level": "unverified",
    "group": "beer",
    "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
   },
@@ -378,7 +369,7 @@
    "word": "아이시스",
    "name": true,
    "level": "product",
-   "source": "hk21",
+   "source": "ekorea",
    "group": "water"
   },
   {
@@ -387,21 +378,28 @@
    "kind": "can",
    "match": "하이네켄|heineken",
    "word": null,
-   "name": null,
-   "level": "unverified",
+   "name": false,
+   "level": "product",
    "group": "beer",
-   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
+   "none": true,
+   "source": "ntoday",
+   "short": "하이네켄"
   },
   {
    "id": "asahi",
    "label": "아사히",
    "kind": "can",
    "match": "아사히|asahi",
-   "word": null,
-   "name": null,
-   "level": "unverified",
+   "word": "おさけ",
+   "name": false,
+   "level": "product",
    "group": "beer",
-   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
+   "said": "일본 점자 ‘술’",
+   "source": "khan17",
+   "short": "아사히",
+   "note": "일본 점자로 ‘술’이 찍혀 있다는 2017년 보도입니다. 2022년 보도도 같은 내용입니다."
   },
   {
    "id": "samdasoo",
@@ -440,10 +438,14 @@
    "kind": "can",
    "match": "(?<!혼)기린(?!아)|\\bkirin\\b",
    "word": null,
-   "name": null,
-   "level": "unverified",
+   "name": false,
+   "level": "company",
    "group": "beer",
-   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$"
+   "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
+   "said": "일본 점자 ‘술’(회사 기준)",
+   "source": "ekorea",
+   "short": "기린",
+   "company": "기린이 자사 맥주에 ‘술’이라고만 표기한다는 보도"
   },
   {
    "id": "redbull",

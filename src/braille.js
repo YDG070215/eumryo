@@ -35,3 +35,9 @@ export function cells(word) {
   return out;
 }
 export const unicode = (list) => list.map((c) => String.fromCharCode(0x2800 + [...c].reduce((n, d) => n + (1 << (d - 1)), 0))).join('');
+// 캔 뚜껑 위 점자 그림. 처음 화면을 만들 때와, 이름이 찍힌 캔으로 바꿔 볼 때 같이 쓴다.
+export function lidDots(word) {
+  const list = cells(word ?? ''), gap = list.length > 4 ? 21 : 24, left = 100 - (gap * (list.length - 1) + 9) / 2; // 테두리 안에서 가운데로
+  if (list.length > 5) return list.map((c, i) => `<g data-cell="${i}" transform="rotate(${(i - (list.length - 1) / 2) * 16} 100 100)">${[...c].map(Number).map((d) => `<circle cx="${d > 3 ? 104 : 96}" cy="${25 + ((d - 1) % 3) * 8}" r="2.7"/>`).join('')}</g>`).join(''); // 긴 이름은 뚜껑 둘레를 따라 둥글게
+  return list.map((c, i) => `<g data-cell="${i}">${[...c].map(Number).map((d) => `<circle cx="${left + i * gap + (d > 3 ? 9 : 0)}" cy="${33 + ((d - 1) % 3) * 9}" r="2.7"/>`).join('')}</g>`).join('');
+}

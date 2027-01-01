@@ -78,17 +78,17 @@ export function mentions(results, products, week) {
     models: Object.fromEntries(now.flatMap((r) => r.models ?? []).map((m) => [m.model_id, m.name])), products: out };
 }
 
-export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])) });
+export const slim = (d) => ({ week: d.week, questions: d.questions.length, answers: d.answers, braille_words: d.braille_words, products: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.answers])), by: Object.fromEntries(d.products.filter((p) => p.answers).map((p) => [p.id, p.questions])) });
 
 async function main() {
   const key = process.env.GENRANK_API_KEY;
   if (!key) throw new Error('GENRANK_API_KEY가 없습니다. .env.example을 보세요.');
-  const file = new URL('data/week.json', import.meta.url), histFile = new URL('data/history.json', import.meta.url);
+  const file = new URL('data/week.json', import.meta.url), histFile = new URL('data/history.json', import.meta.url), textFile = new URL('data/questions.json', import.meta.url);
   const old = await readFile(file, 'utf8').then(JSON.parse, () => null);
   const { body: runs, left, perMinute } = await get('/runs?language=ko&scope=national&weeks=4', { key });
   const week = runs.runs.filter((r) => r.status === 'completed').map((r) => r.week_start).sort().at(-1);
   if (!week) throw new Error('완료된 측정 주가 없습니다. 이전 자료를 그대로 둡니다.');
-  if (old?.week === week && !process.argv.includes('--force')) return console.log(`${week} 자료가 이미 있습니다. 질문은 요청하지 않았습니다.`);
+  if (old?.week === week && !process.argv.includes('--force') && !process.argv.includes('--history')) return console.log(`${week} 자료가 이미 있습니다. 질문은 요청하지 않았습니다.`);
   if (left < QUESTIONS.length) throw new Error(`오늘 남은 한도 ${left}건 < 필요한 ${QUESTIONS.length}건. 이전 자료를 그대로 둡니다.`);
   const { body } = await get(`/questions/results?language=ko&slugs=${QUESTIONS.join(',')}`, { key });
   const { products } = JSON.parse(await readFile(new URL('data/braille.json', import.meta.url), 'utf8'));
@@ -101,6 +101,10 @@ async function main() {
   const hist = await readFile(histFile, 'utf8').then(JSON.parse, () => []);
   const put = (d) => { const i = hist.findIndex((h) => h.week === d.week); i < 0 ? hist.push(slim(d)) : hist.splice(i, 1, slim(d)); };
   put({ week, ...m });
+  // 질문 문장은 따로 모아 둔다. 지난 주에만 잰 질문도 제품 페이지의 근거 목록에 나온다.
+  const texts = await readFile(textFile, 'utf8').then(JSON.parse, () => ({}));
+  const keepTexts = (list) => { for (const q of list) texts[q.slug] = q.text; return writeFile(textFile, JSON.stringify(texts, null, 1)); };
+  await keepTexts(m.questions);
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1)))); // 지난 주를 받다가 멈춰도 이번 주는 남는다
   const back = Number(process.argv[process.argv.indexOf('--history') + 1]) || 0;
   for (let i = 1; process.argv.includes('--history') && i < back; i++) {
@@ -110,7 +114,9 @@ async function main() {
       try { got.push((await get(`/questions/${slug}/results?language=ko&week=${before}`, { key })).body); } catch (e) { if (e.status !== 404) throw e; } // 404: 그 주에 재지 않은 질문
       used++; await sleep(66000 / perMinute);
     }
-    put({ week: before, ...mentions(got, products, before) });
+    const past = mentions(got, products, before);
+    if (!past.answers) continue; // 잰 질문이 없는 주는 남기지 않는다
+    put({ week: before, ...past }); await keepTexts(past.questions);
     await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1))));
   }
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1))));

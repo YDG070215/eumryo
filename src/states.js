@@ -7,12 +7,13 @@ export const TEXT = {
   error: '자료를 불러오지 못했습니다.',
 };
 export const trying = ['slow', 'empty', 'error'].includes(new URLSearchParams(globalThis.location?.search ?? '').get('try'));
-const forced = new URLSearchParams(globalThis.location?.search ?? '').get('try');
+let forced = new URLSearchParams(globalThis.location?.search ?? '').get('try');
 const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
 
 export async function fetchJson(url) {
-  if (forced === 'slow') await new Promise((r) => setTimeout(r, 5000));
-  if (forced === 'error') throw new Error('HTTP 503');
+  const now = forced; forced = null; // 예시 상태는 한 번만 보여 준다. 다시 시도하면 실제로 불러온다.
+  if (now === 'slow') await new Promise((r) => setTimeout(r, 5000));
+  if (now === 'error') throw new Error('HTTP 503');
   const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
@@ -27,7 +28,8 @@ export async function show(box, work, { loading = TEXT.loading, empty, keep = ''
   say('loading', loading);
   const slow = setTimeout(() => say('slow', TEXT.slow), 2500);
   try {
-    const node = forced === 'empty' ? null : await work();
+    const none = forced === 'empty'; if (none) forced = null;
+    const node = none ? null : await work();
     if (stale()) return; if (node) { box.dataset.state = 'ok'; box.replaceChildren(node); } else say('empty', typeof empty === 'function' ? empty() : empty);
   } catch {
     const retry = el('button', '다시 시도', 'retry'); retry.type = 'button';
