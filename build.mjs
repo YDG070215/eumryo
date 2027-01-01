@@ -257,7 +257,7 @@ async function main() {
   await writeFile(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${w.collected_at.slice(0, 10)}</lastmod></url>`).join('')}</urlset>`);
   await writeFile(out('robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await copyFile(new URL('src/app.js', import.meta.url), out('app.js'));
-  for (const f of ['braille.js', 'dark.js', 'fridge.js', 'states.js']) await copyFile(new URL(`src/${f}`, import.meta.url), out(f));
+  for (const f of ['braille.js', 'dark.js', 'feel.js', 'fridge.js', 'states.js']) await copyFile(new URL(`src/${f}`, import.meta.url), out(f));
   console.log('페이지', urls.length + 1, SITE, facts(list), room(list));
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((e) => { console.error(`빌드 실패: ${e.message}`); process.exit(1); });

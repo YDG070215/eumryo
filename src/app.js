@@ -1,6 +1,7 @@
 import { cells, lidDots } from './braille.js';
 import { assign, marks, memo, why, changed, noAlcohol, tidy } from './fridge.js';
 import { openDark } from './dark.js';
+import { PUNCH, dotsIn, pulse } from './feel.js';
 import { fetchJson, show, stop, trying } from './states.js';
 (() => {
   const $ = (s, r = document) => r.querySelector(s), S = JSON.parse($('#state').textContent);
@@ -12,37 +13,38 @@ import { fetchJson, show, stop, trying } from './states.js';
   const dotsOf = (p) => (named ? p.short : p.word);
 
   // 점자 한 칸마다 짧은 '톡' 소리. 진동이 없는 아이폰에서도 손끝 대신 귀로 칸을 센다.
-  function tick(hz = 1250, len = 0.045) {
+  function tick(hz = 1250, len = 0.045, buzz = pulse([1]), loud = 0.16) {
     try {
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === 'suspended') audio.resume();
       const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-      o.frequency.value = hz; g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+      o.frequency.value = hz; g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + 0.01);
     } catch { /* 소리가 막혀도 글자로 읽힌다 */ }
-    navigator.vibrate?.(12);
+    navigator.vibrate?.(buzz);
   }
+  const bump = (dots) => tick(1250, 0.045, pulse(dots), 0.08 + 0.05 * Math.max(...dots)); // 점이 많은 줄은 더 길게 울리고 더 크게 들린다
   function say(word) {
     if (!('speechSynthesis' in window)) return;
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(word); u.lang = 'ko-KR'; speechSynthesis.speak(u);
   }
-  function touch(cell) { if (cell.classList.contains('on')) return; cell.classList.add('on'); tick(); }
+  function touch(cell, word) { if (cell.classList.contains('on')) return; cell.classList.add('on'); bump(dotsIn(cells(word)[cell.dataset.cell])); }
   function finish(li, aloud) { $('.read', li).textContent = `‘${dotsOf(by[li.dataset.id])}’`; if (aloud) say(dotsOf(by[li.dataset.id])); }
 
   const stopReads = [];
   function bind(li) {
-    const lid = $('.lid', li); let cells = [];
+    const lid = $('.lid', li), word = () => dotsOf(by[li.dataset.id]); let spots = [];
     let down = false, dragged = false, timer;
-    const clear = () => { clearInterval(timer); cells = [...li.querySelectorAll('[data-cell]')]; cells.forEach((c) => c.classList.remove('on')); };
+    const clear = () => { clearInterval(timer); spots = [...li.querySelectorAll('[data-cell]')]; spots.forEach((c) => c.classList.remove('on')); };
     stopReads.push(() => { down = false; clear(); });
-    const at = (x) => cells.forEach((c) => { const b = c.getBoundingClientRect(); if (x >= b.left - 3 && x <= b.right + 3) touch(c); });
+    const at = (x) => spots.forEach((c) => { const b = c.getBoundingClientRect(); if (x >= b.left - 3 && x <= b.right + 3) touch(c, word()); });
     lid.addEventListener('pointerdown', (e) => { down = true; dragged = false; clear(); lid.dataset.x = e.clientX; if (e.pointerType === 'mouse') lid.setPointerCapture(e.pointerId); });
     lid.addEventListener('pointermove', (e) => { if (!down) return; if (Math.abs(e.clientX - lid.dataset.x) > 8) dragged = true; if (dragged) at(e.clientX); });
-    const up = () => { if (down && dragged && cells.filter((c) => c.classList.contains('on')).length >= 3) finish(li, true); down = false; };
+    const up = () => { if (down && dragged && spots.filter((c) => c.classList.contains('on')).length >= 3) finish(li, true); down = false; };
     lid.addEventListener('pointerup', up); lid.addEventListener('pointercancel', () => { down = false; });
     lid.addEventListener('click', (e) => { // 누르기와 키보드. 화면낭독기는 aria-live로 읽으므로 음성은 겹치지 않게 뺀다.
       if (dragged) { dragged = false; return; }
-      clear(); let i = 0; timer = setInterval(() => { touch(cells[i++]); if (i === cells.length) { clearInterval(timer); finish(li, e.detail > 0); } }, 170);
+      clear(); let i = 0; timer = setInterval(() => { touch(spots[i++], word()); if (i === spots.length) { clearInterval(timer); finish(li, e.detail > 0); } }, 170);
     });
     $('.take', li).addEventListener('click', () => { clear(); reveal(li); });
   }
@@ -117,7 +119,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function dark() {
     if (fridge.classList.contains('lit')) { named = false; round++; }
     start(); stopReads.forEach((f) => f());
-    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, josa: jong, tick, say, send,
+    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, josa: jong, tick, bump, say, send,
       lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
       take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
   }
@@ -145,7 +147,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   }
   function stamp(aloud) {
     if (done >= list.length) return;
-    done++; tick(170, 0.11); drawBlank();
+    done++; tick(170, 0.11, PUNCH); drawBlank();
     if (done < list.length) { count.textContent = `${done}칸 찍음, ${list.length - done}칸 남음`; return; }
     const gap = cur.now && !cur.said ? list.length - cells(cur.now).length : 0;
     count.textContent = `‘${cur.name}’ ${list.length}칸.${cur.none ? ' 지금은 점자가 없습니다.' : cur.said ? ' 지금은 일본 점자로 ‘술’이 찍혀 있습니다.' : cur.now ? ` 지금 찍힌 ‘${cur.now}’${jong(cur.now, '과', '와')} ${gap === 0 ? '칸 수가 같습니다.' : `견주면 ${Math.abs(gap)}칸 ${gap < 0 ? '짧습니다.' : '깁니다.'}`}` : cur.label ? ' 지금은 ‘탄산’이나 ‘음료’만 찍혀 있습니다.' : ''}${list.length <= 5 ? ' ‘맥주’가 찍히는 5칸 안에 들어갑니다.' : ''}`;

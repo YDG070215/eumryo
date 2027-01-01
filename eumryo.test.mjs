@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
 import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict, hand, strip, overlap } from './build.mjs';
 import { columns, crossed } from './src/dark.js';
+import { bumps, pulse } from './src/feel.js';
 import { cells, unicode } from './src/braille.js';
 import { assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
@@ -140,4 +141,9 @@ test('한 답에서 점자가 같은 캔이 함께 나온 비율을 센다', () 
 test('화면을 끄고 문지를 때: 점이 있는 줄만, 지나간 만큼 빠짐없이 울린다', () => {
   const c = columns('탄산'); assert.ok(c.length >= 4 && c.every((x, i) => x > 0 && x < 1 && (!i || x > c[i - 1])));
   assert.equal(crossed(c, 0, 1).length, c.length); assert.equal(crossed(c, 1, 0).length, c.length); assert.deepEqual(crossed(c, c[0], c[0]), []);
+});
+test('진동은 점이 있는 줄마다 한 번이고 점이 많을수록 길다', () => {
+  for (const w of ['탄산', '음료', '맥주', '펩시', '몬스터']) assert.equal(bumps(w).length, columns(w).length, w);
+  const [a] = pulse([1]), [b] = pulse([2]), [c] = pulse([3]); assert.ok(a < b && b < c);
+  assert.equal(pulse([1, 3]).length, 3); assert.equal(pulse([1, 3])[2], c);
 });
