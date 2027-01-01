@@ -65,7 +65,7 @@ import { fetchJson, show, stop, trying } from './states.js';
       return section;
     };
     if (named) { // 이름이 찍힌 캔으로 다시 찾은 결과
-      result.append(el('h2', got === target ? `찾던 ${target.label} 맞아요. 이번에는 이름을 읽고 골랐네요.` : `꺼낸 건 ${got.label}${jong(got.label, '이에요', '예요')}. ‘${target.short}’${jong(target.short, '이라고', '라고')} 찍힌 캔이 ${target.label}${jong(target.label, '이에요', '예요')}.`));
+      result.append(el('h2', got === target ? `찾던 ${target.label} 맞아요. 이름이 찍혀 있으니까 고를 수 있네요.` : `꺼낸 건 ${got.label}${jong(got.label, '이에요', '예요')}. ‘${target.short}’${jong(target.short, '이라고', '라고')} 찍힌 캔이 ${target.label}${jong(target.label, '이에요', '예요')}.`));
       const model = fold('계산 근거 보기', el('p', `이름이 찍혔다고 치고 바꿔 본 캔이에요. 지금은 AI가 캔을 100번 추천해도 이렇게 고를 수 있는 건 ${pct(S.now)}번뿐이에요. 이름 ${S.todo}개가 더 찍히면 ${pct(S.after)}번으로 늘어요.`), basis());
       result.append(photo('terra', '제가 직접 찍은 테라 캔이에요. 뚜껑 하나에 ‘테라’ 4칸이랑 ‘맥주’ 5칸이 들어가 있어요.'));
       const go = el('a', `이 캔에 ‘${target.short}’ 직접 찍어 보기`, 'main'), back = el('button', '다른 음료 찾기', 'plain'); go.href = '#press'; go.addEventListener('click', () => choose(nameOf(target.id)));
@@ -80,7 +80,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     }
     result.append(el('p', `${got.word !== target.word ? `‘${target.word}’${jong(target.word, '이', '가')} 찍힌 캔: ` : ''}${same.map((p) => p.label).join(', ')}`, 'same'));
     const both = got !== target && S.pairs[[got.id, target.id].sort().join(',')];
-    if (both) { const line = el('p', `AI가 ${got.label}${jong(got.label, '과', '와')} ${target.label}${jong(target.label, '을', '를')} 같이 추천한 답이 `), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `이나 돼요. (GenRank, ${S.span})`); result.append(line); }
+    if (both) { const line = el('p', `AI가 ${got.label}${jong(got.label, '과', '와')} ${target.label}${jong(target.label, '을', '를')} 같이 추천한 ${both >= 50 ? '답이' : '답은'} `), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `${both >= 50 ? '이나 돼요' : '이에요'}. (GenRank, ${S.span})`); result.append(line); }
     result.append(el('p', `‘${target.word}’만 읽어서는 어느 게 ${target.label}인지 알 수가 없어요.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `제가 직접 찍은 ${target.label} 캔이에요. ‘${target.word}’만 찍혀 있어요.`));
     const proof = fold('AI가 한 말이랑 근거 보기', el('p', `${S.lead ? `제가 점자를 확인한 캔 중에서, AI가 많이 추천한 1위부터 ${S.lead}위까지 이름이 찍힌 건 하나도 없어요. ` : ''}캔을 100번 추천하면 이름을 읽을 수 있는 건 ${pct(S.now)}번뿐이에요.`), basis());
@@ -88,7 +88,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     if (target.quote) { // AI가 이 음료를 두고 실제로 한 말
       const q = el('blockquote'), c = el('cite', `${target.quote.by}, ${S.week} 측정 주, `), a = el('a', 'GenRank 원문'); a.href = target.quote.url; c.append(a); q.append(el('p', target.quote.text), c); proof.append(q);
     }
-    const alt = target.swap, swap = alt ? el('a', alt.id === target.id ? `${alt.label}${jong(alt.label, '은', '는')} 500mL 페트병에 이름이 찍혀 있어요` : `${S.week} 측정 주에 AI가 같은 질문에서 ${alt.n}번 추천한 ${alt.label}${jong(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있어요`, 'plain') : el('p', `AI가 ${target.label}${jong(target.label, '과', '와')} 같이 추천한 것 중에는 이름이 찍힌 제품이 없었어요.`);
+    const alt = target.swap, swap = alt ? el('a', alt.id === target.id ? `${alt.label}${jong(alt.label, '은', '는')} 500mL 페트병에 이름이 찍혀 있어요` : `${S.week} 측정 주에 AI가 같은 질문에서 ${alt.n}번 추천한 ${alt.label}${jong(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있어요`, 'plain') : el('p', `${S.week} 측정 주에 AI가 ${target.label}${jong(target.label, '과', '와')} 같은 질문에서 추천한 것 중에는 이름이 찍힌 제품이 없었어요.`);
     if (alt) swap.href = alt.url && alt.id !== target.id ? alt.url : `/p/${alt.id}/`; // 횟수를 적은 문장은 GenRank의 그 브랜드로 보낸다
     const sort = el('a', '집에서는 고무줄로 구별하기', 'plain'); sort.href = '#home'; sort.addEventListener('click', (e) => { e.preventDefault(); showSample(same); openBag(); });
     const help = el('button', '가게에서 보여 줄 문장', 'plain'), again = el('button', '다른 음료 찾기', 'plain'); help.type = again.type = 'button';
@@ -120,7 +120,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function dark() {
     if (fridge.classList.contains('lit')) { named = false; round++; }
     start(); stopReads.forEach((f) => f());
-    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, pair: (id) => ({ n: S.pairs[[id, target.id].sort().join(',')] ?? 0, url: S.cans.find((c) => c.id === target.id).cat, span: S.span }), tick, bump, say, send,
+    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, wake: () => tick(1250, 0.02, 0, 0.002), pair: (id) => ({ n: S.pairs[[id, target.id].sort().join(',')] ?? 0, url: S.cans.find((c) => c.id === target.id).cat, span: S.span }), tick, bump, say, send,
       lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
       take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
   }
@@ -310,6 +310,9 @@ import { fetchJson, show, stop, trying } from './states.js';
         const li = el('li'), a = el('a', p.label); a.href = `/p/${p.id}/`; li.append(a, `: ${p.feel}. ${p.swap ?? ''}`);
         if (info[p.id] && (sample || !bag.some((x) => x.id === p.id))) { const b = el('button', '담기', 'add'); b.type = 'button'; b.setAttribute('aria-label', `${p.label} 담기`); b.addEventListener('click', () => { if (!put(p.id)) return; const ok = el('span', ' 담았어요.'); ok.tabIndex = -1; b.replaceWith(ok); ok.focus({ preventScroll: true }); }); li.append(b); }
         ul.append(li);
+      }
+      if (hits.length === 1 && okLabel(text) && text !== hits[0].label) { // 제로나 다른 맛을 따로 담는다
+        const li = el('li'); li.append(button(`‘${text}’${jong(text, '으로', '로')} 따로 담기`, 'add', () => { if (put(mineId(text), text)) li.replaceChildren(el('span', '담았어요. 뚜껑의 점자를 골라 주세요.')); })); ul.append(li);
       }
       return ul;
     }, { loading: '제품을 찾고 있어요.', empty: '제가 아는 제품이 없네요. 펩시나 카스처럼 제품 이름을 하나만 넣어 보세요.', keep: '넣은 글은 안 지워졌어요.' });

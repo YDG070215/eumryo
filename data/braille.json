@@ -121,6 +121,7 @@
   },
   {
    "id": "chilsung-cider",
+   "recent": true,
    "genrank": "칠성사이다",
    "label": "칠성사이다",
    "kind": "can",
@@ -151,6 +152,7 @@
   },
   {
    "id": "hot6",
+   "recent": true,
    "genrank": "핫식스",
    "label": "핫식스",
    "kind": "can",
@@ -243,6 +245,7 @@
   },
   {
    "id": "narangd",
+   "recent": true,
    "genrank": "나랑드-사이다-제로",
    "label": "나랑드사이다",
    "kind": "can",
@@ -517,6 +520,7 @@
   },
   {
    "id": "redbull",
+   "recent": true,
    "genrank": "레드불",
    "label": "레드불",
    "kind": "can",
