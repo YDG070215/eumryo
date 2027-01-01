@@ -137,4 +137,4 @@ summary{list-style:none;display:flex;align-items:center;justify-content:space-be
 /* 이름 찍기: 찍을 자리가 보이게. 보내는 단추는 고르는 단추와 다르게 */
 .dots .wait{fill:none;stroke:#465857;stroke-width:1.2}.dots .up{fill:#13201f}.bench .lid{max-width:252px}#own button,.home form button{background:var(--ink);color:#fff;border:0;border-radius:0;font-weight:700;padding:0 18px}
 .canpic{width:40px;height:68px}.canpic .side{fill:#dce4e2;stroke:#758684;stroke-width:1.25}.canpic .top{fill:#b4c3c0;stroke:#758684}.canpic .band{stroke:#7a5900}.bag li{gap:14px}
-#clearbag,#share{margin-left:16px}
+#copybag,#copy{margin-right:16px}
