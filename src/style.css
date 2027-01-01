@@ -87,3 +87,18 @@ h1,h2{letter-spacing:-.02em}.shelf .read{font:400 23px/1.2 var(--can);min-height
 @media(min-width:700px){.reading .main{width:auto;min-width:300px}.turn{columns:1}.shelf .lid{max-width:172px}}
 @media(max-width:345px){.fridge{padding-top:20px}.fridge h1{font-size:25px}.ask{font-size:18px}.shelf .lid{max-width:128px}}
 .reading :focus-visible{outline-color:#13201f}
+
+/* 캔 금속 면. 네 캔의 재질이 같아야 점자 말고는 단서가 없다 */
+.fridge:not(.lit) .rim{fill:url(#metal);stroke:#91a3a3;stroke-width:2}.fridge:not(.lit) .well{fill:#303e40}.fridge:not(.lit) .panel{fill:#37474a}.fridge:not(.lit) .tab{fill:url(#pull)}.fridge:not(.lit) .dots circle{fill:#d5dfdd}.fridge:not(.lit) .dots .on circle{fill:#fff}.take:active{color:var(--block)}
+/* 결과: 한 문장과 사진이 먼저, 근거는 접어 둔다 */
+.result .choice{margin:0 0 6px;color:#46575a}.result h2{font-size:28px;line-height:1.35}.result .same{font-weight:700;margin:12px 0 0;font-size:16px}.result .main{width:100%;min-height:56px;text-align:center;margin-bottom:16px}.result details{border-top:1px solid var(--line)}.result .plain{padding-inline:0;margin-right:16px}.result details .plain{display:block;text-align:left}.result .card{font-size:26px}.result .when{margin-top:0}.lit .lid:disabled{opacity:1}
+/* 산 캔 고르기: 두 줄 목록과 체크 표시 */
+.home .names{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.home .names button{display:flex;align-items:center;justify-content:space-between;min-height:52px;border:0;border-bottom:1px solid #6d7f7c;padding:10px 8px;text-align:left;font-weight:500;background:none;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.home .names button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}.home .names button[aria-pressed=true]::after{content:"";width:6px;height:12px;margin:0 4px 4px;border:solid var(--block);border-width:0 2px 2px 0;transform:rotate(45deg);flex:none}
+@media(min-width:700px){.home .names{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:699px){.top li{grid-template-columns:24px minmax(0,1fr) auto 52px;gap:6px;font-size:16px}.top li span{font-size:15px}.top li>a:last-child{font-variant-numeric:tabular-nums}}
+@media(max-width:345px){.top li{grid-template-columns:22px 1fr auto}.top li span{grid-column:2;grid-row:2}.top li>a:last-child{grid-column:3;grid-row:1}}
+/* 이름 찍기와 결론 */
+.press h3{margin:28px 0 10px;font-size:19px}.photo{max-width:320px;margin:0 0 24px}.bench .lid{max-width:280px}#own{padding-top:18px;border-top:1px solid var(--line)}#own input{width:0}
+.end .headline-number{display:block;font:400 clamp(52px,15vw,84px)/1.1 var(--can);margin-bottom:10px;white-space:nowrap}.end .headline-number strong{font-weight:400;color:var(--block)}.end h2{font-size:clamp(22px,6vw,30px)}.bars i{height:14px}.bars b{font-size:22px}
+button,select,summary{min-height:48px}.take{min-height:48px}::placeholder{color:#50605e;opacity:1}main :focus-visible{outline-color:#0b5d73}.fridge:not(.lit) :focus-visible,.end :focus-visible{outline-color:var(--block)}.reading :focus-visible{outline-color:#13201f}

@@ -28,10 +28,12 @@ import { fetchJson, show, stop, trying } from './states.js';
   function touch(cell) { if (cell.classList.contains('on')) return; cell.classList.add('on'); tick(); }
   function finish(li, aloud) { $('.read', li).textContent = `‘${dotsOf(by[li.dataset.id])}’`; if (aloud) say(dotsOf(by[li.dataset.id])); }
 
+  const stopReads = [];
   function bind(li) {
     const lid = $('.lid', li); let cells = [];
     let down = false, dragged = false, timer;
     const clear = () => { clearInterval(timer); cells = [...li.querySelectorAll('[data-cell]')]; cells.forEach((c) => c.classList.remove('on')); };
+    stopReads.push(() => { down = false; clear(); });
     const at = (x) => cells.forEach((c) => { const b = c.getBoundingClientRect(); if (x >= b.left - 3 && x <= b.right + 3) touch(c); });
     lid.addEventListener('pointerdown', (e) => { down = true; dragged = false; clear(); lid.dataset.x = e.clientX; if (e.pointerType === 'mouse') lid.setPointerCapture(e.pointerId); });
     lid.addEventListener('pointermove', (e) => { if (!down) return; if (Math.abs(e.clientX - lid.dataset.x) > 8) dragged = true; if (dragged) at(e.clientX); });
@@ -46,38 +48,49 @@ import { fetchJson, show, stop, trying } from './states.js';
 
   function reveal(li) {
     const got = by[li.dataset.id], same = S.shelf.filter((p) => p.word === target.word);
+    stopReads.forEach(stop => stop());
     fridge.classList.add('lit'); li.classList.add('picked');
     shelf.querySelectorAll('li').forEach((x) => { const p = by[x.dataset.id]; $('.read', x).textContent = p.label; $('.lid', x).disabled = true; });
     result.replaceChildren();
     const pct = (n) => Math.round((n / S.all) * 100), when = `${S.span}, ${S.weeks}개 측정 주`;
     const photo = (id, text) => { const f = el('figure', '', 'proofpic'), i = el('img'); i.src = `/photo/${id}.jpg`; i.alt = text; i.width = i.height = 150; f.append(i, el('figcaption', text)); return f; };
     const basis = () => { const p = el('p', `${when} 기준, 점자를 확인한 캔을 AI가 권한 ${S.all.toLocaleString('ko')}번 중 ${S.now.toLocaleString('ko')}번. `, 'when'), a = el('a', '근거 보기'); a.href = '#proof'; a.addEventListener('click', () => { $('#proof').open = true; }); p.append(a); return p; };
+    const fold = (label, ...items) => {
+      const section = el('details');
+      section.append(el('summary', label), ...items);
+      return section;
+    };
     if (named) { // 이름이 찍힌 캔으로 다시 찾은 결과
       result.append(el('h2', got === target ? `찾던 ${target.label}입니다. 이번에는 이름을 읽고 골랐습니다.` : `꺼낸 것은 ${got.label}입니다. ‘${target.short}’${jong(target.short, '이라고', '라고')} 찍힌 캔이 ${target.label}입니다.`));
-      result.append(el('p', `이름이 찍혔다고 보고 바꿔 본 캔입니다. 지금은 AI가 캔을 100번 권해도 이렇게 고를 수 있는 것은 ${pct(S.now)}번이고, 이름 ${S.todo}개가 찍히면 ${pct(S.after)}번이 됩니다.`), basis(), photo('terra', '직접 찍은 테라 캔. 한 뚜껑에 ‘테라’ 4칸과 ‘맥주’ 5칸이 들어가 있습니다.'));
+      const model = fold('계산 근거 보기', el('p', `이름이 찍혔다고 보고 바꿔 본 캔입니다. 지금은 AI가 캔을 100번 권해도 이렇게 고를 수 있는 것은 ${pct(S.now)}번이고, 이름 ${S.todo}개가 찍히면 ${pct(S.after)}번이 됩니다.`), basis());
+      result.append(photo('terra', '직접 찍은 테라 캔. 한 뚜껑에 ‘테라’ 4칸과 ‘맥주’ 5칸이 들어가 있습니다.'));
       const go = el('a', `이 캔에 ‘${target.short}’ 직접 찍어 보기`, 'main'), back = el('button', '다른 음료 찾기', 'plain'); go.href = '#press'; go.addEventListener('click', () => choose(nameOf(target.id)));
-      back.type = 'button'; back.addEventListener('click', () => { named = false; round++; start(); ask.scrollIntoView({ block: 'center' }); ask.focus({ preventScroll: true }); });
-      result.append(go, back); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' }); return;
+      back.type = 'button'; back.addEventListener('click', () => { named = false; round++; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
+      result.append(go, model, back); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' }); return;
     }
-    result.append(el('h2', got === target ? `찾던 ${target.label}입니다. 점자로는 알 수 없었습니다.` : `꺼낸 것은 ${got.label}입니다.`));
-    result.append(el('p', got !== target && got.word !== target.word
-      ? `${got.label}에는 ‘${got.word}’, ${target.label}에는 ‘${target.word}’${jong(target.word, '이라고', '라고')} 찍혀 있습니다. 그래도 ‘${target.word}’ 캔은 이 선반에만 ${same.length}개입니다.`
-      : `${same.map((p) => p.label).join(', ')}에는 모두 ‘${target.word}’${jong(target.word, '이라고만', '라고만')} 찍혀 있습니다. 점자로는 가를 수 없습니다.`));
+    result.append(el('p', got === target ? `찾던 ${target.label}입니다.` : `꺼낸 것은 ${got.label}입니다.`, 'choice'));
+    if (got.word !== target.word) {
+      result.append(el('h2', `${got.label}에는 ‘${got.word}’, ${target.label}에는 ‘${target.word}’${jong(target.word,'이','가')} 찍혀 있습니다.`));
+    } else {
+      result.append(el('h2', `${same.length === 3 ? '세' : same.length + '개'} 캔 모두 ‘${target.word}’\u2060${jong(target.word, '이라고', '라고')} 적혀 있습니다.`));
+    }
+    result.append(el('p', same.map((p) => p.label).join(', '), 'same'));
+    result.append(el('p', `‘${target.word}’만 읽어서는 이 중 ${target.label}${jong(target.label,'을','를')} 구별할 수 없습니다.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `직접 찍은 ${target.label} 캔. ‘${target.word}’만 찍혀 있습니다.`));
-    result.append(el('p', `${S.lead ? `점자를 확인한 캔 중 AI가 많이 권한 1위부터 ${S.lead}위까지 이름이 찍힌 것은 하나도 없습니다. ` : ''}캔을 100번 권하면 이름이 읽히는 것은 ${pct(S.now)}번입니다.`), basis());
+    const proof = fold('AI 추천 원문과 조사 근거', el('p', `${S.lead ? `점자를 확인한 캔 중 AI가 많이 권한 1위부터 ${S.lead}위까지 이름이 찍힌 것은 하나도 없습니다. ` : ''}캔을 100번 권하면 이름이 읽히는 것은 ${pct(S.now)}번입니다.`), basis());
     const stamp = el('a', `이 캔에 ‘${nameOf(target.id).name}’ 찍어 보기`, 'plain'); stamp.href = '#press'; stamp.addEventListener('click', () => choose(nameOf(target.id)));
     if (target.quote) { // AI가 이 음료를 두고 실제로 한 말
-      const q = el('blockquote'), c = el('cite', `${target.quote.by}, ${S.week} 측정 주, `), a = el('a', 'GenRank 원문'); a.href = target.quote.url; c.append(a); q.append(el('p', target.quote.text), c); result.append(q);
+      const q = el('blockquote'), c = el('cite', `${target.quote.by}, ${S.week} 측정 주, `), a = el('a', 'GenRank 원문'); a.href = target.quote.url; c.append(a); q.append(el('p', target.quote.text), c); proof.append(q);
     }
     const alt = target.swap, swap = alt ? el('a', alt.id === target.id ? `${alt.label}는 500mL 페트병에 이름이 찍혀 있습니다` : `${S.week} 측정 주에 AI가 같은 질문에서 ${alt.n}번 권한 ${alt.label}${jong(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있습니다`, 'plain') : el('p', `AI가 ${target.label}${jong(target.label, '과', '와')} 함께 권한 것 중에는 이름이 찍힌 제품이 없었습니다.`);
     if (alt) swap.href = `/p/${alt.id}/`;
-    const sort = el('a', '집에서는 고무줄로 가르기', 'main'); sort.href = '#home'; sort.addEventListener('click', () => showSample(same));
+    const sort = el('a', '집에서는 고무줄로 가르기', 'plain'); sort.href = '#home'; sort.addEventListener('click', () => showSample(same));
     const help = el('button', '가게에서 보여 줄 문장', 'plain'), again = el('button', '다른 음료 찾기', 'plain'); help.type = again.type = 'button';
     const card = el('p', `${target.label} 캔을 찾고 있어요. 점자로는 구별이 안 돼서요. 하나만 집어 주시겠어요?`, 'card'); card.hidden = true;
     help.addEventListener('click', () => { card.hidden = !card.hidden; help.setAttribute('aria-expanded', String(!card.hidden)); if (!card.hidden) card.scrollIntoView({ block: 'nearest' }); });
-    again.addEventListener('click', () => { round++; start(); ask.scrollIntoView({ block: 'center' }); ask.focus({ preventScroll: true }); });
-    const redo = el('button', '이름이 찍힌 캔으로 다시 찾기', 'main'); redo.type = 'button'; redo.addEventListener('click', () => { named = true; start(); ask.scrollIntoView({ block: 'center' }); ask.focus({ preventScroll: true }); });
-    sort.className = 'plain'; result.append(redo, sort, stamp, swap, help, again, card); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' });
+    again.addEventListener('click', () => { round++; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
+    const redo = el('button', '이름이 찍힌 캔으로 다시 찾기', 'main'); redo.type = 'button'; redo.addEventListener('click', () => { named = true; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
+    result.append(redo, proof, fold('집과 가게에서 구별하는 방법', swap, sort, help, card), stamp, again); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' });
   }
 
   function start() {
