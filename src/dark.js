@@ -77,7 +77,7 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
       const sent = el('p'); sent.setAttribute('role', 'status');
       if (why) sheet.append(el('p', why, 'why'));
       if (both) sheet.append(both);
-      sheet.prepend(h); sheet.append(el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`, 'small'), btn('사진이랑 근거 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
+      sheet.prepend(h); sheet.append(el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`, 'small'), btn(named ? '사진이랑 근거 보기' : '우리 집 캔도 구별해 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
         btn('결과 보내기', 'plain', () => send(`${named ? '캔에 이름이 찍혔다고 치고, ' : ''}까만 화면에서 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
     }

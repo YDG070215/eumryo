@@ -1,5 +1,5 @@
 import { cells, lidDots } from './braille.js';
-import { quick, assign, marks, memo, why, changed, noAlcohol, tidy } from './fridge.js';
+import { watch, said, quick, assign, marks, memo, why, changed, noAlcohol, tidy } from './fridge.js';
 import { openDark } from './dark.js';
 import { PUNCH, dotsIn, pulse } from './feel.js';
 import { fetchJson, show, stop, trying } from './states.js';
@@ -97,13 +97,12 @@ import { fetchJson, show, stop, trying } from './states.js';
     }
     const alt = target.swap, swap = alt ? el('a', alt.id === target.id ? `${alt.label}${jong(alt.label, '은', '는')} 500mL 페트병에 이름이 찍혀 있어요` : `${S.week} 측정 주에 AI가 같은 질문에서 ${alt.n}번 추천한 ${alt.label}${jong(alt.label, '은', '는')} ${alt.pet ? '500mL 페트병에 ' : ''}이름이 찍혀 있어요`, 'plain') : el('p', `${S.week} 측정 주에 AI가 ${target.label}${jong(target.label, '과', '와')} 같은 질문에서 추천한 것 중에는 이름이 찍힌 제품이 없었어요.`);
     if (alt) swap.href = alt.url && alt.id !== target.id ? alt.url : `/p/${alt.id}/`; // 횟수를 적은 문장은 GenRank의 그 브랜드로 보낸다
-    const sort = el('a', '집에서는 고무줄로 구별하기', 'plain'); sort.href = '#home'; sort.addEventListener('click', (e) => { e.preventDefault(); showSample(same); openBag(); });
     const help = el('button', '가게에서 보여 줄 문장', 'plain'), again = el('button', '다른 음료 찾기', 'plain'); help.type = again.type = 'button';
     const card = el('p', `${target.label} 캔을 찾고 있는데, 점자로는 구별이 안 돼요. 하나만 집어 주시겠어요?`, 'card'); card.hidden = true;
     help.addEventListener('click', () => { card.hidden = !card.hidden; help.setAttribute('aria-expanded', String(!card.hidden)); if (!card.hidden) card.scrollIntoView({ block: 'nearest' }); });
     again.addEventListener('click', () => { round++; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
-    const redo = el('button', '이름이 찍힌 캔으로 다시 찾기', 'main'); redo.type = 'button'; redo.addEventListener('click', () => { named = true; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
-    result.append(redo, proof, fold('집과 가게에서 구별하는 방법', swap, sort, help, card), stamp, again); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' });
+    const redo = el('button', '이름이 찍힌 캔으로 다시 찾기', 'plain'); redo.type = 'button'; redo.addEventListener('click', () => { named = true; start(); fridge.scrollIntoView(); ask.focus({ preventScroll: true }); });
+    result.append(atHome(), redo, proof, fold('가게에서 구별하는 방법', swap, help, card), stamp, again); result.hidden = false; result.focus({ preventScroll: true }); result.scrollIntoView({ block: 'nearest' });
   }
 
   function start() {
@@ -250,7 +249,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function setRead(id, read) { justOut = ''; const x = bag.find((o) => o.id === id); x.read = read; x.band = null; settle(); drawBag(); if (read !== null) sayCan(id); [...$('#bag').children].find((li) => li.dataset.id === id)?.querySelector('a, button')?.focus(); }
   function drawBag() {
     const p = marks(bag.map(full)), sum = $('#bagsum'), top = $('#mynote'), item = (c, n, ...kids) => { const li = el('li'), t = el('div'), a = el('span', c.label, 'mineof'); li.dataset.id = c.id; t.append(a, ' ', ...kids); li.append(canPic(n), t); return li; };
-    document.querySelectorAll('#cans button, #quick button').forEach((b) => b.setAttribute('aria-pressed', String(!sample && bag.some((x) => x.id === b.dataset.id))));
+    document.querySelectorAll('#cans button, #mine button').forEach((b) => b.setAttribute('aria-pressed', String(!sample && bag.some((x) => x.id === b.dataset.id))));
     $('#bag').replaceChildren(...p.rows.map((r) => {
       const text = `${why(r)}${r.twins && r.read === '?' ? ', 같은 모양인지 몰라서 나눠 뒀어요' : r.twins ? (r.read === '' ? `, 점자 없는 캔 ${r.twins + 1}종` : `, 점자가 같은 캔 ${r.twins + 1}종`) : ', 점자가 같은 캔 없음'}${r.band && !r.twins ? '. 이미 감은 고무줄은 그대로 두세요' : ''}`;
       const li = item(r, r.band, el('b', r.band ? `고무줄 ${r.band}개` : '그대로 두기', r.band ? 'bandn' : ''), el('small', text));
@@ -272,11 +271,31 @@ import { fetchJson, show, stop, trying } from './states.js';
     const mine = sample ? 0 : bag.length, word = blocked ? '이 기기에 저장을 못 했어요. 닫기 전에 메모를 복사해 두세요.'
       : news.length ? `점자 자료가 바뀌었어요. ${news.map((n) => `${n.label} ${n.before} → ${n.feel}`).join(', ')}. 고무줄을 다시 확인해 주세요.` : '';
     const line = p.rows.filter((r) => r.band).map((r) => `${r.label} 고무줄 ${r.band}개`).join(', ') || (p.rows.length ? '고무줄은 안 감아도 돼요' : '');
-    top.textContent = word; top.hidden = !word; $('#togo').textContent = mine ? '자세히' : '다른 캔';
+    top.textContent = word; top.hidden = !word; 
     // 첫 화면의 한 줄 답. 다시 온 사람에게는 지난번 결과부터 보인다.
-    $('#quickline').textContent = quick({ rows: mine ? p.rows : [], todo: mine ? p.todo : [] }, { fresh, gone: justOut, josa: jong });
+    const line1 = $('#mineline'); if (line1) line1.textContent = quick({ rows: mine ? p.rows : [], todo: mine ? p.todo : [] }, { fresh, gone: justOut, josa: jong });
     $('#bandline').textContent = !bag.length || sample ? '사 온 캔을 누르면 고무줄 수가 여기 나와요.' : line || '뚜껑의 점자를 골라 주세요.';
-    if (word) sum.append(` ${word}`);
+    drawWatch(); if (word) sum.append(` ${word}`);
+  }
+  const names = (list, n = 3) => list.slice(0, n).map((c) => c.label.replace(' 에너지', '')).join(', ') + (list.length > n ? ` 외 ${list.length - n}종` : '');
+  const risky = () => sample ? [] : watch(marks(bag.map(full)).rows, S.cans);
+  function drawWatch() { // 다시 올 이유: 집에 있는 캔과 점자가 같은, 아직 안 산 캔
+    const box = $('#watch'), list = risky(), hint = $('#minewatch'); box.hidden = !list.length;
+    if (hint) hint.textContent = list.length ? `담아 뒀어요. 다음에 장 볼 때 헷갈릴 캔은 ${names(list.flatMap((g) => g.cans))}${jong(names(list.flatMap((g) => g.cans)), '이에요', '예요')}.` : '';
+    if (!list.length) return;
+    box.replaceChildren(el('h3', '장 볼 때 헷갈릴 캔'), ...list.flatMap((g) => { const ul = el('ul');
+      ul.append(...g.cans.slice(0, 5).map((c) => { const li = el('li'); li.append(el('b', c.label), ' '); if (c.wk) { const a = el('a', `AI가 ${c.wk}번 추천`); a.href = c.url; li.append(a); } return li; }));
+      return [el('p', `우리 집 ${names(g.mine.map((label) => ({ label })), 2)}${jong(names(g.mine.map((label) => ({ label })), 2), '과', '와')} 점자가 같아요. ${said({ read: g.read })}`), ul]; }), el('p', `추천 횟수는 GenRank ${S.week} 측정 주예요. 매주 바뀌어요.`, 'note'));
+  }
+  function drawAgain() { // 다시 온 사람에게 맨 위에서 한 줄로 알린다
+    const b = $('#again'), list = risky(), mine = sample ? 0 : bag.length; b.hidden = !mine; $('#togo b').textContent = mine ? '새로 산 캔 담기' : '장 봐 온 캔 담기'; if (!mine) return;
+    const cans = list.flatMap((g) => g.cans); b.replaceChildren(el('small', `우리 집 캔: ${names(bag.map(full))}`), el('b', cans.length ? `장 볼 때 헷갈릴 캔: ${names(cans)}` : '아직 헷갈릴 캔이 없어요. 새로 산 캔도 담아 보세요.'));
+  }
+  function atHome() { // 꺼내 본 결과 바로 아래에서 집에 있는 캔으로 잇는다
+    const box = el('div', '', 'athome'), row = el('div', '', 'names'), same = S.cans.filter((c) => c.read === target.word), list = [...same, ...S.cans.filter((c) => c.read !== target.word)].slice(0, 6), line = el('p', '', 'mineline'), hint = el('p'), more = el('button', '다른 캔도 담기', 'plain');
+    row.id = 'mine'; line.id = 'mineline'; hint.id = 'minewatch'; line.setAttribute('role', 'status'); more.type = 'button'; more.addEventListener('click', openBag);
+    row.append(...list.map((c) => { const b = el('button', c.label.replace(' 에너지', '')); b.type = 'button'; b.dataset.id = c.id; b.addEventListener('click', () => put(c.id)); return b; }));
+    box.append(el('h3', '집에도 이런 캔이 있나요?'), row, line, hint, more); queueMicrotask(drawBag); return box;
   }
   // 담겼으면 true. 12종이 넘으면 담지 않고 알린다.
   function put(id, label) {
@@ -290,11 +309,10 @@ import { fetchJson, show, stop, trying } from './states.js';
   function showSample(list) { if (bag.length) return; sample = true; bag = list.map((p) => ({ id: p.id, feel: '', read: null, band: null })); settle(); drawBag(); live(); }
   // 첫 화면에서 바로 쓰기: 고무줄 도구를 그 자리에서 올리고, 닫으면 아래 구역에 도로 놓는다. 도구는 하나뿐이라 고른 캔이 어긋나지 않는다.
   const bagbox = $('#bagbox'), tool = $('#tool'), spot = tool.nextSibling, home = tool.parentNode;
-  function openBag() { if (!bagbox.showModal) return home.scrollIntoView(); $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
-  bagbox.addEventListener('close', () => { home.insertBefore(tool, spot); $('#togo').focus({ preventScroll: true }); });
-  $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#bagdone').addEventListener('click', () => bagbox.close());
+  let last = null; function openBag() { last = document.activeElement; if (!bagbox.showModal) return home.scrollIntoView(); $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
+  bagbox.addEventListener('close', () => { home.insertBefore(tool, spot); drawAgain(); last?.focus({ preventScroll: true }); });
+  $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#again').addEventListener('click', openBag); $('#bagdone').addEventListener('click', () => bagbox.close());
   $('#cans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
-  $('#quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
   $('#clearbag').addEventListener('click', () => { fresh = true; justOut = ''; sample = false; bag = []; news = []; saveBag(); drawBag(); live(); tell(''); $('#bagsum').focus(); });
   $('#copybag').addEventListener('click', async () => { const text = memo(marks(bag.map(full))); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
   // 고른 캔을 이번 주 AI가 얼마나 추천했는지 새 자료에서 읽는다
@@ -330,6 +348,6 @@ import { fetchJson, show, stop, trying } from './states.js';
     }, { loading: '제품을 찾고 있어요.', empty: '제가 아는 제품이 없네요. 펩시나 카스처럼 제품 이름을 하나만 넣어 보세요.', keep: '넣은 글은 안 지워졌어요.' });
   }
   $('#form').addEventListener('submit', (e) => { e.preventDefault(); search(); });
-  settle(); drawBag(); live();
+  settle(); drawBag(); drawAgain(); live();
   if (trying && !bag.length) { $('#live').scrollIntoView({ block: 'center' }); showSample(S.shelf); } // ?try=로 열면 그 상태를 바로 보여 준다
 })();
