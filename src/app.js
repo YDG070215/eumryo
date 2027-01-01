@@ -314,7 +314,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#again').addEventListener('click', openBag); $('#bagdone').addEventListener('click', () => bagbox.close());
   $('#cans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
   $('#clearbag').addEventListener('click', () => { fresh = true; justOut = ''; sample = false; bag = []; news = []; saveBag(); drawBag(); live(); tell(''); $('#bagsum').focus(); });
-  $('#copybag').addEventListener('click', async () => { const text = memo(marks(bag.map(full))); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
+  $('#copybag').addEventListener('click', async () => { const near = risky().flatMap((g) => g.cans), text = memo(marks(bag.map(full))) + (near.length ? `\n장 볼 때 헷갈릴 캔: ${near.map((c) => c.label).join(', ')}` : ''); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
   // 고른 캔을 이번 주 AI가 얼마나 추천했는지 새 자료에서 읽는다
   const live = () => bag.length ? show($('#live'), async () => {
     const d = await load(), hit = d.products.filter((p) => bag.some((x) => x.id === p.id) && p.answers).sort((x, y) => y.answers - x.answers); if (!hit.length) return null;
