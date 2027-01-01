@@ -64,7 +64,7 @@ import { fetchJson, show, stop, trying } from './states.js';
       ? `${got.label}에는 ‘${got.word}’, ${target.label}에는 ‘${target.word}’${jong(target.word, '이라고', '라고')} 찍혀 있습니다. 그래도 ‘${target.word}’ 캔은 이 선반에만 ${same.length}개입니다.`
       : `${same.map((p) => p.label).join(', ')}에는 모두 ‘${target.word}’${jong(target.word, '이라고만', '라고만')} 찍혀 있습니다. 점자로는 가를 수 없습니다.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `직접 찍은 ${target.label} 캔. ‘${target.word}’만 찍혀 있습니다.`));
-    result.append(el('p', `점자를 확인한 캔을 AI가 100번 권하면 이름이 읽히는 것은 ${pct(S.now)}번뿐입니다.`), basis());
+    result.append(el('p', `${S.lead ? `점자를 확인한 캔 중 AI가 많이 권한 1위부터 ${S.lead}위까지 이름이 찍힌 것은 하나도 없습니다. ` : ''}캔을 100번 권하면 이름이 읽히는 것은 ${pct(S.now)}번입니다.`), basis());
     const stamp = el('a', `이 캔에 ‘${nameOf(target.id).name}’ 찍어 보기`, 'plain'); stamp.href = '#press'; stamp.addEventListener('click', () => choose(nameOf(target.id)));
     if (target.quote) { // AI가 이 음료를 두고 실제로 한 말
       const q = el('blockquote'), c = el('cite', `${target.quote.by}, ${S.week} 측정 주, `), a = el('a', 'GenRank 원문'); a.href = target.quote.url; c.append(a); q.append(el('p', target.quote.text), c); result.append(q);
@@ -88,11 +88,11 @@ import { fetchJson, show, stop, trying } from './states.js';
     items.forEach((li, i) => { li.classList.remove('picked'); $('.dots', li).innerHTML = lidDots(dotsOf(by[li.dataset.id])); $('.read', li).textContent = '\u00a0'; $('.lid', li).disabled = false;
       $('.lid', li).setAttribute('aria-label', `${i + 1}번 캔 점자 읽기`); $('.take', li).setAttribute('aria-label', `${i + 1}번 캔 꺼내기`); shelf.append(li); });
     if (!round && !named) return; // 처음 화면은 첫 HTML 그대로 둔다
-    const n = el('a', `${target.total}번`); n.href = `/p/${target.id}/#sum`; n.setAttribute('aria-label', `${target.label} ${target.total}번. 질문별, 주별 근거 보기`); const src = el('a', 'GenRank 원문', 'src'); src.href = target.url;
+    const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.setAttribute('aria-label', `${target.label} ${target.total}번. GenRank에서 보기`); note.append('AI가 ', n, ` 권한 음료입니다. GenRank, ${S.span}`);
     if (named) ask.replaceChildren('네 캔에 모두 이름이 찍혔다고 보고 바꿨습니다. 다시 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 주세요.`);
-    else ask.replaceChildren(`최근 ${S.weeks}주(${S.span}) AI가 `, n, ' 권한 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 주세요. 캔 위 점자를 누르거나 옆으로 문지르면 적힌 말을 읽어 드립니다. `, src);
+    else ask.replaceChildren('캔 위 점자를 문질러 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요. `, note);
   }
-  [...shelf.children].forEach(bind); start();
+  [...shelf.children].forEach(bind); start(); shelf.addEventListener('pointerdown', () => shelf.classList.add('felt'), { once: true }); // 한 번 만지면 손가락 안내를 멈춘다
   document.querySelectorAll('a[href="#proof"]').forEach((a) => a.addEventListener('click', () => { $('#proof').open = true; }));
 
   // 이름 찍기: 누를 때마다 점자 한 칸
@@ -216,7 +216,7 @@ import { fetchJson, show, stop, trying } from './states.js';
       + (p.todo.length ? ` ${p.todo.length}종은 뚜껑을 봐야 합니다.` : '');
     const empty = !bag.length || sample, a = el('a', empty ? '다른 캔 고르기' : `내 냉장고 ${bag.length}종 보기`); a.href = '#home'; a.hidden = came;
     const bands = p.rows.filter((r) => r.band).map((r) => `${r.label} 고무줄 ${r.band}개`).join(', ');
-    top.replaceChildren(el('span', empty ? '감을 고무줄 수가 여기 나옵니다.'
+    top.replaceChildren(el('span', empty ? '점자가 같은 캔에 감을 고무줄 수가 나옵니다.'
       : blocked ? '이 기기에 저장하지 못했습니다. 닫기 전에 메모를 복사해 두세요.'
       : news.length ? `점자 자료가 바뀌었습니다: ${news.map((n) => `${n.label} ${n.before} → ${n.feel}`).join(', ')}. 고무줄을 다시 확인해 주세요.`
         : came && !touched ? '지난번에 고른 그대로입니다. 새로 산 캔만 더하세요.'

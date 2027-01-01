@@ -108,3 +108,14 @@ test('빈 문장이 든 설명이나 잘린 숫자가 페이지에 없다', asyn
   const fs = await import('node:fs'), root = new URL('public/', import.meta.url);
   for (const f of fs.readdirSync(root, { recursive: true }).filter((x) => x.endsWith('index.html'))) assert.doesNotMatch(fs.readFileSync(new URL(f, root), 'utf8').replace(/<style>[\s\S]*?<\/style>/, ''), /부른 \.|undefined|NaN|null번|>번</, f);
 });
+
+test('제품 횟수를 보여 주는 곳은 모두 그 브랜드의 GenRank 페이지로 이어진다', async () => {
+  const { readFile, readdir } = await import('node:fs/promises'), b = JSON.parse(await readFile('data/braille.json', 'utf8')).products;
+  assert.deepEqual(b.filter((p) => !p.genrank).map((p) => p.id), []);
+  const files = ['public/index.html', ...(await readdir('public/c')).map((d) => `public/c/${d}/index.html`), ...(await readdir('public/p')).map((d) => `public/p/${d}/index.html`)];
+  for (const f of files) {
+    const h = (await readFile(f, 'utf8')).replace(/<script[\s\S]*?<\/script>/g, '');
+    const inside = [...h.matchAll(/<a [^>]*href="(\/p\/[^"]*)"[^>]*>[\d,]+번<\/a>/g)].map((m) => m[1]);
+    assert.deepEqual(inside, [], f);
+  }
+});

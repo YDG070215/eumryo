@@ -85,6 +85,7 @@
  "products": [
   {
    "id": "coca-cola",
+   "genrank": "코카콜라-오리지널",
    "label": "코카콜라",
    "kind": "can",
    "match": "코카.?콜라|coca.?cola",
@@ -100,6 +101,7 @@
   },
   {
    "id": "pepsi",
+   "genrank": "펩시-제로슈거-라임향",
    "label": "펩시",
    "kind": "can",
    "match": "펩시|pepsi",
@@ -114,6 +116,7 @@
   },
   {
    "id": "chilsung-cider",
+   "genrank": "칠성사이다",
    "label": "칠성사이다",
    "kind": "can",
    "match": "칠성 ?사이다",
@@ -130,6 +133,7 @@
   },
   {
    "id": "milkis",
+   "genrank": "밀키스",
    "label": "밀키스",
    "kind": "can",
    "match": "밀키스|milkis",
@@ -142,6 +146,7 @@
   },
   {
    "id": "hot6",
+   "genrank": "핫식스",
    "label": "핫식스",
    "kind": "can",
    "match": "핫식스|hot ?6",
@@ -154,6 +159,7 @@
   },
   {
    "id": "buldak",
+   "genrank": "불닭볶음면",
    "label": "불닭볶음면",
    "kind": "cup",
    "match": "불닭볶음면|까르보불닭",
@@ -165,6 +171,7 @@
   },
   {
    "id": "samyang",
+   "genrank": "삼양라면",
    "label": "삼양라면",
    "kind": "cup",
    "match": "삼양라면",
@@ -176,6 +183,7 @@
   },
   {
    "id": "jin",
+   "genrank": "오뚜기-진라면",
    "label": "진라면",
    "kind": "cup",
    "match": "진라면",
@@ -188,6 +196,7 @@
   },
   {
    "id": "yeul",
+   "genrank": "열라면",
    "label": "열라면",
    "kind": "cup",
    "match": "(^|[^마])열라면",
@@ -200,6 +209,7 @@
   },
   {
    "id": "shin",
+   "genrank": "농심-신라면",
    "label": "신라면",
    "kind": "cup",
    "match": "신라면",
@@ -213,6 +223,7 @@
   },
   {
    "id": "monster",
+   "genrank": "몬스터",
    "label": "몬스터 에너지",
    "kind": "can",
    "match": "(?<!아트 ?|진저 ?)몬스터|(?<!art ?)monster",
@@ -226,6 +237,7 @@
   },
   {
    "id": "narangd",
+   "genrank": "나랑드-사이다-제로",
    "label": "나랑드사이다",
    "kind": "can",
    "match": "나랑드",
@@ -240,6 +252,7 @@
   },
   {
    "id": "trevi",
+   "genrank": "트레비",
    "label": "트레비",
    "kind": "can",
    "match": "트레비(?!어|앙)|trevi",
@@ -254,6 +267,7 @@
   },
   {
    "id": "welchs",
+   "genrank": "웰치스-제로",
    "label": "웰치스",
    "kind": "can",
    "match": "웰치스|welch",
@@ -267,6 +281,7 @@
   },
   {
    "id": "demisoda",
+   "genrank": "데미소다",
    "label": "데미소다",
    "kind": "can",
    "match": "데미소다",
@@ -280,6 +295,7 @@
   },
   {
    "id": "terra",
+   "genrank": "테라",
    "label": "테라",
    "kind": "can",
    "match": "(^|\\s)테라(?!로사|브루)|\\bterra\\b(?! real)",
@@ -294,6 +310,7 @@
   },
   {
    "id": "cass",
+   "genrank": "카스-프레시",
    "label": "카스",
    "kind": "can",
    "match": "(^|\\s)카스(?!테라)|\\bcass\\b",
@@ -308,6 +325,7 @@
   },
   {
    "id": "sapporo",
+   "genrank": "sapporo-2",
    "label": "삿포로",
    "kind": "can",
    "match": "삿포로|sapporo",
@@ -323,6 +341,7 @@
   },
   {
    "id": "hite",
+   "genrank": "하이트",
    "label": "하이트",
    "kind": "can",
    "match": "하이트(?!진로)|\\bhite\\b",
@@ -336,6 +355,7 @@
   },
   {
    "id": "kelly",
+   "genrank": "켈리",
    "label": "켈리",
    "kind": "can",
    "match": "켈리|\\bkelly\\b",
@@ -349,6 +369,7 @@
   },
   {
    "id": "kloud",
+   "genrank": "클라우드",
    "label": "클라우드",
    "kind": "can",
    "match": "클라우드|\\bkloud\\b",
@@ -362,6 +383,7 @@
   },
   {
    "id": "tsingtao",
+   "genrank": "칭따오",
    "label": "칭따오",
    "kind": "can",
    "match": "칭따오|tsingtao",
@@ -377,6 +399,7 @@
   },
   {
    "id": "blanc",
+   "genrank": "크로넨버그-1664-블랑",
    "label": "1664 블랑",
    "kind": "can",
    "match": "1664|블랑(?!쉐)|blanc(?!he)",
@@ -392,6 +415,7 @@
   },
   {
    "id": "icis",
+   "genrank": "아이시스",
    "label": "아이시스",
    "kind": "pet",
    "match": "아이시스|icis",
@@ -403,6 +427,7 @@
   },
   {
    "id": "heineken",
+   "genrank": "하이네켄",
    "label": "하이네켄",
    "kind": "can",
    "match": "하이네켄|heineken",
@@ -417,6 +442,7 @@
   },
   {
    "id": "asahi",
+   "genrank": "아사히-슈퍼-드라이",
    "label": "아사히",
    "kind": "can",
    "match": "아사히|asahi",
@@ -432,6 +458,7 @@
   },
   {
    "id": "samdasoo",
+   "genrank": "삼다수",
    "label": "제주삼다수",
    "kind": "pet",
    "match": "삼다수",
@@ -442,6 +469,7 @@
   },
   {
    "id": "pocari",
+   "genrank": "포카리스웨트",
    "label": "포카리스웨트",
    "kind": "can",
    "match": "(?<!비타)포카리|pocari",
@@ -455,6 +483,7 @@
   },
   {
    "id": "hoegaarden",
+   "genrank": "호가든",
    "label": "호가든",
    "kind": "can",
    "match": "호가든|hoegaarden",
@@ -466,6 +495,7 @@
   },
   {
    "id": "kirin",
+   "genrank": "기린-이치방",
    "label": "기린 이치방",
    "kind": "can",
    "match": "(?<!혼)기린(?!아)|\\bkirin\\b",
@@ -481,6 +511,7 @@
   },
   {
    "id": "redbull",
+   "genrank": "레드불",
    "label": "레드불",
    "kind": "can",
    "match": "레드불|red ?bull",
@@ -495,6 +526,7 @@
   },
   {
    "id": "baeksansoo",
+   "genrank": "농심-백산수",
    "label": "백산수",
    "kind": "pet",
    "match": "백산수",
