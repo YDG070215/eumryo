@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
@@ -129,7 +130,7 @@ test('첫 질문 구역은 그 주 API 답의 제품과 손끝에 읽히는 말�
   for (const x of q.items) assert.ok(week.products.find((p) => p.id === x.id).questions[q.slug] > 0, x.id);
 });
 test('손끝에 읽히는 말: 모르면 모름, 점자가 없으면 그림도 없다', () => {
-  assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, said: '일본 점자 ‘술’' })], ['모름', '점자 없음', '탄산', '술, 일본 점자']);
+  assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, word: 'おさけ', said: '일본 점자 ‘술’' }), hand({ name: false, kind: 'cup', said: '2022년 보도에서는 점자 없음' })], ['모름', '점자 없음', '탄산', '술, 일본 점자', '점자 없음']);
   assert.equal(strip(undefined), ''); assert.equal(strip('탄산').match(/<circle/g).length, 10);
 });
 test('한 답에서 점자가 같은 캔이 함께 나온 비율을 센다', () => {
@@ -146,4 +147,9 @@ test('진동은 점이 있는 줄마다 한 번이고 점이 많을수록 길다
   for (const w of ['탄산', '음료', '맥주', '펩시', '몬스터']) assert.equal(bumps(w).length, columns(w).length, w);
   const [a] = pulse([1]), [b] = pulse([2]), [c] = pulse([3]); assert.ok(a < b && b < c);
   assert.equal(pulse([1, 3]).length, 3); assert.equal(pulse([1, 3])[2], c);
+});
+
+test('일본 점자라고 적는 것은 실제로 おさけ가 찍힌 제품뿐이다', () => {
+  const list = JSON.parse(readFileSync(new URL('data/braille.json', import.meta.url), 'utf8')).products;
+  for (const p of list) assert.equal(hand(p) === '술, 일본 점자', p.word === 'おさけ', p.id);
 });

@@ -79,7 +79,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     }
     result.append(el('p', same.map((p) => p.label).join(', '), 'same'));
     const both = got !== target && S.pairs[[got.id, target.id].sort().join(',')];
-    if (both) result.append(el('p', `AI가 ${S.weeks}주 동안 이 둘을 같이 추천한 답이 ${both}편이나 돼요.`));
+    if (both) { const line = el('p', 'AI가 이 둘을 같이 추천한 답이 '), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `이나 돼요. (GenRank, ${S.span})`); result.append(line); }
     result.append(el('p', `‘${target.word}’만 읽어서는 어느 게 ${target.label}인지 알 수가 없어요.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `제가 직접 찍은 ${target.label} 캔이에요. ‘${target.word}’만 찍혀 있어요.`));
     const proof = fold('AI가 한 말이랑 근거 보기', el('p', `${S.lead ? `제가 점자를 확인한 캔 중에서, AI가 많이 추천한 1위부터 ${S.lead}위까지 이름이 찍힌 건 하나도 없어요. ` : ''}캔을 100번 추천하면 이름을 읽을 수 있는 건 ${pct(S.now)}번뿐이에요.`), basis());
@@ -106,7 +106,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     items.forEach((li, i) => { li.classList.remove('picked'); $('.dots', li).innerHTML = lidDots(dotsOf(by[li.dataset.id])); $('.read', li).textContent = '\u00a0'; $('.lid', li).disabled = false;
       $('.lid', li).setAttribute('aria-label', `${i + 1}번 캔 점자 읽기`); $('.take', li).setAttribute('aria-label', `${i + 1}번 캔 꺼내기`); shelf.append(li); });
     if (!round && !named) return; // 처음 화면은 첫 HTML 그대로 둔다
-    const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.setAttribute('aria-label', `${target.label} ${target.total}번. GenRank에서 보기`); note.append('AI가 ', n, ` 추천한 음료예요. GenRank, ${S.span}`);
+    const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.setAttribute('aria-label', `${target.label} ${target.total}번. GenRank에서 보기`); const from = el('a', 'GenRank'); from.href = S.cans.find((c) => c.id === target.id).cat; note.append('AI가 ', n, ' 추천한 음료예요. ', from, `, ${S.span}`);
     if (named) ask.replaceChildren('이번에는 네 캔에 다 이름을 찍어 놨어요. 다시 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요.`);
     else ask.replaceChildren('캔 위 점자를 문질러 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요. `, note);
   }
@@ -213,7 +213,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   $('#q').addEventListener('change', (e) => { const on = byhand.getAttribute('aria-pressed') === 'true'; q = S.qs[e.target.value]; drawTurn(); flip(on); });
   $('#q').value = '0'; // 뒤로 왔을 때 브라우저가 남겨 둔 선택과 화면이 어긋나지 않게 한다
   $('#sendturn').addEventListener('click', async () => {
-    const text = `“${q.text}”\nAI가 추천한 이름: ${q.items.map((x) => x.label).join(', ')}\n손끝으로 읽으면: ${q.items.map((x) => x.hand).join(' / ')}\n(GenRank ${S.week} 측정 주)`, url = `${location.origin}/#questions`;
+    const text = `“${q.text}”\nAI가 추천한 이름: ${q.items.map((x) => x.label).join(', ')}\n손끝으로 읽으면: ${q.items.map((x) => x.hand).join(' / ')}\n(GenRank ${S.week} 측정 주)`, url = `${location.origin}/q/${q.slug}/`;
     if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(`${text}\n${url}`); $('#turnsent').textContent = '답을 복사했어요.'; } catch { $('#turnsent').textContent = `복사가 안 되네요. 직접 복사해 주세요: ${text}`; }
   });
@@ -257,7 +257,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     }));
     $('#bagtools').hidden = !bag.length; $('#bagcopied').textContent = ''; $('#copybag').hidden = !p.rows.length;
     sum.textContent = (sample ? '위 선반에 있던 캔으로 보여 드리는 예시예요. ' : '') + (!bag.length ? '아직 고른 캔이 없어요. 사 온 캔을 눌러 주세요.'
-      : p.mixed ? `${p.mixed}종은 점자가 ${p.rows.some((x) => x.read === '?' && x.twins) ? '같거나, 같은지 알 수가 없어요' : '똑같아요'}. 아래처럼 고무줄을 감아 두면 손끝으로 구별할 수 있어요.` : p.rows.length ? p.banded ? '지금은 점자가 같은 캔이 없어요. 이미 감은 고무줄은 그냥 두세요.' : p.rows.length > 1 ? `${p.rows.length}종 다 점자가 달라요. 그냥 넣으면 돼요.` : '아직 점자가 같은 캔은 없어요. 그냥 넣으면 돼요.' : '')
+      : p.mixed ? `${p.mixed}종은 점자가 ${p.rows.some((x) => x.read === '?' && x.twins) ? '같거나, 같은지 알 수가 없어요' : p.kinds > 1 ? '같은 캔이 따로 있어요' : '똑같아요'}. 아래처럼 고무줄을 감아 두면 손끝으로 구별할 수 있어요.` : p.rows.length ? p.banded ? '지금은 점자가 같은 캔이 없어요. 이미 감은 고무줄은 그냥 두세요.' : p.rows.length > 1 ? `${p.rows.length}종 다 점자가 달라요. 그냥 넣으면 돼요.` : '아직 점자가 같은 캔은 없어요. 그냥 넣으면 돼요.' : '')
       + (p.todo.length ? ` ${p.todo.length}종은 뚜껑을 봐야 알 수 있어요.` : '');
     const empty = !bag.length || sample, a = el('a', empty ? '다른 캔 고르기' : `내 냉장고 ${bag.length}종 보기`); a.href = '#home'; a.hidden = came;
     const bands = p.rows.filter((r) => r.band).map((r) => `${r.label}에 고무줄 ${r.band}개`).join(', ');

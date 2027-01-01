@@ -13,6 +13,8 @@ export const crossed = (cols, a, b) => cols.flatMap((x, i) => (x > Math.min(a, b
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const btn = (text, cls, run) => { const b = el('button', text, cls); b.type = 'button'; b.addEventListener('click', run); return b; };
 
+// 불을 켜서 본 자리 그대로면 답을 아니까, 다시 찾을 때는 캔을 섞는다.
+const mix = (list) => list.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 // cans: [{ id, label, word }] 네 개. take(id)는 꺼낸 캔으로 원래 화면의 결과를 연다.
 export function openDark({ cans, target, josa, lid, tick, bump, say, take, send }) {
   const box = el('dialog', '', 'dark'), close = () => box.close();
@@ -66,7 +68,7 @@ export function openDark({ cans, target, josa, lid, tick, bump, say, take, send 
       for (const s of trail) if (s.length > 1) { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('points', s.map(([x, y]) => `${(x * r.width).toFixed(1)},${(y * r.height).toFixed(1)}`).join(' ')); path.append(l); }
       field.append(path); corner.remove(); live.textContent = '';
       const sent = el('p'); sent.setAttribute('role', 'status');
-      sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', intro),
+      sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
         btn('결과 보내기', 'plain', () => send(`화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
     }

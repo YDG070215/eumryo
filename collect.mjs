@@ -29,7 +29,7 @@ export class ApiError extends Error {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// 분당 한도(RATE_LIMITED)는 Retry-After만큼 한 번 기다린다. 하루·한 달 한도(QUOTA_EXCEEDED)는 기다리지 않고 멈춘다.
+// 분당 한도(RATE_LIMITED)는 Retry-After만큼 기다렸다가 최대 3번까지 시도한다. 하루·한 달 한도(QUOTA_EXCEEDED)는 기다리지 않고 멈춘다.
 export async function get(path, { key, fetchFn = fetch, wait = sleep, tries = 3 }) {
   for (let i = 1; ; i++) {
     let res;
