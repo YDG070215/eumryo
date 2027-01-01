@@ -19,9 +19,9 @@ document.addEventListener('click', async (e) => {
   const td = a.closest('td'), at = td?.closest('tr') ?? a.closest('.photos') ?? a.closest('li, p'), box = el('div', '', 'sum'); let out = box;
   const shut = () => { out.remove(); a.setAttribute('aria-expanded', 'false'); a.focus({ preventScroll: true }); };
   if (td) { out = el('tr', '', 'sumrow'); const cell = el('td'); cell.colSpan = at.cells.length; cell.append(box); out.append(cell); at.after(out); } else if (at.tagName === 'LI') at.append(box); else at.after(box);
-  a.sum = out; a.setAttribute('aria-expanded', 'true'); box.tabIndex = -1; box.append(el('p', '불러오고 있어요.'));
-  const close = el('button', '접기', 'plain'); close.type = 'button'; close.addEventListener('click', shut);
+  a.sum = out; a.setAttribute('aria-expanded', 'true'); box.tabIndex = -1; const wait = el('p', '불러오고 있어요.'), close = el('button', '접기', 'plain'); close.type = 'button'; close.addEventListener('click', shut); box.append(wait, close);
+  const slow = setTimeout(() => { wait.textContent = '평소보다 오래 걸리고 있어요. 조금만 기다려 주세요.'; }, 2500);
   try { const d = await load(); box.replaceChildren(); fill(box, d, a.dataset.sum, a.dataset.k); }
   catch { const p = el('p', '목록을 못 불러왔어요. '), g = el('a', 'GenRank에서 보기'); g.href = a.href; p.append(g); box.replaceChildren(p); }
-  box.append(close); if (out.isConnected) box.focus({ preventScroll: true });
+  clearTimeout(slow); box.append(close); if (out.isConnected) box.focus({ preventScroll: true });
 });
