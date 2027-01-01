@@ -159,7 +159,7 @@ export function home(w, list, css) {
   </linearGradient>
 </defs></svg>
 <ul class="shelf" id="shelf">${shelf.map((p, i) => `<li data-id="${p.id}"><button class="lid" type="button" aria-label="${i + 1}번 캔 점자 읽기">${lid(p.word)}</button><p class="read" aria-live="polite">&nbsp;</p><button class="take" type="button" aria-label="${i + 1}번 캔 꺼내기">꺼내기</button></li>`).join('')}</ul>
-<p id="mynote" hidden></p><div class="bar"><button type="button" class="blind" id="blind" hidden>까만 화면에서 찾기</button><div class="mybox" id="mybox"><a class="togo" id="togo" href="#home">장 봐 온 캔 구별하기</a></div></div>
+<p id="mynote" hidden></p><div class="bar"><div class="mybox" id="mybox"><p id="quickline" role="status">장 봐 온 캔이 있나요? 이름을 눌러 보세요.</p><div class="quickrow"><div id="quick" role="group" aria-label="장 봐 온 캔">${cans.slice(0, 8).map((p) => `<button type="button" data-id="${p.id}" aria-pressed="false">${esc(p.label.replace(' 에너지', ''))}</button>`).join('')}</div><a class="togo" id="togo" href="#home">다른 캔</a></div></div><button type="button" class="blind" id="blind" hidden>까만 화면에서 찾기</button></div>
 <div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만져 보려면 자바스크립트를 켜야 해요. 아래 표랑 제품별 페이지는 그냥 보셔도 돼요.</p></noscript>${w.failed ? `<p class="note" role="status">${esc(w.failed.at.slice(0, 10))}에 ${w.failed.code ? `GenRank API 오류(${esc(w.failed.code)})` : '수집 오류'}로 새 자료를 못 받았어요. 지금 보시는 건 ${w.week} 측정 주 자료예요. 다음 월요일에 다시 받아 올게요.</p>` : ''}<p id="old" class="note" hidden></p>
 </section>
 <section class="reading" id="questions"><h2>AI가 추천한 이름을 손끝으로 읽으면</h2>
