@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
 import { esc, facts, lid, room, byQuestion, swapFor, ending } from './build.mjs';
 import { cells, unicode } from './src/braille.js';
+import { marks, memo, changed } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
 
 test('분당 한도는 기다렸다가 다시 부른다', async () => {
@@ -55,3 +56,12 @@ test('결론은 AI 추천 횟수로 지금과 바꾼 뒤를 견준다', () => {
   assert.deepEqual([e.all, e.now, e.after, e.todo.length, e.pct(e.now), e.pct(e.after)], [100, 10, 50, 1, 10, 50]);
 });
 test('일본 점자 おさけ는 세 칸이다', () => assert.deepEqual(cells('おさけ'), ['24', '156', '1246']));
+test('점자가 같은 캔만 고무줄로 가른다', () => {
+  const c = (id, read) => ({ id, label: id, read }), m = marks([c('a', '탄산'), c('t', '테라'), c('b', '탄산'), c('x', null), c('d', '탄산')]);
+  assert.deepEqual(m.rows.map((r) => [r.id, r.bands, r.twins]), [['a', 0, 2], ['b', 1, 2], ['d', 2, 2], ['t', 0, 0]]);
+  assert.deepEqual([m.bands, m.mixed, m.todo.length], [3, 3, 1]); assert.match(memo(m), /b: 고무줄 1개.*\n/);
+});
+test('지난번과 점자 자료가 달라진 캔만 알린다', () => {
+  const now = { a: { id: 'a', feel: '‘탄산’' }, b: { id: 'b', feel: '‘펩시’' } };
+  assert.deepEqual(changed([{ id: 'a', feel: '‘탄산’' }, { id: 'b', feel: '‘탄산’' }, { id: 'gone', feel: 'x' }], now).map((x) => x.id), ['b']);
+});

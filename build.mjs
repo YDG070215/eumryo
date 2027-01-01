@@ -1,6 +1,7 @@
 // data/week.json, data/history.json(GenRank) + data/braille.json(점자 보도) -> public/ 정적 페이지
 import { readFile, writeFile, mkdir, rm, copyFile, cp } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { existsSync } from 'node:fs';
 import { cells } from './src/braille.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -39,8 +40,9 @@ export const feel = (p) => p.level === 'unverified' ? '아직 확인 못 함'
   : p.said ?? (p.none ? '점자 없음' : p.word ? `‘${p.word}’` : p.name ? '제품 이름' : p.kind === 'cup' ? '점자 없음' : '‘탄산’ 또는 ‘음료’');
 
 export function lid(word) {
-  const dots = cells(word ?? '').map((c, i) => `<g data-cell="${i}">${[...c].map(Number).map((d) => {
-    const x = 57 + i * 24 + (d > 3 ? 9 : 0), y = 33 + ((d - 1) % 3) * 9;
+  const list = cells(word ?? ''), gap = list.length > 4 ? 21 : 24, left = 100 - (gap * (list.length - 1) + 9) / 2; // 테두리 안에서 가운데로
+  const dots = list.map((c, i) => `<g data-cell="${i}">${[...c].map(Number).map((d) => {
+    const x = left + i * gap + (d > 3 ? 9 : 0), y = 33 + ((d - 1) % 3) * 9;
     return `<circle cx="${x}" cy="${y}" r="2.7"/>`;
   }).join('')}</g>`).join('');
   return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="rim" cx="100" cy="100" r="97"/><circle class="well" cx="100" cy="100" r="86"/>
@@ -48,10 +50,12 @@ export function lid(word) {
 <path class="tab" d="M48 115c0-18 14-24 34-22l34 6c10 2 14 8 14 16s-4 14-14 16l-34 6c-20 2-34-4-34-22z"/><ellipse class="hole" cx="70" cy="115" rx="13" ry="12"/><circle class="rivet" cx="112" cy="115" r="8"/><g class="dots">${dots}</g></svg>`;
 }
 
+// 제품과 질문마다 og.cjs로 만든 공유 그림. 새로 생긴 질문은 다음에 만들 때까지 기본 그림을 쓴다.
+const ogOf = (path) => { const f = `og${path.replace(/\/$/, '').replaceAll('/', '-')}.png`; return path !== '/' && existsSync(new URL(`static/${f}`, import.meta.url)) ? f : 'og.png'; };
 const page = ({ title, desc, path, body, script = '', css }) => `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">
-<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="${SITE}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta property="og:locale" content="ko_KR"><meta property="og:image" content="${SITE}/${ogOf(path)}"><meta property="og:image:alt" content="${esc(title)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e1617"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1617'/%3E%3Cg fill='%23dfe8e6'%3E%3Ccircle cx='11' cy='16' r='3'/%3E%3Ccircle cx='21' cy='8' r='3'/%3E%3Ccircle cx='21' cy='24' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <style>${css}</style></head><body>${body}${script}</body></html>`;
 
@@ -90,13 +94,23 @@ export function home(w, list, css) {
   const t = targets[0], qs = byQuestion(w, list);
   const names = list.filter((p) => p.short && p.name === false).map((p) => ({ id: p.id, label: p.label, name: p.short, now: p.word, none: p.none, said: p.said, answers: p.total, n: cells(p.short).length })), rm = room(list), en = ending(list), named = list.filter((p) => p.kind === 'can' && p.name && p.total), dim = list.filter((p) => p.level === 'unverified' && p.total);
   names.sort((a, b) => (b.n <= rm.fit) - (a.n <= rm.fit) || b.answers - a.answers); // 5칸 안에 들어가는 이름부터
-  const state = { week: w.week, weeks: w.span.weeks, shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, total: p.total, swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, now: en.now, all: en.all, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
+  const cans = list.filter((p) => p.kind === 'can' && p.total).sort((a, b) => b.total - a.total), next = new Date(Date.parse(w.week) + 8 * 864e5);
+  const state = { cans: cans.map((p) => ({ id: p.id, label: p.label, feel: feel(p), read: p.level === 'unverified' ? null : p.word ?? (p.none ? '' : null) })), week: w.week, weeks: w.span.weeks, shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, total: p.total, swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, now: en.now, all: en.all, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
   const body = `<main><section class="fridge" id="fridge">
 <h1>AI가 추천한 음료, 눈&nbsp;감고 고를 수 있을까요?</h1>
-<p class="who">점자로 음료를 고르는 사람이 편의점 냉장고 앞에서 만지는 것을 그대로 옮겼습니다.</p>
-<p class="ask" id="ask">${w.span.weeks}주 동안 AI가 <a href="${Q(Object.keys(t.questions)[0])}">${t.total}번</a> 권한 <b>${esc(t.label)}</b>${josa(t.label, '을', '를')} 찾아 주세요. 캔 위 점자를 문지르면 적힌 말을 읽어 드립니다.</p>
+<p class="who">점자로 음료를 고르는 사람의 가족이, 장 봐 온 캔을 냉장고에 넣기 전에 엽니다.</p>
+<p class="mybox" id="mybox"><a href="#home">산 캔 담기</a><span>다음에 열면 여기서 고무줄 개수와 바뀐 점자를 봅니다.</span></p>
+<p class="ask" id="ask">${w.span.weeks}주 동안 AI가 <a href="${Q(Object.keys(t.questions)[0])}">${t.total}번</a> 권한 <b>${esc(t.label)}</b>${josa(t.label, '을', '를')} 찾아 주세요. 캔 위 점자를 옆으로 문지르면 적힌 말을 읽어 드립니다.</p>
 <ul class="shelf" id="shelf">${shelf.map((p, i) => `<li data-id="${p.id}"><button class="lid" type="button" aria-label="${i + 1}번 캔 점자 읽기">${lid(p.word)}</button><p class="read" aria-live="polite">&nbsp;</p><button class="take" type="button" aria-label="${i + 1}번 캔 꺼내기">꺼내기</button></li>`).join('')}</ul>
-<div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만지는 체험에는 자바스크립트가 필요합니다. 아래 표와 제품별 페이지는 그대로 볼 수 있습니다.</p></noscript><p id="old" class="note" hidden></p></section>
+<div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만지는 체험에는 자바스크립트가 필요합니다. 아래 표와 제품별 페이지는 그대로 볼 수 있습니다.</p></noscript>${w.failed ? `<p class="note" role="status">${esc(w.failed.at.slice(0, 10))}에 GenRank API 오류(${esc(w.failed.code)})로 새 자료를 받지 못해 ${w.week} 측정 주 자료를 보여 드립니다.</p>` : ''}<p id="old" class="note" hidden></p></section>
+<section class="home" id="home"><h2>방금 산 캔을 고르세요. 고무줄 몇 개면 갈리는지 알려 드립니다.</h2>
+<p>점자가 같은 캔이 둘 이상이면 하나는 그대로 두고, 나머지에 고무줄을 1개, 2개씩 감습니다.</p>
+<div id="cans" role="group" aria-label="산 캔"><div class="names">${cans.slice(0, 12).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div>
+<details class="more"><summary>다른 캔 ${cans.length - 12}종 더 보기</summary><div class="names">${cans.slice(12).map((p) => `<button type="button" aria-pressed="false" data-id="${p.id}">${esc(p.label)}</button>`).join('')}</div></details></div>
+<p class="lead" id="bagsum" role="status">아직 고른 캔이 없습니다. 방금 산 캔을 눌러 주세요.</p><ul class="bag" id="bag"></ul>
+<div id="live" role="status"></div><div id="bagtools" hidden><button type="button" class="main" id="copybag">냉장고 메모 복사</button><button type="button" class="plain" id="clearbag">비우기</button><p id="bagcopied" role="status"></p></div>
+<form id="form"><label for="answer">AI에게 받은 추천이나 제품 이름으로 찾기</label><textarea id="answer" rows="2" maxlength="5000" placeholder="예: 갈증엔 펩시 제로나 밀키스를 추천해요"></textarea><button type="submit">손끝에 뭐가 남는지 보기</button></form><div id="found" role="status"></div>
+<p class="note">AI 추천은 ${w.week} 측정 주 자료입니다. 다음 자료는 ${next.getUTCMonth() + 1}월 ${next.getUTCDate()}일 월요일에 들어옵니다. 점자는 2017~2024년 보도와 직접 찍은 사진이 근거라, 실제 뚜껑이 다르면 뚜껑을 믿어 주세요.</p></section>
 <section class="press" id="press"><h2>이름 없는 캔 ${rm.kinds}종 중 ${rm.nearKinds}종은 ‘맥주’가 찍히는 칸 수로 이름을 적을 수 있습니다.</h2>
 <p>맥주 캔에는 ${rm.fit}칸짜리 ‘맥주’가 이미 찍혀 있습니다. ${rm.fit}칸이면 AI가 ${w.span.weeks}주 동안 이 캔들을 권한 <a href="#proof">${rm.all.toLocaleString('ko')}번</a> 중 ${rm.near.toLocaleString('ko')}번이 이름으로 바뀝니다. 지금 찍힌 ‘탄산’은 ${cells('탄산').length}칸입니다. ‘사이다’는 오히려 ${cells('사이다').length}칸입니다. 빈 캔을 눌러 이름을 직접 찍어 보세요. <a href="https://www.genrank.com/ko-kr">GenRank</a> ${w.span.weeks}개 측정 주(${w.span.from}~${w.week}) 기준입니다.</p>
 <figure class="photo"><img src="/photo/terra.jpg" width="1000" height="1000" loading="lazy" alt="테라 500mL 캔 윗면. 왼쪽에 ‘테라’ 점자 4칸, 오른쪽에 ‘맥주’ 점자 5칸이 찍혀 있다."><figcaption>직접 찍은 테라 500mL 캔입니다. 한 뚜껑에 ‘테라’ ${cells('테라').length}칸과 ‘맥주’ ${cells('맥주').length}칸, 모두 ${cells('테라').length + cells('맥주').length}칸이 들어가 있습니다. (2027-01-01 촬영)</figcaption></figure>
@@ -119,10 +133,9 @@ export function home(w, list, css) {
 <section class="fact"><h2>${w.span.weeks}주 동안 AI가 캔 ${f.cans}종을 ${f.canCalls.toLocaleString('ko')}번 권했습니다. 이름이 찍힌 캔은 ${f.canNamed ? `${named.map((p) => p.label).join(', ')} ${f.canNamed}종` : '없었'}입니다.</h2>
 <p><b>${w.span.from}부터 ${w.week}까지 ${w.span.weeks}개 측정 주, <a href="#proof">AI 답변 ${w.span.answers.toLocaleString('ko')}편</a>.</b> 점자를 확인한 제품만 셌습니다. 확인한 컵라면은 ${f.cups}종 가운데 ${f.cupNamed}종이 손끝으로 구별됩니다. 점자나 시각장애를 말한 답은 ${w.span.braille}편이었습니다.</p>
 <details id="proof"><summary>숫자의 근거: GenRank 질문 ${w.questions.length}개 보기</summary><ul class="qs">${w.questions.map((q) => `<li><a href="${Q(q.slug)}">${esc(q.text)}</a></li>`).join('')}</ul></details>
-<table><caption>이번 주 AI가 권한 제품과 손끝에 남는 말</caption><thead><tr><th scope="col">제품</th><th scope="col">AI가 권함</th><th scope="col">손끝에는</th></tr></thead><tbody>${list.filter((p) => p.answers && p.level !== 'unverified').map((p) => row(p, w)).join('')}</tbody></table>
+<details class="all"><summary>제품별로 이번 주 횟수와 점자 보기</summary><table><caption>이번 주 AI가 권한 제품과 손끝에 남는 말</caption><thead><tr><th scope="col">제품</th><th scope="col">AI가 권함</th><th scope="col">손끝에는</th></tr></thead><tbody>${list.filter((p) => p.answers && p.level !== 'unverified').map((p) => row(p, w)).join('')}</tbody></table></details>
 <p class="note">한 답변에 여러 번 나와도 한 번으로 셉니다. 맛이나 제로 제품은 같은 브랜드로 묶었고, 캔이나 컵으로 샀을 때를 기준으로 합니다. </p><p class="note">AI가 권했지만 점자를 아직 확인하지 못해 뺀 제품: ${dim.map((p) => `<a href="/p/${p.id}/">${esc(p.label)}</a> ${p.total}번`).join(', ')}.</p></section>
-<section class="paste"><h2>AI에게 받은 추천을 넣어 보세요</h2><form id="form"><label for="answer">AI 답변이나 제품 이름</label>
-<textarea id="answer" rows="4" maxlength="5000" placeholder="예: 매운 라면은 신라면, 불닭볶음면을 추천해요"></textarea><button type="submit">손끝에 뭐가 남는지 보기</button></form><div id="found" role="status"></div></section></main>${foot(w)}`;
+</main>${foot(w)}`;
   return page({ title: '음료: AI가 추천한 캔, 손끝으로 고를 수 있을까', desc: `${w.span.weeks}주 동안 AI가 ${f.canCalls}번 권한 캔 ${f.cans}종 중 이름이 점자로 찍힌 캔은 ${f.canNamed}종. 캔 위 점자를 직접 문질러 보세요.`, path: '/', body, css,
     script: `<script type="application/json" id="state">${JSON.stringify(state).replace(/</g, '\\u003c')}</script><script type="module" src="/app.js"></script>` });
 }
@@ -147,10 +160,11 @@ async function main() {
   const read = (f) => readFile(new URL(f, import.meta.url), 'utf8');
   const w = JSON.parse(await read('data/week.json')), b = JSON.parse(await read('data/braille.json')), css = await read('src/style.css');
   const list = merge(w, b); list.sources = b.sources;
-  for (const p of list) if (p.quote) p.quote.text = p.quote.text.replace(/ +([,.])/g, '$1'); // 굵은 글씨 표시를 지운 자리의 빈칸
+  for (const p of list) if (p.quote) p.quote.text = p.quote.text.replace(/ +([,.])/g, '$1').replace(/([가-힣]) (을|를|은|는|과|와)(?= )/g, '$1$2'); // 굵은 글씨 표시를 지운 자리의 빈칸
   const hist = JSON.parse(await read('data/history.json')); WEEKS = hist.length;
   for (const p of list) { p.trend = hist.map((h) => h.products[p.id] ?? 0); p.total = p.trend.reduce((a, n) => a + n, 0); }
   list.sort((a, b) => b.answers - a.answers || b.total - a.total);
+  w.failed = await read('data/status.json').then(JSON.parse, () => null).then((x) => (x?.ok === false ? x : null));
   w.span = { weeks: hist.length, from: hist[0].week, answers: hist.reduce((n, h) => n + h.answers, 0), braille: hist.reduce((n, h) => n + h.braille_words, 0) };
   const qs = byQuestion(w, list);
   const out = (f) => new URL(`public/${f}`, import.meta.url);
@@ -159,13 +173,13 @@ async function main() {
   for (const p of list) { await mkdir(out(`p/${p.id}/`), { recursive: true }); await writeFile(out(`p/${p.id}/index.html`), product(p, w, list, css)); }
   for (const q of qs) { await mkdir(out(`q/${q.slug}/`), { recursive: true }); await writeFile(out(`q/${q.slug}/index.html`), question(q, w, css)); }
   await cp(new URL('static/', import.meta.url), out(''), { recursive: true });
-  await writeFile(out('data/products.json'), JSON.stringify({ week: w.week, products: list.map((p) => ({ id: p.id, label: p.label, kind: p.kind, match: p.match, feel: feel(p), name: p.name, answers: p.answers, swap: p.swap ?? null })) }));
+  await writeFile(out('data/products.json'), JSON.stringify({ week: w.week, products: list.map((p) => ({ id: p.id, label: p.label, kind: p.kind, match: p.match, feel: feel(p), name: p.name, answers: p.answers, url: (() => { const q = Object.entries(p.questions).sort((a, b) => b[1] - a[1])[0]; return q ? Q(q[0]) : null; })(), swap: p.swap ?? null })) }));
   await writeFile(out('404.html'), page({ title: '없는 주소입니다', desc: '주소를 확인해 주세요.', path: '/404.html', css, body: '<main class="sub"><h1>이 칸은 비어 있습니다</h1><p>주소가 바뀌었거나 없는 제품입니다.</p><p><a href="/">선반으로 돌아가기</a></p></main>' }));
   const urls = ['/', ...list.map((p) => `/p/${p.id}/`), ...qs.map((q) => `/q/${q.slug}/`)];
   await writeFile(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${w.collected_at.slice(0, 10)}</lastmod></url>`).join('')}</urlset>`);
   await writeFile(out('robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await copyFile(new URL('src/app.js', import.meta.url), out('app.js'));
-  await copyFile(new URL('src/braille.js', import.meta.url), out('braille.js'));
+  for (const f of ['braille.js', 'fridge.js', 'states.js']) await copyFile(new URL(`src/${f}`, import.meta.url), out(f));
   console.log('페이지', urls.length + 1, SITE, facts(list), room(list));
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((e) => { console.error(`빌드 실패: ${e.message}`); process.exit(1); });

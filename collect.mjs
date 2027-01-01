@@ -115,4 +115,8 @@ async function main() {
   await writeFile(histFile, JSON.stringify(hist.sort((a, b) => (a.week < b.week ? -1 : 1))));
   console.log(`${week}: 질문 ${m.questions.length}개, 답변 ${m.answers}편, 사용량 ${used}건`);
 }
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main().catch((e) => { console.error(`수집 실패: ${e.message}`); process.exit(1); });
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  // 마지막 수집이 성공했는지 남긴다. 실패했으면 build.mjs가 첫 화면에 알린다.
+  const note = (s) => writeFile(new URL('data/status.json', import.meta.url), JSON.stringify(s)).catch(() => {});
+  main().then(() => note({ ok: true }), async (e) => { console.error(`수집 실패: ${e.message}`); await note({ ok: false, at: new Date().toISOString(), code: e.code ?? e.status ?? 'ERROR' }); process.exitCode = 1; });
+}

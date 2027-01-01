@@ -23,7 +23,7 @@ section,footer,.sub{padding:40px max(20px,calc((100% - 760px)/2))}
 .main{background:var(--ink);color:#fff;border:0;border-radius:6px;padding:12px 18px;display:inline-block;font-weight:700;text-decoration:none}.lit a.main{color:#fff}
 .plain{background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:12px 14px}
 .card{font-size:28px;font-weight:800;line-height:1.4;border:3px solid var(--ink);padding:22px;margin:18px 0 0}
-.fact h2,.paste h2,.sub h2{font-size:clamp(23px,5.6vw,32px)}.fact>p{margin:14px 0 24px}
+.fact h2,.sub h2{font-size:clamp(23px,5.6vw,32px)}.fact>p{margin:14px 0 24px}
 table{width:100%;border-collapse:collapse}caption{text-align:left;font-weight:700;padding-bottom:8px}
 th,td{text-align:left;padding:11px 8px 11px 0;border-top:1px solid var(--line);vertical-align:top;font-weight:400}thead th{font-size:14px;border:0}tbody th{font-weight:700}
 small{display:block;font-size:14px;font-weight:400}.n{white-space:nowrap;font-variant-numeric:tabular-nums}.no{color:var(--red);font-weight:700}.yes{color:var(--ok);font-weight:700}.dim{color:#50605e}
@@ -39,9 +39,8 @@ td a,th a{display:inline-block;padding:4px 0}.fact .note{font-size:15px;margin:1
 @media(min-width:700px){.bench{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:center}}
 .result .plain{display:inline-block;color:inherit}.result blockquote{margin:16px 0;background:#e6eeec;color:var(--ink)}.lit blockquote a{color:var(--link)}summary{cursor:pointer;font-weight:700;padding:12px 0}#proof{margin:0 0 18px}
 .next{display:block;width:fit-content;margin-top:10px}
-.paste{background:#fff}.paste label{display:block;margin:16px 0 6px;font-weight:700}
 textarea{width:100%;padding:12px;border:1.5px solid #6d7f7c;border-radius:6px;background:#fff;resize:vertical}
-.paste form button,.retry{margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:6px;padding:12px 18px;font-weight:700}
+.retry{margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:6px;padding:12px 18px;font-weight:700}
 #found ul{list-style:none;padding:0;margin:18px 0 0}#found li{border-top:1px solid var(--line);padding:12px 0}
 .sub h1{font-size:clamp(28px,7vw,44px);margin:14px 0}.lead{font-size:20px;font-weight:700}.sub h2{margin-top:32px}blockquote{margin:24px 0;padding:16px 18px;background:#fff}blockquote p{margin:0 0 8px}cite{font-style:normal;font-size:15px}
 .qs li{padding:5px 0}footer{font-size:15px;border-top:1px solid var(--line)}footer p{margin:0}
@@ -56,3 +55,10 @@ textarea{width:100%;padding:12px;border:1.5px solid #6d7f7c;border-radius:6px;ba
 @media(prefers-reduced-motion:reduce){.bars i{transition:none}}
 .photo{margin:0 0 22px;max-width:420px}.photo img{display:block;width:100%;height:auto;border-radius:6px}.photo figcaption{font-size:15px;margin:10px 0 0}
 .photos{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;max-width:640px;font-size:15px;line-height:1.5}.photos img{display:block;width:100%;height:auto;border-radius:6px;margin:0 0 6px}
+.mybox{margin:14px 0;padding:8px 0;border-block:1px solid #47585a;line-height:1.45}.mybox a{display:inline-block;font-weight:800;padding:9px 12px 9px 0}.mybox span{color:#b4c2c0;font-size:15px}.lit .mybox span{color:#46575a}
+.home{background:#fff}.home h2{font-size:clamp(23px,5.6vw,32px)}.home>p{margin:14px 0 18px}.home .lead{margin:22px 0 10px}.more{margin:8px 0 0}.more .names{margin-top:4px}
+.bag{list-style:none;padding:0;margin:0 0 14px}.bag li{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.bag li>div{min-width:0;flex:1}.bag a{display:inline-block;padding:4px 0;margin-right:10px;font-weight:700}.bag small{color:#50605e;font-size:15px}.bandn{background:#f2b100;border-radius:4px;padding:2px 8px}
+.bag label{display:block;font-size:15px}.canpic{width:44px;height:72px;flex:none}.canpic .side{fill:#dfe6e5;stroke:#8d9c9d}.canpic .top{fill:#b9c8c5;stroke:#8d9c9d}.canpic .band{fill:#f2b100;stroke:#8a6500}
+.home form label{display:block;margin:26px 0 6px;font-weight:700}.home form button{margin-top:10px;background:none;border:1.5px solid var(--ink);border-radius:6px;padding:10px 16px;font-weight:700}.home .note{font-size:15px;margin:20px 0 0}.retry{margin:4px 0 0}
+.add{margin-left:10px;background:none;border:1.5px solid var(--ink);border-radius:6px;padding:4px 14px}.all table{margin-top:10px}.lit a.plain{color:inherit}
+.names button{letter-spacing:-.03em;padding-inline:2px}.fridge .who{margin-top:8px;line-height:1.5}
