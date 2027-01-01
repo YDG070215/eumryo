@@ -16,7 +16,7 @@ const btn = (text, cls, run) => { const b = el('button', text, cls); b.type = 'b
 // 불을 켜서 본 자리 그대로면 답을 아니까, 다시 찾을 때는 캔을 섞는다.
 const mix = (list) => list.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 // cans: [{ id, label, word }] 네 개. take(id)는 꺼낸 캔으로 원래 화면의 결과를 연다.
-export function openDark({ cans, target, josa, lid, tick, bump, say, take, send }) {
+export function openDark({ cans, target, named, josa, lid, tick, bump, say, take, send }) {
   const box = el('dialog', '', 'dark'), close = () => box.close();
   box.setAttribute('aria-labelledby', 'darktitle');
   box.addEventListener('close', () => { globalThis.speechSynthesis?.cancel(); box.remove(); });
@@ -43,7 +43,7 @@ export function openDark({ cans, target, josa, lid, tick, bump, say, take, send 
       if (!down) return;
       const w = where(e); if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) down.moved = true;
       if (trail.at(-1).length < 1500) trail.at(-1).push([w.x, w.y]);
-      if (w.zone !== zone) { zone = w.zone; last = w.in; seen = new Set(); tick(170, 0.09, EDGE); return; } // 다른 캔으로 넘어가면 낮은 소리
+      if (w.zone !== zone) { const from = w.zone % 2 === zone % 2 ? w.in : w.zone % 2 ? 0 : 1, hit = crossed(cols[w.zone], from, w.in); zone = w.zone; last = w.in; seen = new Set(hit); tick(170, 0.09, EDGE); if (hit.length) setTimeout(() => bump(hit.map((k) => dots[w.zone][k])), 100); return; } // 다른 캔으로 넘어가면 낮은 소리
       const hit = crossed(cols[zone], last, w.in); if (w.in < last) hit.reverse();
       if (hit.length) { hit.forEach((k) => seen.add(k)); bump(hit.map((k) => dots[zone][k])); }
       last = w.in;
@@ -69,7 +69,7 @@ export function openDark({ cans, target, josa, lid, tick, bump, say, take, send 
       field.append(path); corner.remove(); live.textContent = '';
       const sent = el('p'); sent.setAttribute('role', 'status');
       sheet.append(h, el('p', `${trail.some((s) => s.length > 1) ? '노란 선은 손가락이 지나간 길이에요. ' : ''}${story}`), btn('왜 그런지 보기', 'main', () => { close(); take(got.id); }), btn('다시 찾기', 'plain', () => { cans = mix(cans); intro(); }),
-        btn('결과 보내기', 'plain', () => send(`화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
+        btn('결과 보내기', 'plain', () => send(`${named ? '캔에 이름이 찍혔다고 치고, ' : ''}화면을 끄고 점자로 ${target.label}${josa(target.label, '을', '를')} 찾아봤는데 ${right ? '맞혔어요' : `${got.label}${josa(got.label, '이', '가')} 나왔어요`}. ${story}`, sent)), sent);
       box.className = 'dark on'; box.append(sheet); h.focus({ preventScroll: true });
     }
     const corner = btn('불 켜기', 'corner', close);

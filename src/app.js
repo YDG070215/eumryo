@@ -34,13 +34,14 @@ import { fetchJson, show, stop, trying } from './states.js';
   const stopReads = [];
   function bind(li) {
     const lid = $('.lid', li), word = () => dotsOf(by[li.dataset.id]); let spots = [];
-    let down = false, dragged = false, timer;
+    let down = false, dragged = false, timer, last = 0;
     const clear = () => { clearInterval(timer); spots = [...li.querySelectorAll('[data-cell]')]; spots.forEach((c) => c.classList.remove('on')); };
     stopReads.push(() => { down = false; clear(); });
-    const at = (x) => spots.forEach((c) => { const b = c.getBoundingClientRect(); if (x >= b.left - 3 && x <= b.right + 3) touch(c, word()); });
-    lid.addEventListener('pointerdown', (e) => { down = true; dragged = false; clear(); lid.dataset.x = e.clientX; if (e.pointerType === 'mouse') lid.setPointerCapture(e.pointerId); });
+    // 빨리 문질러도 건너뛰지 않게, 바로 앞 위치와 지금 위치 사이의 칸을 모두 읽는다
+    const at = (x) => { const a = Math.min(last, x), z = Math.max(last, x); last = x; spots.forEach((c) => { const b = c.getBoundingClientRect(); if (z >= b.left - 3 && a <= b.right + 3) touch(c, word()); }); };
+    lid.addEventListener('pointerdown', (e) => { down = true; dragged = false; clear(); lid.dataset.x = last = e.clientX; if (e.pointerType === 'mouse') lid.setPointerCapture(e.pointerId); });
     lid.addEventListener('pointermove', (e) => { if (!down) return; if (Math.abs(e.clientX - lid.dataset.x) > 8) dragged = true; if (dragged) at(e.clientX); });
-    const up = () => { if (down && dragged && spots.filter((c) => c.classList.contains('on')).length >= 3) finish(li, true); down = false; };
+    const up = () => { if (down && dragged && spots.filter((c) => c.classList.contains('on')).length >= Math.max(3, spots.length - 1)) finish(li, true); down = false; };
     lid.addEventListener('pointerup', up); lid.addEventListener('pointercancel', () => { down = false; });
     lid.addEventListener('click', (e) => { // 누르기와 키보드. 화면낭독기는 aria-live로 읽으므로 음성은 겹치지 않게 뺀다.
       if (dragged) { dragged = false; return; }
@@ -77,9 +78,9 @@ import { fetchJson, show, stop, trying } from './states.js';
     } else {
       result.append(el('h2', `${same.length === 3 ? '세' : same.length + '개'} 캔 모두 ‘${target.word}’\u2060${jong(target.word, '이라고', '라고')} 적혀 있어요.`));
     }
-    result.append(el('p', same.map((p) => p.label).join(', '), 'same'));
+    result.append(el('p', `${got.word !== target.word ? `‘${target.word}’${jong(target.word, '이', '가')} 찍힌 캔: ` : ''}${same.map((p) => p.label).join(', ')}`, 'same'));
     const both = got !== target && S.pairs[[got.id, target.id].sort().join(',')];
-    if (both) { const line = el('p', 'AI가 이 둘을 같이 추천한 답이 '), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `이나 돼요. (GenRank, ${S.span})`); result.append(line); }
+    if (both) { const line = el('p', `AI가 ${got.label}${jong(got.label, '과', '와')} ${target.label}${jong(target.label, '을', '를')} 같이 추천한 답이 `), n = el('a', `${both}편`); n.href = S.cans.find((c) => c.id === target.id).cat; line.append(n, `이나 돼요. (GenRank, ${S.span})`); result.append(line); }
     result.append(el('p', `‘${target.word}’만 읽어서는 어느 게 ${target.label}인지 알 수가 없어요.`));
     if (S.photos.includes(target.id)) result.append(photo(target.id, `제가 직접 찍은 ${target.label} 캔이에요. ‘${target.word}’만 찍혀 있어요.`));
     const proof = fold('AI가 한 말이랑 근거 보기', el('p', `${S.lead ? `제가 점자를 확인한 캔 중에서, AI가 많이 추천한 1위부터 ${S.lead}위까지 이름이 찍힌 건 하나도 없어요. ` : ''}캔을 100번 추천하면 이름을 읽을 수 있는 건 ${pct(S.now)}번뿐이에요.`), basis());
@@ -119,7 +120,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   function dark() {
     if (fridge.classList.contains('lit')) { named = false; round++; }
     start(); stopReads.forEach((f) => f());
-    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, josa: jong, tick, bump, say, send,
+    openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, tick, bump, say, send,
       lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
       take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
   }
@@ -152,8 +153,8 @@ import { fetchJson, show, stop, trying } from './states.js';
     const gap = cur.now && !cur.said ? list.length - cells(cur.now).length : 0;
     count.textContent = `‘${cur.name}’, 점자 ${list.length}칸이에요.${cur.none ? ' 지금 캔에는 점자가 아예 없어요.' : cur.said ? ' 지금 캔에는 일본 점자로 ‘술’이 찍혀 있어요.' : cur.now ? ` 지금 찍힌 ‘${cur.now}’${jong(cur.now, '과', '와')} ${gap === 0 ? '칸 수가 똑같아요.' : `비교하면 ${Math.abs(gap)}칸 ${gap < 0 ? '짧아요.' : '길어요.'}`}` : cur.label ? ' 지금 캔에는 ‘탄산’이나 ‘음료’만 찍혀 있어요.' : ''}${list.length <= 5 ? ' ‘맥주’가 찍히는 5칸 안에 들어가요.' : ''}`;
     letter.textContent = cur.label
-      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.said ? '일본어 ‘술(おさけ)’이라' : cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’뿐이라'} 다른 음료랑 구별이 안 돼요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸이면 됩니다. 캔에 이름을 넣어 주실 수 있을까요?`
-      : `안녕하세요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸이면 됩니다. 캔 윗면에 제품 이름을 점자로 넣어 주실 수 있을까요?`;
+      ? `안녕하세요. ${cur.label} 캔 윗면에 점자가 ${cur.said ? '일본어 ‘술(おさけ)’이라' : cur.none ? '없어서' : cur.now ? `‘${cur.now}’${jong(cur.now, '이라', '라')}` : '‘탄산’이나 ‘음료’뿐이라'} 다른 음료랑 구별이 안 돼요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸${list.length > 5 ? '입니다. 자리가 모자라면 줄인 이름도 좋습니다.' : '이면 됩니다.'} 캔에 이름을 넣어 주실 수 있을까요?`
+      : `안녕하세요. ‘${cur.name}’${jong(cur.name, '은', '는')} 점자 ${list.length}칸${list.length > 5 ? '입니다. 자리가 모자라면 줄인 이름도 좋습니다.' : '이면 됩니다.'} 캔 윗면에 제품 이름을 점자로 넣어 주실 수 있을까요?`;
     keep(cur.name); if (cur.answers) count.append(' ', el('a', '숫자가 얼마나 늘었는지 보기', 'next')), count.lastChild.href = '#end'; made.hidden = false; blank.disabled = true; $('#all').hidden = true; if (aloud) say(cur.name); else count.focus({ preventScroll: true });
   }
   // 찍은 이름은 이 기기에만 남긴다. 저장값이 깨졌거나 저장이 막혀 있으면 빈 목록으로 시작한다.
@@ -165,7 +166,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     const mine = S.names.filter((p) => kept.includes(p.name)), other = kept.filter((n) => !S.names.some((p) => p.name === n)), sum = mine.reduce((n, p) => n + p.answers, 0), pct = (n) => Math.round((n / S.all) * 100), now = pct(S.now), v = pct(S.now + sum);
     $('#mine i').style.width = `${v}%`; $('#mine b').textContent = `${v}%`;
     $('#gain').textContent = mine.length ? `${mine.map((p) => `‘${p.name}’`).join(', ')}${jong(mine.at(-1).name, '을', '를')} 찍어 준 덕분에, AI가 추천한 캔 중에 ${sum}번은 이름을 읽을 수 있게 됐어요. ${now}%에서 ${v}%로 늘었어요.${mine.some((p) => p.n > 5) ? ' 5칸이 넘는 이름까지 넣어 본 숫자예요.' : ''} (${S.span} 기준)` : '위에서 이름을 찍으면 가운데 막대가 길어져요.';
-    if (other.length) $('#gain').append(` ${other.map((n) => `‘${n}’`).join(', ')}${jong(other.at(-1), '은', '는')} 제가 AI 추천 횟수를 센 제품이 아니라서 막대에는 안 넣었어요.`);
+    if (other.length) $('#gain').append(` ${other.map((n) => `‘${n}’`).join(', ')}${jong(other.at(-1), '은', '는')} 막대에 안 넣었어요. 막대는 지금 이름이 없는 캔에, 위에 있는 이름을 찍을 때만 길어져요.`);
   }
   function drawKept() {
     grow();
@@ -206,7 +207,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     $('#turnsay').textContent = on ? `손끝으로 읽으면 ${q.items.map((x) => x.hand).join(', ')}` : ''; $('#verdict').classList.toggle('big', on);
   }
   function drawTurn() {
-    $('#turn').replaceChildren(...q.items.map((x) => { const li = el('li', '', x.name ? 'named' : ''), a = el('a', x.label, 'ai'); a.href = `/p/${x.id}/`; li.append(a, ' ', el('span', x.hand, 'hand')); li.insertAdjacentHTML('beforeend', x.dots); return li; }));
+    $('#turn').replaceChildren(...q.items.map((x) => { const li = el('li', '', x.name ? 'named' : ''), a = el('span', x.label, 'ai'); li.append(a, ' ', el('span', x.hand, 'hand')); li.insertAdjacentHTML('beforeend', x.dots); return li; }));
     $('#verdict').textContent = q.verdict; $('#qsrc').href = q.url; $('#turnsent').textContent = '';
   }
   byhand.addEventListener('click', () => flip(byhand.getAttribute('aria-pressed') !== 'true'));
