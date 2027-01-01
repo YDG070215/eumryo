@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { get, mentions } from './collect.mjs';
-import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict } from './build.mjs';
+import { esc, facts, lid, room, groupOf, byQuestion, swapFor, ending, floor, verdict, hand, strip } from './build.mjs';
 import { cells, unicode } from './src/braille.js';
 import { assign, marks, memo, changed, said, why, noAlcohol, tidy } from './src/fridge.js';
 const reply = (status, body, h = {}) => ({ ok: status < 400, status, headers: new Headers(h), json: async () => body });
@@ -118,4 +118,15 @@ test('제품 횟수를 보여 주는 곳은 모두 그 브랜드의 GenRank 페�
     const inside = [...h.matchAll(/<a [^>]*href="(\/p\/[^"]*)"[^>]*>[\d,]+번<\/a>/g)].map((m) => m[1]);
     assert.deepEqual(inside, [], f);
   }
+});
+test('첫 질문 구역은 그 주 API 답의 제품과 손끝에 읽히는 말을 그대로 보여 준다', async () => {
+  const { readFile } = await import('node:fs/promises'), h = await readFile('public/index.html', 'utf8');
+  const st = JSON.parse(h.match(/id="state">([\s\S]*?)<\/script>/)[1]), week = JSON.parse(await readFile('data/week.json', 'utf8')), q = st.qs[0];
+  const rows = [...h.match(/id="turn">([\s\S]*?)<\/ol>/)[1].matchAll(/class="ai"[^>]*>([^<]+)<\/a> <span class="hand">([^<]+)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows, q.items.map((x) => [x.label, x.hand])); assert.ok(q.items.some((x) => x.id === st.targets[0]));
+  for (const x of q.items) assert.ok(week.products.find((p) => p.id === x.id).questions[q.slug] > 0, x.id);
+});
+test('손끝에 읽히는 말: 모르면 모름, 점자가 없으면 그림도 없다', () => {
+  assert.deepEqual([hand({ name: null }), hand({ name: false, none: true }), hand({ name: false, word: '탄산' }), hand({ name: false, said: '일본 점자 ‘술’' })], ['모름', '점자 없음', '탄산', '술, 일본 점자']);
+  assert.equal(strip(undefined), ''); assert.equal(strip('탄산').match(/<circle/g).length, 10);
 });

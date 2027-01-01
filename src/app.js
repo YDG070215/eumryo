@@ -165,11 +165,25 @@ import { fetchJson, show, stop, trying } from './states.js';
   const from = new URLSearchParams(location.search).get('name') ?? '';
   choose(S.names.find((p) => p.name === from) ?? (/^[가-힣]{1,6}$/.test(from) ? { name: from } : S.names[0]));
 
-  // 질문을 바꾸면 그 질문에서 AI가 부른 제품만 다시 센다
-  $('#q').addEventListener('change', (e) => {
-    const q = S.qs[e.target.value], ul = el('ul', '', 'picks'), a = el('a', `GenRank ${S.week} 측정 주 답변 보기`), p = el('p'); a.href = q.url; const only = el('a', '이 질문만 보기', 'next'); only.href = `/q/${q.slug}/`; p.append(a, ' ', only);
-    for (const x of q.items) { const li = el('li'), l = el('a', x.label); l.href = `/p/${x.id}/`; li.append(l, ' ', el('span', `AI ${x.n}곳이 권함`), ' ', el('b', x.feel, x.name === null ? 'dim' : x.name ? 'yes' : 'no')); ul.append(li); }
-    $('#picked').replaceChildren(el('p', q.verdict, 'lead'), ul, p);
+  // 같은 AI 답을 이름으로, 또 손끝에 읽히는 말로 보여 준다. 질문을 바꾸면 그 질문의 답으로 다시 읽는다.
+  const byhand = $('#byhand'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; let q = S.qs[0], turning = [];
+  function flip(on) {
+    turning.forEach(clearTimeout); turning = [];
+    byhand.setAttribute('aria-pressed', String(on)); byhand.textContent = on ? 'AI가 권한 이름으로 보기' : '손끝으로 읽기';
+    [...$('#turn').children].forEach((li, i) => { if (!on || calm) li.classList.toggle('read-by-hand', on); else turning.push(setTimeout(() => { li.classList.add('read-by-hand'); tick(); }, i * 130)); });
+    $('#turnsay').textContent = on ? `손끝으로 읽으면 ${q.items.map((x) => x.hand).join(', ')}` : ''; $('#verdict').classList.toggle('big', on);
+  }
+  function drawTurn() {
+    $('#turn').replaceChildren(...q.items.map((x) => { const li = el('li', '', x.name ? 'named' : ''), a = el('a', x.label, 'ai'); a.href = `/p/${x.id}/`; li.append(a, ' ', el('span', x.hand, 'hand')); li.insertAdjacentHTML('beforeend', x.dots); return li; }));
+    $('#verdict').textContent = q.verdict; $('#qsrc').href = q.url; $('#qown').href = `/q/${q.slug}/`; $('#turnsent').textContent = '';
+  }
+  byhand.addEventListener('click', () => flip(byhand.getAttribute('aria-pressed') !== 'true'));
+  $('#q').addEventListener('change', (e) => { const on = byhand.getAttribute('aria-pressed') === 'true'; q = S.qs[e.target.value]; drawTurn(); flip(on); });
+  $('#q').value = '0'; // 뒤로 왔을 때 브라우저가 남겨 둔 선택과 화면이 어긋나지 않게 한다
+  $('#sendturn').addEventListener('click', async () => {
+    const text = `“${q.text}”\nAI가 권한 이름: ${q.items.map((x) => x.label).join(', ')}\n손끝으로 읽으면: ${q.items.map((x) => x.hand).join(' / ')}\n(GenRank ${S.week} 측정 주)`, url = `${location.origin}/#questions`;
+    if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); $('#turnsent').textContent = '답을 복사했습니다.'; } catch { $('#turnsent').textContent = `복사가 막혀 있습니다. 직접 복사해 주세요: ${text}`; }
   });
 
   // 내 냉장고: 산 캔을 고르면 점자가 같은 것끼리 고무줄 수로 가른다. 고른 캔은 이 기기에만 남는다.
