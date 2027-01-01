@@ -19,15 +19,15 @@ export function marks(cans) {
   return { rows, todo, banded: rows.filter((r) => r.band).length, mixed: rows.filter((r) => r.twins).length, kinds: new Set(rows.filter((r) => r.twins).map(group)).size };
 }
 // 사람이 뚜껑을 보고 고른 점자(read)를 그대로 적는다. 자료의 설명으로 덮어쓰지 않는다.
-export const said = (c) => c.read === '' ? '점자 없음' : c.read === '?' ? '다른 모양의 점자' : c.read === 'おさけ' ? '일본 점자 ‘술’' : c.read === 'さけ' ? '일본 점자 ‘술’ 2칸' : `‘${c.read}’`;
+export const said = (c) => c.read === '' ? '점자 없음' : c.read === '?' ? '다른 모양의 점자' : c.read === 'おさけ' ? '일본 점자 ‘술’ 3칸' : c.read === 'さけ' ? '일본 점자 ‘술’ 2칸' : `‘${c.read}’`;
 // 장 보기 전에: 집에 담아 둔 캔과 점자가 같은데 아직 없는 캔. 이번 주에 AI가 많이 추천한 것부터.
-export const watch = (rows, all) => [...new Set(rows.map((r) => r.read))].filter((w) => w && w !== '?').map((w) => ({ read: w, mine: rows.filter((r) => r.read === w).map((r) => r.label),
+export const watch = (rows, all) => [...new Set(rows.map((r) => r.read))].filter((w) => w !== '?').map((w) => ({ read: w, mine: rows.filter((r) => r.read === w).map((r) => r.label),
   cans: all.filter((c) => c.read === w && !rows.some((r) => r.id === c.id)).sort((a, b) => b.wk - a.wk) })).filter((g) => g.cans.length).sort((a, b) => b.cans[0].wk - a.cans[0].wk);
 export const why = (c) => (said(c).includes('점자') ? '' : '점자 ') + said(c);
 // 첫 화면의 한 줄 답. 지금 점자가 겹치는 캔만 고무줄을 말한다. 점자가 없는 캔끼리는 ‘같다’고 하지 않는다.
 export function quick({ rows, todo }, { fresh, gone = '', josa }) {
   const all = rows.length + todo.length; if (!all) return '누르면 고무줄을 몇 개 감을지 알려 드려요.';
-  if (todo.length) return `${todo[0].label}${josa(todo[0].label, '은', '는')} 뚜껑을 봐야 해요. ‘자세히’에서 골라 주세요.`;
+  if (todo.length) return `${todo[0].label}${josa(todo[0].label, '은', '는')} 뚜껑을 봐야 해요. ‘다른 캔도 담기’에서 골라 주세요.`;
   const twin = rows.filter((r) => r.twins), wrap = rows.filter((r) => r.band && r.twins), name = (r) => r.label.replace(' 에너지', '');
   const short = wrap.slice(0, 2).map((r) => `${name(r)} 고무줄 ${r.band}개`).join(', ') + (wrap.length > 2 ? ` 외 ${wrap.length - 2}종` : '');
   if (!fresh) return `지난번${short ? `: ${short}` : all === 1 ? `: ${name(rows[0])}` : ` 캔 ${all}종은 안 헷갈려요`}. 새로 산 캔은요?`;

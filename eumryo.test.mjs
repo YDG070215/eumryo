@@ -102,7 +102,7 @@ test('10주 합계는 질문별 횟수를 더한 값과 같다', async () => {
 test('뚜껑을 보고 고른 점자로 묶고, 고른 그대로 적는다', () => {
   const c = (id, read) => ({ id, label: id, read, band: null, feel: '일본 점자 ‘술’' }), m = marks(assign([c('아사히', 'おさけ'), c('기린', 'おさけ'), c('내 캔', '맥주')]));
   assert.deepEqual(m.rows.map((x) => [x.id, x.band]), [['아사히', 0], ['기린', 1], ['내 캔', 0]]);
-  assert.equal(said({ read: '맥주', feel: '일본 점자 ‘술’' }), '‘맥주’'); assert.equal(why({ read: 'おさけ' }), '일본 점자 ‘술’'); assert.equal(why({ read: '탄산' }), '점자 ‘탄산’');
+  assert.equal(said({ read: '맥주', feel: '일본 점자 ‘술’' }), '‘맥주’'); assert.equal(why({ read: 'おさけ' }), '일본 점자 ‘술’ 3칸'); assert.equal(why({ read: '탄산' }), '점자 ‘탄산’');
 });
 test('붙여 넣은 글의 무알코올 맥주는 일반 맥주로 찾지 않는다', () => {
   assert.deepEqual([['무알코올 ', ''], ['논 알코올 ', ''], ['', ' Zero'], ['', ' 0 0'], ['', ' 제로']].map((a) => noAlcohol(...a)), [true, true, true, true, true]);
@@ -189,4 +189,5 @@ test('장 볼 때 헷갈릴 캔은 아직 없는 같은 점자만, 이번 주 �
   const rows = marks(assign([all[0], all[1], all[4]])).rows, g = watch(rows, all);
   assert.deepEqual(g.map((x) => [x.read, x.cans.map((o) => o.id)]), [['탄산', ['펩시', '밀키스']]]);
   assert.deepEqual(watch([], all), []);
+  assert.deepEqual(watch(marks(assign([c('레드불', '', 20)])).rows, [c('레드불', '', 20), c('하이네켄', '', 8)]).map((x) => x.cans[0].id), ['하이네켄']); // 점자가 없는 캔끼리도 손끝으로는 헷갈린다
 });

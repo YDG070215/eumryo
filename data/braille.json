@@ -339,7 +339,7 @@
    "kind": "can",
    "match": "삿포로|sapporo",
    "word": "おさけ",
-   "said": "일본 점자 ‘술’",
+   "said": "일본 점자 ‘술’ 3칸",
    "name": false,
    "level": "product",
    "source": "sapporo27",
@@ -513,7 +513,7 @@
    "level": "product",
    "group": "beer",
    "not": "제로|zero|0[.]0|논.?알|무.?알|알콜 ?프리|non.?alc| 프리$",
-   "said": "일본 점자 ‘술’",
+   "said": "일본 점자 ‘술’ 3칸",
    "source": "wiki17",
    "short": "기린",
    "note": "일본 점자로 ‘술’이 찍혀 있다는 2017년 보도가 있어요. 2022년 보도에도 똑같이 나와요."

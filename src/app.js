@@ -128,10 +128,11 @@ import { fetchJson, show, stop, trying } from './states.js';
     start(); stopReads.forEach((f) => f());
     openDark({ cans: [...shelf.children].map((li) => ({ id: li.dataset.id, label: by[li.dataset.id].label, word: dotsOf(by[li.dataset.id]) })), target, named, josa: jong, wake: () => tick(1250, 0.02, 0, 0.002), pair: (id) => together(by[id], target), tick, bump, say, send,
       lid: (word) => { const s = $('.lid svg', shelf).cloneNode(true); $('.dots', s).innerHTML = lidDots(word); return s.outerHTML; },
-      take: (id) => reveal([...shelf.children].find((li) => li.dataset.id === id)) });
+      take: (id) => { reveal([...shelf.children].find((li) => li.dataset.id === id)); $('.athome', result)?.scrollIntoView(); } });
   }
   if ('showModal' in HTMLDialogElement.prototype) { $('#blind').hidden = false; $('#blind').addEventListener('click', dark); }
   [...shelf.children].forEach(bind); start(); if (location.hash === '#blind' && !$('#blind').hidden) dark(); shelf.addEventListener('pointerdown', () => shelf.classList.add('felt'), { once: true }); // 한 번 만지면 손가락 안내를 멈춘다
+  if (['#proof', '#same'].includes(location.hash)) { $(location.hash).open = true; $(location.hash).scrollIntoView(); }
   for (const id of ['#proof', '#same']) document.querySelectorAll(`a[href="${id}"]`).forEach((a) => a.addEventListener('click', () => { $(id).open = true; }));
 
   // 이름 찍기: 누를 때마다 점자 한 칸
@@ -275,7 +276,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     // 첫 화면의 한 줄 답. 다시 온 사람에게는 지난번 결과부터 보인다.
     const line1 = $('#mineline'); if (line1) line1.textContent = quick({ rows: mine ? p.rows : [], todo: mine ? p.todo : [] }, { fresh, gone: justOut, josa: jong });
     $('#bandline').textContent = !bag.length || sample ? '사 온 캔을 누르면 고무줄 수가 여기 나와요.' : line || '뚜껑의 점자를 골라 주세요.';
-    drawWatch(); if (word) sum.append(` ${word}`);
+    drawWatch(); const spot0 = document.activeElement, y0 = spot0?.getBoundingClientRect().top; drawAgain(); if (spot0 && spot0 !== document.body && scrollY) scrollBy(0, spot0.getBoundingClientRect().top - y0); if (word) sum.append(` ${word}`);
   }
   const names = (list, n = 3) => list.slice(0, n).map((c) => c.label.replace(' 에너지', '')).join(', ') + (list.length > n ? ` 외 ${list.length - n}종` : '');
   const risky = () => sample ? [] : watch(marks(bag.map(full)).rows, S.cans);
@@ -285,7 +286,7 @@ import { fetchJson, show, stop, trying } from './states.js';
     if (!list.length) return;
     box.replaceChildren(el('h3', '장 볼 때 헷갈릴 캔'), ...list.flatMap((g) => { const ul = el('ul');
       ul.append(...g.cans.slice(0, 5).map((c) => { const li = el('li'); li.append(el('b', c.label), ' '); if (c.wk) { const a = el('a', `AI가 ${c.wk}번 추천`); a.href = c.url; li.append(a); } return li; }));
-      return [el('p', `우리 집 ${names(g.mine.map((label) => ({ label })), 2)}${jong(names(g.mine.map((label) => ({ label })), 2), '과', '와')} 점자가 같아요. ${said({ read: g.read })}`), ul]; }), el('p', `추천 횟수는 GenRank ${S.week} 측정 주예요. 매주 바뀌어요.`, 'note'));
+      const mine = names(g.mine.map((label) => ({ label })), 2); return [el('p', g.read === '' ? `우리 집 ${mine}처럼 점자가 아예 없어요.` : `우리 집 ${mine}처럼 ${said({ read: g.read })}${/칸$/.test(said({ read: g.read })) ? '이' : jong(g.read, '이', '가')} 찍혀 있어요.`), ul]; }), el('p', `추천 횟수는 GenRank ${S.week} 측정 주예요. 매주 바뀌어요.`, 'note'));
   }
   function drawAgain() { // 다시 온 사람에게 맨 위에서 한 줄로 알린다
     const b = $('#again'), list = risky(), mine = sample ? 0 : bag.length; b.hidden = !mine; $('#togo b').textContent = mine ? '새로 산 캔 담기' : '장 봐 온 캔 담기'; if (!mine) return;
@@ -311,7 +312,7 @@ import { fetchJson, show, stop, trying } from './states.js';
   const bagbox = $('#bagbox'), tool = $('#tool'), spot = tool.nextSibling, home = tool.parentNode;
   let last = null; function openBag() { last = document.activeElement; if (!bagbox.showModal) return home.scrollIntoView(); $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
   bagbox.addEventListener('close', () => { home.insertBefore(tool, spot); drawAgain(); last?.focus({ preventScroll: true }); });
-  $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#again').addEventListener('click', openBag); $('#bagdone').addEventListener('click', () => bagbox.close());
+  $('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#again').addEventListener('click', () => { openBag(); if (!$('#watch').hidden) $('#watch').scrollIntoView(); }); $('#bagdone').addEventListener('click', () => bagbox.close());
   $('#cans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
   $('#clearbag').addEventListener('click', () => { fresh = true; justOut = ''; sample = false; bag = []; news = []; saveBag(); drawBag(); live(); tell(''); $('#bagsum').focus(); });
   $('#copybag').addEventListener('click', async () => { const near = risky().flatMap((g) => g.cans), text = memo(marks(bag.map(full))) + (near.length ? `\n장 볼 때 헷갈릴 캔: ${near.map((c) => c.label).join(', ')}` : ''); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
