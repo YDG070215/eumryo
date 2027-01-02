@@ -185,7 +185,7 @@ test('첫 화면의 한 줄 답은 지금 겹치는 캔만 고무줄을 말한�
   assert.equal(q([c('몬스터 에너지', '탄산')], { gone: '핫식스' }), '핫식스 뺐어요. 이제 몬스터만 있어요.');
   assert.equal(q([c('펩시', '탄산')], { fresh: false }), '지난번: 펩시. 새로 산 캔은요?');
 });
-test('장 볼 때 헷갈릴 캔은 아직 없는 같은 점자만, 이번 주 많이 추천한 순서로 나온다', () => {
+test('장 볼 때 헷갈리는 캔은 아직 없는 같은 점자만, 이번 주 많이 추천한 순서로 나온다', () => {
   const c = (id, read, wk) => ({ id, label: id, read, wk, band: null }), all = [c('핫식스', '탄산', 23), c('몬스터', '탄산', 25), c('밀키스', '탄산', 4), c('펩시', '탄산', 15), c('테라', '테라', 9), c('모름', null, 99)];
   const rows = marks(assign([all[0], all[1], all[4]])).rows, g = watch(rows, all);
   assert.deepEqual(g.map((x) => [x.read, x.cans.map((o) => o.id)]), [['탄산', ['펩시', '밀키스']]]);

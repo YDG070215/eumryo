@@ -84,7 +84,7 @@ h1,h2{letter-spacing:-.02em}.shelf .read{font:400 23px/1.2 var(--can);min-height
 .verdict{margin:16px 0 0;font-weight:700}.turnlinks{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:15px}.turnlinks a{padding:10px 0}#sendturn{padding-left:0}#turnsent{margin:0}
 .fact details,.end details{margin:0}.fact .note{margin:0 0 10px}.photos{grid-template-columns:repeat(4,1fr)}@media(max-width:699px){.photos{grid-template-columns:1fr 1fr}}
 @media(min-width:700px){.reading .main{width:auto;min-width:300px}.turn{columns:1}.shelf .lid{max-width:172px}}
-@media(max-width:345px){.fridge{padding-top:20px}.fridge h1{font-size:25px}.ask{font-size:18px}}
+@media(max-width:345px){.fridge{padding-top:20px}.fridge h1{font-size:23px}.ask{font-size:18px}}
 .reading :focus-visible{outline-color:#13201f}
 /* 캔 금속 면. 네 캔의 재질이 같아야 점자 말고는 단서가 없다 */
 .fridge:not(.lit) .rim{fill:url(#metal);stroke:#91a3a3;stroke-width:2}.fridge:not(.lit) .well{fill:#303e40}.fridge:not(.lit) .panel{fill:#37474a}.fridge:not(.lit) .tab{fill:url(#pull)}.fridge:not(.lit) .dots circle{fill:#d5dfdd}.fridge:not(.lit) .dots .on circle{fill:#fff}.take:active{color:var(--block)}
@@ -150,11 +150,11 @@ summary{list-style:none;display:flex;align-items:center;justify-content:space-be
 .lit .bar{position:static;background:none}
 .proof{margin:10px 0}.proof summary{font-weight:400;line-height:1.5}.proof summary b{text-decoration:underline;text-underline-offset:4px}
 .proof summary b{white-space:nowrap}.failed{margin:10px 0 18px;padding:10px 12px;border:1.5px solid var(--block);color:inherit}.retry{margin:0 0 12px}
-#again{display:block;width:100%;margin:0 0 18px;padding:12px 14px;text-align:left;border:0;border-left:0;border-radius:0;background:var(--block);color:#13201f;font-size:18px;line-height:1.4}#again[hidden]{display:none}#again small{display:block;font-size:15px}#again b{display:block}
+.problem{margin:0 0 16px;padding:10px 14px;background:var(--block);color:#13201f;font-size:17px;font-weight:700;line-height:1.45;word-break:keep-all}.problem span{white-space:nowrap}
 .bar .togo{display:block;border:0;min-height:48px;padding:10px 0 0;text-align:center;font-size:17px;line-height:1.35}.bar .togo b{text-decoration:underline;text-underline-offset:4px}.bar .togo small{display:block;font-size:15px;font-weight:400;color:#b4c2c0}.lit .bar .togo{display:none}
 .athome{margin:20px 0 14px;padding:16px 0 6px;border-top:2px solid var(--ink)}.athome h3{margin:0 0 10px;font-size:21px}.athome p{margin:10px 0 0}.athome .mineline{font-weight:700;font-size:19px}.athome .names button[aria-pressed=true]{background:var(--block);border-color:#7a5900;color:#13201f}.athome .plain{padding-left:0}
 #watch{margin:6px 0 18px;padding-top:14px;border-top:2px solid var(--ink)}#watch h3{margin:0 0 6px;font-size:21px}#watch p{margin:6px 0}#watch ul{list-style:none;margin:0 0 12px;padding:0}#watch li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line)}
-@media(max-width:345px),(max-height:620px){#again{margin:0 0 12px;padding:8px 12px;font-size:16px}#again small{display:none}#again b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:345px),(max-height:620px){.problem{margin:0 0 10px;padding:7px 12px;font-size:15px;line-height:1.4}.bar .togo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 #bagbox #form button{background:var(--ink);color:#fff;border:0;border-radius:0;font-weight:700;padding:0 18px}
 html{overflow-anchor:none}.ask{text-wrap:pretty}.ask small span{white-space:nowrap}
 .sum{grid-column:1/-1;flex:1 0 100%;box-sizing:border-box;margin:8px 0;padding:12px 14px;background:#fff;color:#13201f;border:1px solid #758684;font-size:16px;font-weight:400;line-height:1.5;text-align:left;outline-offset:2px}.sum p{margin:0 0 6px;font-size:15px;color:#13201f}.sum .sumhead{font-size:17px;font-weight:700}.sum ul{list-style:none;padding:0;margin:0}.sum li,.top .sum li,#watch .sum li{display:block;counter-increment:none;border:0;border-top:1px solid #d3dcda;padding:8px 0;margin:0;font-size:16px}.top .sum li::before{content:none}.sum a{color:#0f5b73;overflow-wrap:anywhere}.sum .plain{color:#13201f;min-height:44px}.sumrow td{padding:0;text-align:left}

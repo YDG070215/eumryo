@@ -1,4 +1,4 @@
-// 산 캔 구별하기(#home): 캔 담기, 고무줄 수, 장 볼 때 헷갈릴 캔, 이번 주 AI 추천 횟수. 계산은 fridge.js가 한다.
+// 산 캔 구별하기(#home): 캔 담기, 고무줄 수, 장 볼 때 헷갈리는 캔, 이번 주 AI 추천 횟수. 계산은 fridge.js가 한다.
 import { cells } from './braille.js';
 import { watch, said, quick, assign, marks, memo, why, changed, noAlcohol, tidy } from './fridge.js';
 import { fetchJson, show, stop, trying } from './states.js';
@@ -56,21 +56,22 @@ function drawBag() {
   // 첫 화면의 한 줄 답. 다시 온 사람에게는 지난번 결과부터 보인다.
   const line1 = $('#mineline'); if (line1) line1.textContent = quick({ rows: mine ? p.rows : [], todo: mine ? p.todo : [] }, { fresh, gone: justOut, josa: jong });
   $('#bandline').textContent = !bag.length || sample ? '사 온 캔을 누르면 고무줄 수가 여기 나와요.' : line || '뚜껑의 점자를 골라 주세요.';
-  drawWatch(); const spot0 = document.activeElement, y0 = spot0?.getBoundingClientRect().top; drawAgain(); if (spot0 && spot0 !== document.body && scrollY) scrollBy(0, spot0.getBoundingClientRect().top - y0); if (word) sum.append(` ${word}`);
+  drawWatch(); drawAgain(); if (word) sum.append(` ${word}`);
 }
 const names = (list, n = 3) => list.slice(0, n).map((c) => c.label.replace(' 에너지', '')).join(', ') + (list.length > n ? ` 외 ${list.length - n}종` : '');
 const risky = () => sample ? [] : watch(marks(bag.map(full)).rows, S.cans);
 function drawWatch() { // 다시 올 이유: 집에 있는 캔과 점자가 같은, 아직 안 산 캔
   const box = $('#watch'), list = risky(), hint = $('#minewatch'); box.hidden = !list.length;
-  if (hint) hint.textContent = list.length ? `담아 뒀어요. 다음에 장 볼 때 헷갈릴 캔은 ${names(list.flatMap((g) => g.cans))}${jong(names(list.flatMap((g) => g.cans)), '이에요', '예요')}.` : '';
+  if (hint) hint.textContent = list.length ? `담아 뒀어요. 장 볼 때 헷갈리는 캔은 ${names(list.flatMap((g) => g.cans))}${jong(names(list.flatMap((g) => g.cans)), '이에요', '예요')}.` : '';
   if (!list.length) return;
-  box.replaceChildren(el('h3', '장 볼 때 헷갈릴 캔'), ...list.flatMap((g) => { const ul = el('ul');
+  box.replaceChildren(el('h3', '장 볼 때 헷갈리는 캔'), ...list.flatMap((g) => { const ul = el('ul');
     ul.append(...g.cans.slice(0, 5).map((c) => { const li = el('li'); li.append(el('b', c.label), ' '); if (c.wk) { const a = el('a', `AI가 ${c.wk}번 추천`); opens(a, c); li.append(a); } return li; }));
     const mine = names(g.mine.map((label) => ({ label })), 2); return [el('p', g.read === '' ? `우리 집 ${mine}처럼 점자가 아예 없어요.` : `우리 집 ${mine}처럼 ${said({ read: g.read })}${/칸$/.test(said({ read: g.read })) ? '이' : jong(g.read, '이', '가')} 찍혀 있어요.`), ul]; }), el('p', `추천 횟수는 GenRank ${S.week} 측정 주예요. 매주 바뀌어요.`, 'note'));
 }
-function drawAgain() { // 다시 온 사람에게 맨 위에서 한 줄로 알린다
-  const b = $('#again'), list = risky(), mine = sample ? 0 : bag.length; b.hidden = !mine; $('#togo b').textContent = mine ? '새로 산 캔 담기' : '장 봐 온 캔 담기'; if (!mine) return;
-  const cans = list.flatMap((g) => g.cans); b.replaceChildren(el('small', `우리 집 캔: ${names(bag.map(full))}`), el('b', cans.length ? `장 볼 때 헷갈릴 캔: ${names(cans)}` : '아직 헷갈릴 캔이 없어요. 새로 산 캔도 담아 보세요.'));
+function drawAgain() { // 다시 온 사람에게는 늘 보이는 아래쪽 단추에서 헷갈리는 캔을 알린다
+  const mine = sample ? 0 : bag.length, cans = risky().flatMap((g) => g.cans), [b, note] = [$('#togo b'), $('#togo small')];
+  b.textContent = cans.length ? `헷갈리는 캔: ${names(cans)}` : mine ? '새로 산 캔 담기' : '장 봐 온 캔 담기';
+  note.textContent = cans.length ? `우리 집 캔: ${names(bag.map(full))}. 눌러서 자세히 보기` : mine ? '아직 헷갈리는 캔이 없어요' : '담아 두면 점자로 헷갈리는 캔을 알려 드려요';
 }
 // 횟수 링크: 더한 이름이 여럿이면 그 자리에서 펼친다(sums.js)
 function opens(a, x) { a.href = x.url; if (x.many) { a.dataset.sum = x.id; a.dataset.k = 'w'; a.setAttribute('aria-expanded', 'false'); } a.setAttribute('aria-label', `${a.textContent}. ${x.many ? '더한 이름과 GenRank 링크 펼치기' : 'GenRank에서 보기'}`); }
@@ -94,10 +95,10 @@ function showSample(list) { if (bag.length) return; sample = true; bag = list.ma
 const bagbox = $('#bagbox'), tool = $('#tool'), spot = tool.nextSibling, home = tool.parentNode;
 let last = null; function openBag() { last = document.activeElement; if (!bagbox.showModal) return home.scrollIntoView(); $('#bagslot').append(tool); bagbox.showModal(); bagbox.scrollTop = 0; $('#bagtitle').focus({ preventScroll: true }); }
 bagbox.addEventListener('close', () => { home.insertBefore(tool, spot); drawAgain(); last?.focus({ preventScroll: true }); });
-$('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); }); $('#again').addEventListener('click', () => { openBag(); if (!$('#watch').hidden) $('#watch').scrollIntoView(); }); $('#bagdone').addEventListener('click', () => bagbox.close());
+$('#togo').addEventListener('click', (e) => { e.preventDefault(); openBag(); if (!$('#watch').hidden) $('#watch').scrollIntoView(); }); $('#bagdone').addEventListener('click', () => bagbox.close());
 $('#cans').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) put(b.dataset.id); });
 $('#clearbag').addEventListener('click', () => { fresh = true; justOut = ''; sample = false; bag = []; news = []; saveBag(); drawBag(); live(); tell(''); $('#bagsum').focus(); });
-$('#copybag').addEventListener('click', async () => { const near = risky().flatMap((g) => g.cans), text = memo(marks(bag.map(full))) + (near.length ? `\n장 볼 때 헷갈릴 캔: ${near.map((c) => c.label).join(', ')}` : ''); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
+$('#copybag').addEventListener('click', async () => { const near = risky().flatMap((g) => g.cans), text = memo(marks(bag.map(full))) + (near.length ? `\n장 볼 때 헷갈리는 캔: ${near.map((c) => c.label).join(', ')}` : ''); try { await navigator.clipboard.writeText(text); $('#bagcopied').textContent = '메모를 복사했어요. 냉장고를 같이 쓰는 사람한테 보내 주세요.'; } catch { $('#bagcopied').textContent = text; } });
 // 고른 캔을 이번 주 AI가 얼마나 추천했는지 새 자료에서 읽는다
 const live = () => bag.length ? show($('#live'), async () => {
   const d = await load(), hit = d.products.filter((p) => bag.some((x) => x.id === p.id) && p.answers).sort((x, y) => y.answers - x.answers); if (!hit.length) return null;

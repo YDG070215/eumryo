@@ -25,7 +25,7 @@ export function home(w, list) {
   const state = { lead, pairs: Object.fromEntries(ov.pairs.map((x) => [x.cans.map((p) => p.id).sort().join(','), { n: x.n, q: x.questions, w: Object.entries(x.weeks).sort().map(([d, k]) => `${md(d)} ${k}편`).join(', ') }])), texts: Object.fromEntries([...new Set(ov.pairs.flatMap((x) => x.questions.map(([s]) => s)))].map((s) => [s, w.texts[s] ?? s])), cans: cans.map((p) => ({ id: p.id, label: p.label, feel: feel(p), cat: `https://www.genrank.com/ko-kr/c/products-food-${GC[p.group]}`, read: p.level === 'unverified' ? null : p.word ?? (p.none ? '' : null), wk: w.products.find((x) => x.id === p.id)?.answers ?? 0, ...nowLink(p) })), week: w.week, weeks: w.span.weeks, span: short(w), shelf: shelf.map((p) => ({ id: p.id, label: p.label, word: p.word, short: p.short, total: p.total, url: brandUrl(p), swap: swapFor(p, list), quote: p.quote && { text: p.quote.text, by: w.models[p.quote.model] ?? p.quote.model, url: Q(p.quote.slug) } })), targets: targets.map((p) => p.id), names, photos: shots.map((p) => p.id), todo: en.todo.length, now: en.now, all: en.all, after: en.after, qs: qs.map((q) => ({ ...q, verdict: verdict(q), url: Q(q.slug) })) };
   const nameBtn = (p, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${esc(p.name)}<small>${p.n}칸</small></button>`;
   const body = `<main><section class="fridge" id="fridge">
-<button type="button" class="again" id="again" hidden></button><h1>AI가 추천한 음료, 점자만으로 고를 수 있을까요?</h1>
+<p class="problem">한국 음료 캔 점자는 대부분 ‘탄산’, <span>‘음료’뿐이라</span> 어떤 제품인지 구별하기 어려워요.</p><h1>AI가 추천한 음료, 점자만으로 고를 수 있을까요?</h1>
 <p class="ask" id="ask" tabindex="-1">캔 위 점자를 문질러 <b>${esc(t.label)}</b>${josa(t.label, '을', '를')} 찾아 보세요. <small>AI가 ${sumLink(t)} 추천한 음료예요. <span>GenRank, ${short(w)}</span></small></p>${w.failed ? `<p class="note failed" role="status">${esc(w.failed.at.slice(0, 10))}에 ${w.failed.code ? `GenRank API 오류(${esc(w.failed.code)})` : '수집 오류'}로 새 자료를 못 받았어요. 지금 보시는 건 ${w.week} 측정 주 자료예요. 월요일과 화요일마다 다시 받아 봐요.</p>` : ''}
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="metal" x2="1" y2="1">
@@ -37,7 +37,7 @@ export function home(w, list) {
   </linearGradient>
 </defs></svg>
 <ul class="shelf" id="shelf">${shelf.map((p, i) => `<li data-id="${p.id}"><button class="lid" type="button" aria-label="${i + 1}번 캔 점자 읽기">${lid(p.word)}</button><p class="read" aria-live="polite">&nbsp;</p><button class="take" type="button" aria-label="${i + 1}번 캔 꺼내기">꺼내기</button></li>`).join('')}</ul>
-<p id="mynote" hidden></p><div class="bar"><button type="button" class="blind" id="blind" hidden>까만 화면에서 찾기</button><a class="togo" id="togo" href="#home"><b>장 봐 온 캔 담기</b> <small>다음에 장 볼 때 헷갈릴 캔을 알려 드려요</small></a></div>
+<p id="mynote" hidden></p><div class="bar"><button type="button" class="blind" id="blind" hidden>까만 화면에서 찾기</button><a class="togo" id="togo" href="#home"><b>장 봐 온 캔 담기</b> <small>담아 두면 점자로 헷갈리는 캔을 알려 드려요</small></a></div>
 <div class="result" id="result" tabindex="-1" hidden></div><noscript><p>캔을 만져 보려면 자바스크립트를 켜야 해요. 아래 표랑 제품별 페이지는 그냥 보셔도 돼요.</p></noscript><p id="old" class="note" hidden></p>
 </section>
 <section class="reading" id="questions"><h2>AI가 추천한 이름을 손끝으로 읽으면</h2>
