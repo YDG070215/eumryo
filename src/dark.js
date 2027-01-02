@@ -34,7 +34,7 @@ export function openDark({ cans, target, named, josa, lid, tick, bump, say, take
     let virtual = false, zone = -1, last = null, seen = new Set(), down = null, tap = { zone: -1, at: 0 };
     const cols = cans.map((p) => columns(p.word)), dots = cans.map((p) => bumps(p.word));
     const hear = (i, aloud) => { heard.set(i, cans[i].word); live.textContent = `${i + 1}번 캔, ‘${cans[i].word}’`; if (aloud) say(cans[i].word); };
-    const spots = cans.map((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번 캔 점자 읽기. 읽은 뒤 다시 누르면 꺼냅니다`);
+    const spots = cans.map((p, i) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `${i + 1}번 캔 점자 읽기. 읽은 뒤 다시 누르면 꺼내요`);
       b.addEventListener('click', (e) => { if (e.detail && !virtual) return; virtual = false; if (heard.has(i)) return light(i); cols[i].forEach((_, k) => setTimeout(() => bump([dots[i][k]]), k * 110)); hear(i, false); }); return b; }); // 키보드와 화면낭독기
     const where = (e) => { const r = field.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, cx = Math.min(1, Math.max(0, x * 2 >= 1 ? 1 : 0)), cy = y >= 0.5 ? 1 : 0; return { x, y, zone: cy * 2 + cx, in: x * 2 - cx }; };
     field.append(...spots);

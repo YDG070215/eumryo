@@ -35,7 +35,7 @@ async function main() {
   await writeFile(out('data/products.json'), JSON.stringify({ week: w.week, products: list.map((p) => ({ id: p.id, label: p.label, kind: p.kind, group: p.group, find: p.alias ? `${p.match}|${p.alias}` : p.match, feel: feel(p), name: p.name, not: p.group === 'beer' ? undefined : p.not, answers: p.answers, ...nowLink(p), swap: p.swap ?? null })) }));
   const names = (o) => Object.entries(o ?? {}).sort((a, b) => b[1] - a[1]).map(([s, n]) => [s, w.names[s] ?? s, n]);
   await writeFile(out('data/sums.json'), JSON.stringify({ week: w.week, from: w.span.from, weeks: w.span.weeks, products: Object.fromEntries(list.map((p) => [p.id, { label: p.label, n: { t: p.total, w: p.answers }, t: names(p.items), w: names(p.itemsNow) }])) }));
-  await writeFile(out('404.html'), page({ title: '없는 주소예요', desc: '주소를 확인해 주세요.', path: '/404.html', body: '<main class="sub"><h1>이 칸은 비어 있어요</h1><p>주소가 바뀌었거나 없는 제품이에요.</p><p><a href="/">선반으로 돌아가기</a></p></main>' }));
+  await writeFile(out('404.html'), page({ title: '없는 주소예요', desc: '주소를 확인해 주세요.', path: '/404.html', body: '<main class="sub"><h1>이 칸은 비어 있어요</h1><p>주소가 바뀌었거나 없는 제품이에요.</p><p><a href="/">첫 화면으로</a></p></main>' }));
   const urls = ['/', ...Object.keys(GROUPS).map((g) => `/c/${g}/`), ...list.map((p) => `/p/${p.id}/`), ...qs.map((q) => `/q/${q.slug}/`)];
   await writeFile(out('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc><lastmod>${w.collected_at.slice(0, 10)}</lastmod></url>`).join('')}</urlset>`);
   await writeFile(out('robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

@@ -199,7 +199,7 @@
    "name": true,
    "level": "company",
    "source": "newsis22",
-   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도",
+   "company": "오뚜기가 컵라면 전 제품에 점자를 넣었다는 보도",
    "group": "noodle"
   },
   {
@@ -212,7 +212,7 @@
    "name": true,
    "level": "company",
    "source": "newsis22",
-   "company": "오뚜기는 컵라면 전 제품에 점자를 넣었다는 보도",
+   "company": "오뚜기가 컵라면 전 제품에 점자를 넣었다는 보도",
    "group": "noodle"
   },
   {
@@ -225,7 +225,7 @@
    "name": false,
    "level": "company",
    "source": "newsis22",
-   "company": "농심은 컵라면 점자를 ‘연구·개발 중’이라고 답했다는 보도",
+   "company": "농심이 컵라면 점자를 ‘연구·개발 중’이라고 답했다는 보도",
    "group": "noodle",
    "said": "2022년 보도에서는 점자 없음"
   },

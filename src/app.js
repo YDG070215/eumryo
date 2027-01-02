@@ -96,7 +96,7 @@ function start() {
   items.forEach((li, i) => { li.classList.remove('picked'); $('.dots', li).innerHTML = lidDots(dotsOf(by[li.dataset.id])); $('.read', li).textContent = '\u00a0'; $('.lid', li).disabled = false;
     $('.lid', li).setAttribute('aria-label', `${i + 1}번 캔 점자 읽기`); $('.take', li).setAttribute('aria-label', `${i + 1}번 캔 꺼내기`); shelf.append(li); });
   if (!round && !named) return; // 안내 글은 첫 HTML 그대로 두고, 캔 순서만 섞는다
-  const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.dataset.sum = target.id; n.dataset.k = 't'; n.setAttribute('aria-label', `${target.label} ${target.total}번. 더한 이름과 GenRank 링크 펼치기`); const from = el('a', 'GenRank'); from.href = S.cans.find((c) => c.id === target.id).cat; note.append('AI가 ', n, ' 추천한 음료예요. ', from, `, ${S.span}`);
+  const n = el('a', `${target.total}번`), note = el('small'); n.href = target.url; n.dataset.sum = target.id; n.dataset.k = 't'; n.setAttribute('aria-label', `${target.label} ${target.total}번. 들어간 이름과 GenRank 링크 펼치기`); const from = el('a', 'GenRank'); from.href = S.cans.find((c) => c.id === target.id).cat; note.append('AI가 ', n, ' 추천한 음료예요. ', from, `, ${S.span}`);
   if (named) ask.replaceChildren('이번에는 네 캔에 다 이름을 찍어 놨어요. 다시 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요.`);
   else ask.replaceChildren('캔 위 점자를 문질러 ', el('b', target.label), `${jong(target.label, '을', '를')} 찾아 보세요. `, note);
 }

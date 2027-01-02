@@ -44,7 +44,7 @@ function drawBag() {
   const sureOnes = sample ? [] : p.rows.filter((r) => !r.own); $('#wrong').hidden = !sureOnes.length; // 실제 뚜껑이 자료와 다르면 뚜껑을 따른다
   $('#wrong .names').replaceChildren(...sureOnes.map((r) => button(r.label, '', () => { bag.find((x) => x.id === r.id).differs = true; $('#wrong').open = false; setRead(r.id, null); }, `${r.label} 뚜껑 점자 고치기`)));
   $('#bagtools').hidden = !bag.length; $('#bagcopied').textContent = ''; $('#copybag').hidden = !p.rows.length;
-  sum.textContent = (sample ? '위 선반에 있던 캔으로 보여 드리는 예시예요. ' : '') + (!bag.length ? '아직 고른 캔이 없어요. 사 온 캔을 눌러 주세요.'
+  sum.textContent = (sample ? '첫 화면에 있던 캔으로 보여 드리는 예시예요. ' : '') + (!bag.length ? '아직 고른 캔이 없어요. 사 온 캔을 눌러 주세요.'
     : p.mixed && p.rows.every((x) => !x.twins || x.read === '') ? `${p.mixed}종에는 점자가 아예 없어요. 아래처럼 고무줄을 감아 두면 손끝으로 구별할 수 있어요.`
     : p.mixed ? `${p.mixed}종은 점자가 ${p.rows.some((x) => x.read === '?' && x.twins) ? '같거나, 같은지 알 수가 없어요' : p.kinds > 1 ? '같은 캔끼리 섞여 있어요' : '똑같아요'}. 아래처럼 고무줄을 감아 두면 손끝으로 구별할 수 있어요.` : p.rows.length ? p.banded ? '지금은 점자가 같은 캔이 없어요. 이미 감은 고무줄은 그냥 두세요.' : p.rows.length > 1 ? `${p.rows.length}종 다 점자가 달라요. 그냥 넣으면 돼요.` : '아직 점자가 같은 캔은 없어요. 그냥 넣으면 돼요.' : '')
     + (p.todo.length ? ` ${p.todo.length}종은 뚜껑을 봐야 알 수 있어요.` : '');
@@ -71,10 +71,10 @@ function drawWatch() { // 다시 올 이유: 집에 있는 캔과 점자가 같�
 function drawAgain() { // 다시 온 사람에게는 늘 보이는 아래쪽 단추에서 헷갈리는 캔을 알린다
   const mine = sample ? 0 : bag.length, cans = risky().flatMap((g) => g.cans), [b, note] = [$('#togo b'), $('#togo small')];
   b.textContent = cans.length ? `헷갈리는 캔: ${names(cans)}` : mine ? '새로 산 캔 담기' : '장 봐 온 캔 담기';
-  note.textContent = cans.length ? `우리 집 캔: ${names(bag.map(full))}. 눌러서 자세히 보기` : mine ? '아직 헷갈리는 캔이 없어요' : '담아 두면 점자로 헷갈리는 캔을 알려 드려요';
+  note.textContent = cans.length ? `우리 집 캔: ${names(bag.map(full))}. 눌러서 자세히 보기` : mine ? '아직 헷갈리는 캔이 없어요' : '담아 두면 헷갈리기 쉬운 캔을 알려 드려요';
 }
 // 횟수 링크: 더한 이름이 여럿이면 그 자리에서 펼친다(sums.js)
-function opens(a, x) { a.href = x.url; if (x.many) { a.dataset.sum = x.id; a.dataset.k = 'w'; a.setAttribute('aria-expanded', 'false'); } a.setAttribute('aria-label', `${a.textContent}. ${x.many ? '더한 이름과 GenRank 링크 펼치기' : 'GenRank에서 보기'}`); }
+function opens(a, x) { a.href = x.url; if (x.many) { a.dataset.sum = x.id; a.dataset.k = 'w'; a.setAttribute('aria-expanded', 'false'); } a.setAttribute('aria-label', `${a.textContent}. ${x.many ? '들어간 이름과 GenRank 링크 펼치기' : 'GenRank에서 보기'}`); }
 export function atHome(word) { // 꺼내 본 결과 바로 아래에서 집에 있는 캔으로 잇는다
   const box = el('div', '', 'athome'), row = el('div', '', 'names'), same = S.cans.filter((c) => c.read === word), list = [...same, ...S.cans.filter((c) => c.read !== word)].slice(0, 6), line = el('p', '', 'mineline'), hint = el('p'), more = el('button', '다른 캔도 담기', 'plain');
   row.id = 'homecans'; line.id = 'mineline'; hint.id = 'minewatch'; line.setAttribute('role', 'status'); more.type = 'button'; more.addEventListener('click', openBag);
@@ -130,7 +130,7 @@ function search() {
     }
     if (hits.length === 1 && text.length <= hits[0].label.length) return ul;
     const all = el('div'); all.append(ul, el('p', '제가 아는 제품만 골랐어요. 빠진 게 있으면 그 이름만 다시 넣어 주세요.')); return all;
-  }, { loading: '제품을 찾고 있어요.', empty: '제가 아는 제품이 없네요. 펩시나 카스처럼 제품 이름을 하나만 넣어 보세요.', keep: '넣은 글은 안 지워졌어요.' });
+  }, { loading: '제품을 찾고 있어요.', empty: '제가 아는 제품을 못 찾았어요. 펩시나 카스처럼 제품 이름을 하나만 넣어 보세요.', keep: '넣은 글은 그대로 남아 있어요.' });
 }
 $('#form').addEventListener('submit', (e) => { e.preventDefault(); search(); });
 settle(); drawBag(); drawAgain(); live();

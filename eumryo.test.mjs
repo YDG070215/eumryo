@@ -205,5 +205,5 @@ test('제품 표의 10주 횟수와 결론의 합계는 캔마다 GenRank로 이
   const sum = (a) => a.reduce((n, m) => n + +m[1].replace(',', ''), 0), all = +h.match(/추천한 ([\d,]+)번을 100으로/)[1].replace(',', '');
   assert.equal(sum(rows), all);
   const facts = [...h.matchAll(/<a href="#each">([\d,]+)번<\/a>/g)].map((m) => +m[1].replace(',', ''));
-  assert.deepEqual(facts, [sum(rows.filter((m) => !m[2].includes('지금 이름이'))), sum(rows.filter((m) => m[2].includes('찍을 수')))]);
+  assert.deepEqual(facts, [sum(rows.filter((m) => !m[2].includes('이미 이름이'))), sum(rows.filter((m) => m[2].includes('찍을 수')))]);
 });
